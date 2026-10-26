@@ -1,0 +1,14 @@
+/// Data layer, for composition roots only (the CLI, later the app).
+library;
+
+export 'src/core/adapters/agent_adapter.dart';
+export 'src/data/data_sources/dtos/native_signal_dto.dart';
+export 'src/data/data_sources/file_data_source.dart';
+export 'src/data/data_sources/mappers/agent_event_mapper.dart';
+export 'src/data/data_sources/mappers/agent_signal_mapper.dart';
+export 'src/data/data_sources/mappers/fatigue_entry_mapper.dart';
+export 'src/data/data_sources/stdin_data_source.dart';
+export 'src/data/repositories/agent_capabilities_repository_impl.dart';
+export 'src/data/repositories/agent_signal_repository_impl.dart';
+export 'src/data/repositories/event_repository_impl.dart';
+export 'src/data/repositories/fatigue_repository_impl.dart';

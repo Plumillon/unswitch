@@ -1,0 +1,21 @@
+name: unswitch_cli
+description: The "unswitch" command line tool, the only writer of the event file.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+executables:
+  unswitch: unswitch
+
+dependencies:
+  unswitch_core:
+    path: ../packages/core
+  unswitch_adapters:
+    path: ../packages/adapters/registry
+  args: ^2.7.0
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.26.0

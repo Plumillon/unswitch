@@ -1,0 +1,13 @@
+name: unswitch_core
+description: Agent-agnostic canonical events, event store and attention metrics.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+dependencies:
+  crypto: ^3.0.8
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.26.0

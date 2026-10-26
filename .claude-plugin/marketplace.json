@@ -1,0 +1,14 @@
+{
+  "name": "plumillon",
+  "description": "Plugins by plumillon",
+  "owner": {
+    "name": "plumillon"
+  },
+  "plugins": [
+    {
+      "name": "unswitch",
+      "source": "./plugin",
+      "description": "Records agent session events locally to measure your attention baseline."
+    }
+  ]
+}

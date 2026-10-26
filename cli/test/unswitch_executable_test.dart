@@ -1,0 +1,131 @@
+@Timeout(Duration(minutes: 2))
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:test/test.dart';
+
+/// End-to-end checks on the compiled `unswitch`, the way hooks run it.
+void main() {
+  late Directory work;
+  late String unswitch;
+
+  final fixtures = '../packages/adapters/claude_code/test/fixtures';
+
+  setUpAll(() async {
+    work = Directory.systemTemp.createTempSync('al_exe_test_');
+    unswitch = '${work.path}/unswitch';
+    final build = await Process.run('dart', [
+      'compile',
+      'exe',
+      'bin/unswitch.dart',
+      '-o',
+      unswitch,
+    ]);
+    expect(build.exitCode, 0, reason: '${build.stdout}${build.stderr}');
+  });
+
+  tearDownAll(() => work.deleteSync(recursive: true));
+
+  Future<ProcessResult> run(
+    List<String> arguments, {
+    String? stdinFile,
+    required Map<String, String> environment,
+  }) async {
+    final process = await Process.start(
+      unswitch,
+      arguments,
+      environment: environment,
+      includeParentEnvironment: false,
+    );
+    if (stdinFile != null) {
+      process.stdin.add(File(stdinFile).readAsBytesSync());
+    }
+    await process.stdin.close();
+    final out = await process.stdout.transform(utf8.decoder).join();
+    final err = await process.stderr.transform(utf8.decoder).join();
+    return ProcessResult(process.pid, await process.exitCode, out, err);
+  }
+
+  test('ingest appends a canonical record and prints nothing', () async {
+    final home = Directory('${work.path}/home1');
+    final result = await run(
+      ['ingest', 'claude-code', 'UserPromptSubmit'],
+      stdinFile: '$fixtures/user_prompt_submit.json',
+      environment: {'UNSWITCH_HOME': home.path},
+    );
+
+    expect(result.exitCode, 0);
+    expect(result.stdout, isEmpty);
+    expect(result.stderr, isEmpty);
+    final record = File('${home.path}/events.jsonl').readAsStringSync();
+    expect(record, contains('"event":"human.input"'));
+    expect(record, contains('"session_key":"claude-code:abc123"'));
+    for (final secret in [
+      'Refactor',
+      'stripe',
+      'sk_live',
+      '/Users',
+      'secret-project',
+    ]) {
+      expect(record, isNot(contains(secret)));
+    }
+  });
+
+  test('ingest exits 0 silently when the data folder is unwritable', () async {
+    final locked = Directory('${work.path}/locked')..createSync();
+    await Process.run('chmod', ['500', locked.path]);
+    addTearDown(() => Process.runSync('chmod', ['700', locked.path]));
+
+    final result = await run(
+      ['ingest', 'claude-code', 'Stop'],
+      stdinFile: '$fixtures/stop.json',
+      environment: {'UNSWITCH_HOME': '${locked.path}/data'},
+    );
+    expect(result.exitCode, 0);
+    expect(result.stdout, isEmpty);
+    expect(result.stderr, isEmpty);
+  });
+
+  test(
+    'ingest exits 0 silently without HOME, unknown agent or bad payload',
+    () async {
+      for (final (arguments, environment) in [
+        (['ingest', 'claude-code', 'Stop'], <String, String>{}),
+        (
+          ['ingest', 'unknown-agent', 'Stop'],
+          {'UNSWITCH_HOME': '${work.path}/h2'},
+        ),
+        (['ingest'], {'UNSWITCH_HOME': '${work.path}/h2'}),
+      ]) {
+        final result = await run(
+          arguments,
+          stdinFile: '$fixtures/stop.json',
+          environment: environment,
+        );
+        expect(result.exitCode, 0, reason: '$arguments');
+        expect(result.stdout, isEmpty);
+        expect(result.stderr, isEmpty);
+      }
+    },
+  );
+
+  test('fatigue then report shows the score', () async {
+    final environment = {'UNSWITCH_HOME': '${work.path}/h3'};
+    expect((await run(['fatigue', '3'], environment: environment)).exitCode, 0);
+    expect(
+      (await run(['fatigue', '9'], environment: environment)).exitCode,
+      64,
+    );
+
+    final report = await run([
+      'report',
+      '--days',
+      '1',
+    ], environment: environment);
+    expect(report.exitCode, 0);
+    expect(report.stdout, contains('Fatigue'));
+    expect((report.stdout as String).trim().split('\n').last, endsWith('3'));
+  });
+}

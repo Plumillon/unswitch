@@ -1,0 +1,12 @@
+name: unswitch_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+workspace:
+  - packages/core
+  - packages/adapters/claude_code
+  - packages/adapters/registry
+  - cli
+  - app

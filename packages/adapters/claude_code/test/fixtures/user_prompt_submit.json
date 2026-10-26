@@ -1,0 +1,1 @@
+{"session_id":"abc123","prompt_id":"550e8400-e29b-41d4-a716-446655440000","transcript_path":"/Users/me/.claude/projects/p/abc123.jsonl","cwd":"/Users/me/secret-project","permission_mode":"default","hook_event_name":"UserPromptSubmit","source":"user","prompt":"Refactor lib/payments/stripe.dart to remove the API key sk_live_123"}

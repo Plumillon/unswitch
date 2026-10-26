@@ -1,0 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:unswitch_adapters/unswitch_adapters.dart';
+import 'package:unswitch_core/data.dart';
+
+final agentEventMapperProvider = Provider<AgentEventMapper>(
+  (ref) => const AgentEventMapper(),
+);
+
+/// Adapters are the mappers of each agent's native format.
+final agentAdaptersProvider = Provider<List<AgentAdapter>>(
+  (ref) => registeredAdapters,
+);

@@ -1,0 +1,15 @@
+{
+  "name": "unswitch",
+  "displayName": "Unswitch",
+  "version": "0.1.0",
+  "description": "Records when your agent sessions start, end, wait for you and hear from you, to measure your switching baseline. Local only: no prompt, path or code is stored.",
+  "author": {
+    "name": "plumillon"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "attention",
+    "focus",
+    "metrics"
+  ]
+}

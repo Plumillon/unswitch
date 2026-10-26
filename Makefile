@@ -1,0 +1,34 @@
+PACKAGES := packages/core packages/adapters/claude_code packages/adapters/registry cli
+BIN_DIR ?= $(HOME)/.local/bin
+
+.PHONY: get analyze test build install uninstall check-core app
+
+get:
+	dart pub get
+
+analyze:
+	@for p in $(PACKAGES); do (cd $$p && dart analyze) || exit 1; done
+	cd app && flutter analyze
+
+test:
+	@for p in packages/core packages/adapters/claude_code cli; do (cd $$p && dart test) || exit 1; done
+	cd app && flutter test
+
+build:
+	mkdir -p build
+	dart compile exe cli/bin/unswitch.dart -o build/unswitch
+
+install: build
+	mkdir -p $(BIN_DIR)
+	cp build/unswitch $(BIN_DIR)/unswitch
+
+app:
+	cd app && flutter build macos --release
+
+uninstall:
+	rm -f $(BIN_DIR)/unswitch
+
+# Acceptance check: core must not name any agent.
+check-core:
+	@! grep -rniE 'claude|anthropic' packages/core --include='*.dart' --include='*.jsonl' --include='*.yaml' \
+		&& echo "packages/core is agent-agnostic"

@@ -1,0 +1,81 @@
+import 'dart:io';
+
+import 'package:nativeapi/nativeapi.dart' as native show Size;
+import 'package:tray_manager/tray_manager.dart';
+
+import '../formatters/menu_formatter.dart';
+
+/// Draws a [MenuModel] in the menu bar. Holds every native object it created:
+/// a collected [TrayIcon] removes the icon.
+class TrayView {
+  static const String _restingIcon = 'assets/tray/resting.png';
+  static const String _readyIcon = 'assets/tray/ready.png';
+
+  final TrayIcon _trayIcon;
+  final Menu _menu;
+  final Image? _resting;
+  final Image? _ready;
+  final List<MenuItem> _items = [];
+  MenuModel? _shown;
+
+  TrayView._(this._trayIcon, this._menu, this._resting, this._ready);
+
+  /// Null when the system tray is not available.
+  static TrayView? create() {
+    final trayIcon = TrayIcon.create();
+    final menu = Menu.create();
+    if (trayIcon == null || menu == null) return null;
+    trayIcon
+      ..isIconTemplate = true
+      ..iconSize = const native.Size(width: 18, height: 18)
+      ..setTooltip('Unswitch')
+      ..setContextMenuTrigger(ContextMenuTrigger.clicked)
+      // The native side only handles clicks once a listener exists; the
+      // trigger above then opens the menu by itself.
+      ..addListener((_) {});
+    return TrayView._(
+      trayIcon,
+      menu,
+      ImageAsset.fromAsset(_restingIcon),
+      ImageAsset.fromAsset(_readyIcon),
+    )..render(const MenuModel(somethingReady: false, lines: []));
+  }
+
+  void render(MenuModel model) {
+    if (model == _shown) return;
+    _shown = model;
+
+    _trayIcon.icon = model.somethingReady ? _ready : _resting;
+    _menu.clear();
+    _items.clear();
+    for (final line in model.lines) {
+      if (line.isSeparator) {
+        _menu.addSeparator();
+        continue;
+      }
+      final item = MenuItem.createWithLabelAndType(
+        line.label,
+        MenuItemType.normal,
+      );
+      if (item == null) continue;
+      item.isEnabled = false;
+      _items.add(item);
+      _menu.addItem(item);
+    }
+    if (model.lines.isNotEmpty) _menu.addSeparator();
+    final quit = MenuItem.createWithLabelAndType(
+      'Quit Unswitch',
+      MenuItemType.normal,
+    );
+    if (quit != null) {
+      quit.addListener((event) {
+        if (event is MenuItemClickedEvent) exit(0);
+      });
+      _items.add(quit);
+      _menu.addItem(quit);
+    }
+    _trayIcon
+      ..setContextMenu(_menu)
+      ..setVisible(true);
+  }
+}

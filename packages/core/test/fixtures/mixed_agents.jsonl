@@ -1,0 +1,14 @@
+{"ts":"2026-10-20T10:00:00.000Z","event":"session.start","agent":"agent-a","session_key":"agent-a:a1","project":"p1","adapter_version":"1.0.0","schema_version":1}
+{"ts":"2026-10-20T10:00:00.000Z","event":"session.start","agent":"agent-a","session_key":"agent-a:a2","project":"p2","adapter_version":"1.0.0","schema_version":1}
+{"ts":"2026-10-20T10:05:00.000Z","event":"session.start","agent":"agent-b","session_key":"agent-b:b1","project":"p3","adapter_version":"0.1.0","schema_version":1}
+{"ts":"2026-10-20T10:01:00.000Z","event":"human.input","agent":"agent-a","session_key":"agent-a:a1","project":"p1","adapter_version":"1.0.0","schema_version":1}
+{"ts":"2026-10-20T10:10:00.000Z","event":"agent.done","agent":"agent-a","session_key":"agent-a:a1","project":"p1","adapter_version":"1.0.0","schema_version":1}
+{"ts":"2026-10-20T10:12:00.000Z","event":"human.input","agent":"agent-a","session_key":"agent-a:a2","project":"p2","adapter_version":"1.0.0","schema_version":1}
+{"ts":"2026-10-20T10:20:00.000Z","event":"agent.needs_input","agent":"agent-a","session_key":"agent-a:a2","project":"p2","adapter_version":"1.0.0","schema_version":1}
+{"ts":"2026-10-20T10:25:00.000Z","event":"human.input","agent":"agent-a","session_key":"agent-a:a1","project":"p1","adapter_version":"1.0.0","schema_version":1}
+{"ts":"2026-10-20T10:30:00.000Z","event":"human.input","agent":"agent-a","session_key":"agent-a:a2","project":"p2","adapter_version":"1.0.0","schema_version":1}
+{"ts":"2026-10-20T10:40:00.000Z","event":"agent.done","agent":"agent-b","session_key":"agent-b:b1","project":"p3","adapter_version":"0.1.0","schema_version":1}
+{"ts":"2026-10-20T10:50:00.000Z","event":"session.end","agent":"agent-a","session_key":"agent-a:a1","project":"p1","adapter_version":"1.0.0","schema_version":1}
+{"ts":"2026-10-20T10:50:00.000Z","event":"session.end","agent":"agent-a","session_key":"agent-a:a2","project":"p2","adapter_version":"1.0.0","schema_version":1}
+this line is not json
+{"ts":"2026-10-20T11:05:00.000Z","event":"session.end","agent":"agent-b","session_key":"agent-b:b1","project":"p3","adapter_version":"0.1.0","schema_version":1}

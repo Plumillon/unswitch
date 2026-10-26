@@ -1,0 +1,195 @@
+# Product Rules: Unswitch
+
+Canonical description of **what Unswitch does and why**. Every change must comply with it.
+When code and this document disagree, raise it; don't silently pick one.
+
+> The full product spec, with its evidence and sources, is
+> (private link removed). This document holds the rules the code must
+> follow. Source of truth for each rule: the files referenced in its section.
+
+## 1. What Unswitch is
+
+Running several AI agents in parallel is tiring because the person, not the agents, becomes the
+bottleneck. Unswitch is a **wellbeing tool**: it helps one person slow down across all their
+agents, without running or controlling any agent itself.
+
+It is **not** a productivity tracker or a stats dashboard. Showing raw numbers live would add one
+more thing competing for attention, the opposite of the goal.
+
+**Core loop**: an agent finishes or needs a decision → the menu-bar glyph quietly changes → the
+person looks when they choose → the menu says what is ready and, once there is enough of the day,
+how their pace compares with what studies found.
+
+### Who it's for
+An individual developer who runs several AI agents a day and pays for their own tools.
+
+### Positioning rules
+- **We schedule the human, never the agents.** No launching, stopping, prompting or controlling an
+  agent.
+- **Slowing down is the outcome.** Response latency is not something to push down; agents can wait.
+- **One place across all agents.** Every feature is agent-agnostic; agent support comes through
+  adapters.
+- **Local first.** No data leaves the machine.
+- **Wellness, not medicine.** No wording that diagnoses or treats a condition. The regulatory limits
+  of health wording have not been checked yet: check them before any marketing copy.
+
+## 2. Calm by design
+
+Evidence (sources in the spec): no signal at all raised anxiety in a two-week study, while
+predictable, low-key delivery helped (Fitz et al., Computers in Human Behavior, 2019); immediate
+interruptions raise stress and frustration (Mark, Gudith, Klocke, CHI 2008; Iqbal and Bailey, CHI
+2008); a supervision dashboard made some users feel "dumber" (Long et al., ParallelPilot, 2026).
+
+| Element | Rule | Source |
+|---|---|---|
+| Menu-bar glyph | Two states only: resting ◯, something ready ◉. Template image, so it follows the system tint. No number, no colour, no badge, no animation | `app/assets/tray/`, `MenuFormatter` |
+| Menu, ready section | "Nothing needs you right now" or "Ready when you are", then one line per ready session, oldest first: agent · project key (6 characters) · "finished" or "needs a decision". **No waiting times** | `MenuFormatter._ready` |
+| Menu, pace section | Shown only in the menu. Before 30 min of activity: "Too early to tell". A figure that crosses a study reference comes with the study and a permission line ("Slower is fine: agents can wait") | `MenuFormatter._pace` |
+| Decisions asked today | A plain count in the pace section ("4 decisions asked today"), with no study reference. The one figure shown without one: the person chose it (2026-10-26), knowing no study gives it a reference point | `MenuFormatter._decisions` |
+| Never | Pop-ups, sounds, notifications, live counters, timers, streaks, scores, red | review checklist |
+
+Agents that cannot be followed (no `human.input`) are named in the menu ("Not followed: …") rather
+than silently left out.
+
+## 3. Pace indicators and their references
+
+Source: `PaceEntity` and `PaceReference` in `packages/core/lib/src/domain/entities/pace_entity.dart`.
+
+| Indicator | Shown as | Reference | What the reference is, and is not |
+|---|---|---|---|
+| Switches per hour, today | "7 switches an hour, about one every 8 min" | Programmers took 10 to 15 min to resume an interrupted task (Parnin and Rugaber, Software Quality Journal, 2011). Flagged when the average time between switches is under 10 min (the lower bound, so it errs towards not flagging) | Our inference: switching faster than that leaves each task less time than resuming takes. The study did not measure AI agents |
+| Sessions open now | "4 sessions open" | 3 concurrent sessions was the most common setup among 14 developers (Long et al., ParallelPilot, 2026). Mentioned when more than 3 are open | What is usual, not what is healthy: no study we know of sets a safe number |
+| Decisions asked today | "4 decisions asked today" | None | A count of `agent.needs_input`, shown plainly by choice (section 2) |
+
+A session is **open** from its first event until `session.end`, unless silent for 12 hours (its
+agent most likely exited without reporting the end).
+
+## 4. Vocabulary
+
+| Term | Meaning |
+|---|---|
+| **Agent** | A tool that runs AI sessions (`claude-code` today). Named in kebab-case |
+| **Adapter** | The package that translates one agent's native events into canonical events |
+| **Session** | One agent conversation, identified by the agent's native session id |
+| **Session key** | `<agent>:<native session id>`, unique across agents |
+| **Canonical event** | One of the five events below, the only events core knows |
+| **Capability** | A canonical event an adapter is able to emit |
+| **Active agent** | An agent with at least one event in the period |
+| **Complete / partial** | Whether every active agent could contribute to a metric (section 5) |
+| **Switch** | A `human.input` in a different session than the previous `human.input` |
+| **Project** | A short one-way hash of the session's working directory |
+
+## 5. Canonical events and the record format
+
+| Canonical event | Meaning | Claude Code source |
+|---|---|---|
+| `session.start` | Agent session began | `SessionStart` (every `source`: startup, resume, clear, compact, fork) |
+| `session.end` | Agent session ended | `SessionEnd` |
+| `human.input` | The person acted on this session | `UserPromptSubmit` with `source` = `user` (or no `source`, older versions) |
+| `agent.needs_input` | Agent waits for a decision or permission | `Notification` with `notification_type` in `permission_prompt`, `elicitation_dialog`, `elicitation_url_dialog`, `agent_needs_input` |
+| `agent.done` | Agent finished its turn | `Stop` |
+
+Source: `packages/adapters/claude_code/lib/src/claude_code_adapter.dart`.
+
+Deliberately not mapped, for Claude Code:
+- `UserPromptSubmit` with `source` `subagent_resume`, `background_resume` or `auto_turn`: Claude
+  Code started the turn, the person did not act.
+- `Notification` `idle_prompt`: a reminder of a wait `Stop` already recorded; counting it would
+  double the latency samples.
+- Other notification types (`auth_success`, `agent_completed`, `quota_*`, …): no decision pending.
+
+One record per line in `events.jsonl` (source: `AgentEventMapper`):
+
+```json
+{"ts":"2026-10-26T12:45:50.418Z","event":"human.input","agent":"claude-code","session_key":"claude-code:abc123","project":"e469745da9d43d26","adapter_version":"0.1.0","schema_version":1}
+```
+
+- `ts`: ISO 8601 UTC, millisecond precision, set when `unswitch ingest` runs
+- `project`: first 16 hex characters of SHA-256 of the working directory, `unknown` when absent
+- `schema_version`: `1`. Any change to the record shape bumps it
+
+`unswitch fatigue` writes to `fatigue.jsonl`: `{"ts":…,"score":3,"schema_version":1}`.
+
+## 6. Privacy rules
+
+- **Never store** prompt text, transcript content, assistant messages, notification messages, file
+  paths or code. Adapters do not even read those fields.
+- The working directory is hashed before it leaves the data layer.
+- **Everything stays on the machine.** No network calls, no accounts, no telemetry.
+- Known limit: an unsalted hash of a common path can be guessed by hashing candidate paths. It
+  identifies a project across sessions without storing the path; it is not anonymization.
+
+## 7. Capabilities and data quality
+
+Each adapter declares the canonical events it can emit. Each metric declares what it needs from an
+agent (`MetricRequirement` in `packages/core/lib/src/domain/metrics/attention_metrics.dart`).
+
+- **complete**: every active agent in the period meets the requirement.
+- **partial**: at least one active agent does not. The value is computed **without** those agents
+  and shown with a partial flag and the list of agents left out.
+- An active agent with no registered adapter counts as emitting nothing.
+- **Never silently compute a cross-agent metric from incomplete inputs.**
+
+## 8. Waiting sessions
+
+Source: `SessionTracker`, `WatchWaitingQueueUseCase`.
+
+- A session **waits** after `agent.needs_input` or `agent.done`, until the next `human.input` or
+  `session.start` in it, and disappears at `session.end`.
+- When several prompts are unanswered, the latest one gives the reason and the time.
+- A wait older than 12 hours is dropped (same rule as open sessions).
+- Waits can only be followed for agents that emit `human.input` and one of `agent.needs_input` /
+  `agent.done`; others are named as not followed.
+- Known limit: Claude Code fires no hook when the person answers a permission dialog, so a session
+  answered there stays "needs a decision" until its turn ends (`Stop`), then shows "finished".
+
+## 9. Metrics
+
+All metrics are computed per local calendar day, over all agents, with a per-agent breakdown.
+Source: `AttentionMetrics`, `SessionSpan`, `BuildDailyReportsUseCase`.
+
+| Metric | Definition | Requires from an agent |
+|---|---|---|
+| **Switches per hour** | Count of `human.input` whose session differs from the previous `human.input` of the day, divided by active hours. Per agent: switches *into* that agent's sessions, over the same active hours | `human.input` |
+| **Response latency** | For each `agent.needs_input` or `agent.done` in session X, time until the next `human.input` in X. Median and 90th percentile (nearest rank). Prompts never answered that day are left out | `human.input`, and `agent.needs_input` or `agent.done` |
+| **Concurrent sessions** | Sessions open in the same fixed 10-minute window: max, and average over windows with at least one open session. Open has the same meaning as in the menu (section 3): until `session.end`, or 12 hours after the last event, never later than now. A session opened on an earlier day counts, clipped to the day | `session.start` and `session.end` |
+| **Decisions** | Count of `agent.needs_input`: the agent was blocked on the person (permission, question, MCP input request) | `agent.needs_input` |
+| **Finished** | Count of `agent.done`: the agent finished its turn | `agent.done` |
+| **Fatigue** | The day's last `unswitch fatigue` score, blank if none | (none) |
+
+Definitions the brief left open, decided here:
+- **Active time is not open time.** For active time, a session spans from its first to its last
+  event of the day; a session silent all day adds nothing. Open sessions (for concurrency) count
+  until they end, because a session waiting on the person still holds their attention, but idle
+  time must not dilute switches per hour.
+- **Active hours** = number of 10-minute windows (counted from the Unix epoch) touched by at least
+  one session's active span, × 10 minutes. For switches per hour, only sessions of agents that meet the
+  requirement count, so numerator and denominator cover the same agents.
+- **The first `human.input` of the day** is not a switch.
+
+Known measurement limits:
+- Claude Code fires no hook when the person answers a permission dialog, so the latency after an
+  `agent.needs_input` runs to the next typed prompt, not to the permission answer.
+- A day boundary cuts a session's active span at midnight.
+
+## 10. Scope
+
+### Built
+- Claude Code plugin, installed and uninstalled through Claude Code's plugin commands
+- `unswitch ingest`, `unswitch fatigue`, `unswitch report [--days N] [--by-agent]`. The report is a
+  research tool for measuring a baseline, not the product's face
+- The menu-bar app: calm glyph, ready sessions, today's pace with its references (sections 2, 3)
+- macOS, Claude Code only, agent-agnostic code
+
+### Next, from the spec
+Resume note (one line typed by the person when leaving a task), focus blocks, an end-of-day
+check-in in the app (fatigue 1 to 5) instead of the CLI.
+
+### Later
+Windows (`%USERPROFILE%\.unswitch\`, never under AppData), more adapters, an MCP server.
+
+## 11. Not in the product
+
+No notifications, sounds or pop-ups; no live counters, timers, streaks or scores; no network calls,
+no accounts, no AI summaries, no team or manager views. Rule for every new idea: if it does not make
+the person's day less tiring, it waits.

@@ -1,0 +1,29 @@
+name: unswitch_app
+description: Unswitch menu-bar app. Read-only consumer of the event file.
+publish_to: 'none'
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.4.3
+  nativeapi: ^0.5.2
+  tray_manager: ^0.8.0
+  unswitch_adapters:
+    path: ../packages/adapters/registry
+  unswitch_core:
+    path: ../packages/core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/tray/

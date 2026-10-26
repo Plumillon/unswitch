@@ -1,0 +1,51 @@
+import 'dart:io';
+
+import 'package:unswitch_adapters/unswitch_adapters.dart';
+import 'package:unswitch_core/unswitch_core.dart';
+import 'package:unswitch_core/data.dart';
+
+import '../presentation/loggers.dart';
+import '../presentation/system_clock.dart';
+
+/// Composition root: the only place that knows every layer.
+class Injector {
+  static const List<AgentAdapter> adapters = registeredAdapters;
+
+  final Logger _logger;
+  final Clock _clock = SystemClock();
+  late final FileDataSource _fileDataSource = FileDataSource(
+    FileDataSource.defaultFolder(Platform.environment),
+  );
+
+  Injector({Logger? logger}) : _logger = logger ?? StderrLogger();
+
+  EventRepository _eventRepository() =>
+      EventRepositoryImpl(_fileDataSource, const AgentEventMapper());
+
+  FatigueRepository _fatigueRepository() =>
+      FatigueRepositoryImpl(_fileDataSource, const FatigueEntryMapper());
+
+  RecordAgentSignalUseCase recordAgentSignalUseCase() =>
+      RecordAgentSignalUseCase(
+        _logger,
+        AgentSignalRepositoryImpl(
+          StdinDataSource(),
+          adapters,
+          const AgentSignalMapper(),
+        ),
+        _eventRepository(),
+        _clock,
+      );
+
+  RecordFatigueUseCase recordFatigueUseCase() =>
+      RecordFatigueUseCase(_logger, _fatigueRepository(), _clock);
+
+  BuildDailyReportsUseCase buildDailyReportsUseCase() =>
+      BuildDailyReportsUseCase(
+        _logger,
+        _eventRepository(),
+        _fatigueRepository(),
+        AgentCapabilitiesRepositoryImpl(adapters),
+        _clock,
+      );
+}
