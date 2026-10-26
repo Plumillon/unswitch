@@ -38,10 +38,11 @@ class TrayView {
       menu,
       ImageAsset.fromAsset(_restingIcon),
       ImageAsset.fromAsset(_readyIcon),
-    )..render(const MenuModel(somethingReady: false, lines: []));
+    );
   }
 
-  void render(MenuModel model) {
+  /// [onAction] runs when a clickable line is clicked.
+  void render(MenuModel model, {void Function(MenuAction)? onAction}) {
     if (model == _shown) return;
     _shown = model;
 
@@ -53,12 +54,22 @@ class TrayView {
         _menu.addSeparator();
         continue;
       }
+      final checked = line.checked;
       final item = MenuItem.createWithLabelAndType(
         line.label,
-        MenuItemType.normal,
+        checked == null ? MenuItemType.normal : MenuItemType.checkbox,
       );
       if (item == null) continue;
-      item.isEnabled = false;
+      final action = line.action;
+      item.isEnabled = action != null;
+      if (checked != null) {
+        item.state = checked ? MenuItemState.checked : MenuItemState.unchecked;
+      }
+      if (action != null && onAction != null) {
+        item.addListener((event) {
+          if (event is MenuItemClickedEvent) onAction(action);
+        });
+      }
       _items.add(item);
       _menu.addItem(item);
     }

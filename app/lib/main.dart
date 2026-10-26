@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'presentation/formatters/menu_formatter.dart';
 import 'presentation/notifiers/attention_notifier.dart';
+import 'presentation/notifiers/settings_notifier.dart';
 import 'presentation/tray/tray_view.dart';
 
 /// Menu-bar only: the window loads, to start the engine, but is never shown
@@ -16,11 +17,20 @@ void main() {
   const formatter = MenuFormatter();
   final tray = TrayView.create();
   if (tray != null) {
-    container.listen(
-      attentionNotifierProvider,
-      (_, state) => tray.render(formatter.format(state)),
-      fireImmediately: true,
+    void onAction(MenuAction action) => switch (action) {
+      MenuAction.toggleLaunchAtLogin =>
+        container.read(settingsNotifierProvider.notifier).toggleLaunchAtLogin(),
+    };
+    void render() => tray.render(
+      formatter.format(
+        container.read(attentionNotifierProvider),
+        container.read(settingsNotifierProvider),
+      ),
+      onAction: onAction,
     );
+    container.listen(attentionNotifierProvider, (_, _) => render());
+    container.listen(settingsNotifierProvider, (_, _) => render());
+    render();
   }
 
   runApp(

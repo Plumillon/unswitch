@@ -1,7 +1,7 @@
 PACKAGES := packages/core packages/adapters/claude_code packages/adapters/registry cli
 BIN_DIR ?= $(HOME)/.local/bin
 
-.PHONY: get analyze test build install uninstall check-core app
+.PHONY: get analyze test build install uninstall check-core app install-app
 
 get:
 	dart pub get
@@ -24,6 +24,11 @@ install: build
 
 app:
 	cd app && flutter build macos --release
+
+# Login items register the app at its path: enable "Open at login" from this copy.
+install-app: app
+	rm -rf /Applications/Unswitch.app
+	cp -R app/build/macos/Build/Products/Release/Unswitch.app /Applications/
 
 uninstall:
 	rm -f $(BIN_DIR)/unswitch

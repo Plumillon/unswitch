@@ -15,7 +15,10 @@ void main() {
     'package:unswitch_claude_code/',
   ];
 
+  const riverpod = ['package:riverpod/', 'package:flutter_riverpod/'];
+
   final rules = <String, List<String>>{
+    'lib/data/': [...riverpod, 'package:unswitch_app/presentation/', di],
     // Presentation reaches Domain only through use case providers.
     'lib/presentation/': [...dataLayer, di],
   };

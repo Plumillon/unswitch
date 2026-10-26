@@ -44,7 +44,7 @@ make app        # builds app/build/macos/Build/Products/Release/Unswitch.app
 Install `unswitch` first (above), then, from your shell:
 
 ```bash
-claude plugin marketplace add /absolute/path/to/this/repo   # or plumillon/<repo> once on GitHub
+claude plugin marketplace add /absolute/path/to/this/repo   # or Plumillon/unswitch (private: needs your GitHub access)
 claude plugin install unswitch@plumillon
 ```
 

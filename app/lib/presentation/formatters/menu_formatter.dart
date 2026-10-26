@@ -1,23 +1,48 @@
 import 'package:unswitch_core/unswitch_core.dart';
 
 import '../notifiers/states/attention_state.dart';
+import '../notifiers/states/settings_state.dart';
+
+/// What a clickable line does.
+enum MenuAction { toggleLaunchAtLogin }
 
 class MenuLine {
   final String label;
   final bool isSeparator;
 
-  const MenuLine(this.label) : isSeparator = false;
+  /// Null for an informative line, which is shown disabled.
+  final MenuAction? action;
 
-  const MenuLine.separator() : label = '', isSeparator = true;
+  /// Null for a line without a checkbox.
+  final bool? checked;
+
+  const MenuLine(this.label)
+    : isSeparator = false,
+      action = null,
+      checked = null;
+
+  const MenuLine.separator()
+    : label = '',
+      isSeparator = true,
+      action = null,
+      checked = null;
+
+  const MenuLine.toggle(
+    this.label, {
+    required this.action,
+    required this.checked,
+  }) : isSeparator = false;
 
   @override
   bool operator ==(Object other) =>
       other is MenuLine &&
       other.label == label &&
-      other.isSeparator == isSeparator;
+      other.isSeparator == isSeparator &&
+      other.action == action &&
+      other.checked == checked;
 
   @override
-  int get hashCode => Object.hash(label, isSeparator);
+  int get hashCode => Object.hash(label, isSeparator, action, checked);
 }
 
 /// What the menu bar shows: a glyph state, and the lines of its menu.
@@ -53,14 +78,26 @@ class MenuFormatter {
 
   const MenuFormatter();
 
-  MenuModel format(AttentionState state) {
+  MenuModel format(
+    AttentionState state, [
+    SettingsState settings = const SettingsState(),
+  ]) {
     final sessions = state.queue?.sessions ?? const [];
+    final launchAtLogin = settings.launchAtLogin;
     return MenuModel(
       somethingReady: sessions.isNotEmpty,
       lines: [
         ..._ready(state.queue),
         const MenuLine.separator(),
         ..._pace(state.pace),
+        if (launchAtLogin != null) ...[
+          const MenuLine.separator(),
+          MenuLine.toggle(
+            'Open at login',
+            action: MenuAction.toggleLaunchAtLogin,
+            checked: launchAtLogin,
+          ),
+        ],
       ],
     );
   }

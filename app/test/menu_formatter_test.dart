@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unswitch_app/presentation/notifiers/states/attention_state.dart';
+import 'package:unswitch_app/presentation/notifiers/states/settings_state.dart';
 import 'package:unswitch_app/presentation/formatters/menu_formatter.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
@@ -155,5 +156,21 @@ void main() {
       labels(partial),
       contains('2 decisions asked today (without agent-b)'),
     );
+  });
+
+  test('open at login: a checkbox when supported, nothing otherwise', () {
+    final state = AttentionState(queue: queue([]), pace: pace());
+    expect(
+      formatter.format(state).lines.where((l) => l.action != null),
+      isEmpty,
+    );
+
+    final line = formatter
+        .format(state, const SettingsState(launchAtLogin: true))
+        .lines
+        .last;
+    expect(line.label, 'Open at login');
+    expect(line.action, MenuAction.toggleLaunchAtLogin);
+    expect(line.checked, isTrue);
   });
 }

@@ -22,3 +22,17 @@ final watchTodayPaceUseCaseProvider = Provider<WatchTodayPaceUseCase>(
     ref.watch(clockProvider),
   ),
 );
+
+final getLaunchAtLoginUseCaseProvider = Provider<GetLaunchAtLoginUseCase>(
+  (ref) => GetLaunchAtLoginUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(loginItemRepositoryProvider),
+  ),
+);
+
+final setLaunchAtLoginUseCaseProvider = Provider<SetLaunchAtLoginUseCase>(
+  (ref) => SetLaunchAtLoginUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(loginItemRepositoryProvider),
+  ),
+);
