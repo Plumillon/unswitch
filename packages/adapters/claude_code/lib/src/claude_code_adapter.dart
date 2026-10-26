@@ -4,7 +4,8 @@ import 'package:unswitch_core/adapter.dart';
 
 /// Maps Claude Code hook payloads (https://code.claude.com/docs/en/hooks) to
 /// canonical events. Reads only `session_id`, `cwd`, `source` and
-/// `notification_type`: never the prompt, the message or the transcript.
+/// `notification_type`: never the prompt, the message, the tool input or
+/// output, or the transcript.
 class ClaudeCodeAdapter implements AgentAdapter {
   static const String agent = 'claude-code';
   static const String version = '0.1.0';
@@ -30,6 +31,7 @@ class ClaudeCodeAdapter implements AgentAdapter {
       EventType.humanInput,
       EventType.agentNeedsInput,
       EventType.agentDone,
+      EventType.agentWorking,
     },
   );
 
@@ -58,6 +60,8 @@ class ClaudeCodeAdapter implements AgentAdapter {
           when _needsInputNotifications.contains(json['notification_type']) =>
         EventType.agentNeedsInput,
       'Stop' => EventType.agentDone,
+      // A tool ran: if a decision was pending, the person answered it.
+      'PostToolUse' || 'PostToolUseFailure' => EventType.agentWorking,
       _ => null,
     };
     if (type == null) return null;

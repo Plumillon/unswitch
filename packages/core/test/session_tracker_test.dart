@@ -54,4 +54,11 @@ void main() {
     expect(queue.waitingAt(now, tracked), isEmpty);
     expect(queue.activeAgentsAt(now), {'agent-b'});
   });
+
+  test('work after a decision clears the wait', () {
+    final queue = SessionTracker()
+      ..add(event(EventType.agentNeedsInput, 's1', 1))
+      ..add(event(EventType.agentWorking, 's1', 2));
+    expect(queue.waitingAt(now, tracked), isEmpty);
+  });
 }

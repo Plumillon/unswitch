@@ -185,7 +185,8 @@ class EventRepositoryImpl implements EventRepository {
 A data source is named after and scoped to **the source it owns**, never after a feature or an
 aggregate.
 
-- ✅ `FileDataSource` (the data folder on disk: append, read, and tail with `watchLines`),
+- ✅ `FileDataSource` (the data folder on disk: append, read, tail with `watchLines`, and the
+  pending-decision marker files),
   `StdinDataSource` (the process standard input)
 - ❌ `EventsDataSource` + `FatigueDataSource`: two names, one folder of line files
 - **If the source already has a data source, complement it. Never add a second one for the same

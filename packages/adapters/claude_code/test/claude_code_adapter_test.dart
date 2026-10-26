@@ -20,6 +20,8 @@ void main() {
       ('UserPromptSubmit', 'user_prompt_submit'): EventType.humanInput,
       ('Notification', 'notification_permission'): EventType.agentNeedsInput,
       ('Stop', 'stop'): EventType.agentDone,
+      ('PostToolUse', 'post_tool_use'): EventType.agentWorking,
+      ('PostToolUseFailure', 'post_tool_use'): EventType.agentWorking,
     };
     cases.forEach((input, expected) {
       test('${input.$1} → $expected', () {

@@ -34,6 +34,10 @@ class Injector {
           const AgentSignalMapper(),
         ),
         _eventRepository(),
+        PendingDecisionRepositoryImpl(
+          _fileDataSource,
+          const PendingDecisionMapper(),
+        ),
         _clock,
       );
 

@@ -128,4 +128,34 @@ void main() {
     expect(report.stdout, contains('Fatigue'));
     expect((report.stdout as String).trim().split('\n').last, endsWith('3'));
   });
+
+  test(
+    'a permission answer is recorded once, not once per tool call',
+    () async {
+      final home = Directory('${work.path}/h4');
+      final environment = {'UNSWITCH_HOME': home.path};
+      Future<void> hook(String event, String fixture) async {
+        final result = await run(
+          ['ingest', 'claude-code', event],
+          stdinFile: '$fixtures/$fixture.json',
+          environment: environment,
+        );
+        expect(result.exitCode, 0);
+        expect(result.stdout, isEmpty);
+      }
+
+      await hook('PostToolUse', 'post_tool_use');
+      await hook('Notification', 'notification_permission');
+      for (var i = 0; i < 3; i++) {
+        await hook('PostToolUse', 'post_tool_use');
+      }
+
+      final events = File('${home.path}/events.jsonl').readAsLinesSync();
+      expect(
+        events.map((l) => RegExp(r'"event":"([^"]+)"').firstMatch(l)![1]),
+        ['agent.needs_input', 'agent.working'],
+      );
+      expect(events.join(), isNot(contains('rm -rf')));
+    },
+  );
 }

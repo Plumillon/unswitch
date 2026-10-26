@@ -12,6 +12,7 @@ class AgentEventMapper implements Mapper<String, AgentEventEntity> {
     EventType.humanInput: 'human.input',
     EventType.agentNeedsInput: 'agent.needs_input',
     EventType.agentDone: 'agent.done',
+    EventType.agentWorking: 'agent.working',
   };
 
   const AgentEventMapper();

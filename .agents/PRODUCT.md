@@ -88,6 +88,7 @@ agent most likely exited without reporting the end).
 | `human.input` | The person acted on this session | `UserPromptSubmit` with `source` = `user` (or no `source`, older versions) |
 | `agent.needs_input` | Agent waits for a decision or permission | `Notification` with `notification_type` in `permission_prompt`, `elicitation_dialog`, `elicitation_url_dialog`, `agent_needs_input` |
 | `agent.done` | Agent finished its turn | `Stop` |
+| `agent.working` | Agent works again after asking for a decision: the person answered outside a typed prompt | `PostToolUse` or `PostToolUseFailure`, recorded only when a decision was pending in that session |
 
 Source: `packages/adapters/claude_code/lib/src/claude_code_adapter.dart`.
 
@@ -112,8 +113,8 @@ One record per line in `events.jsonl` (source: `AgentEventMapper`):
 
 ## 6. Privacy rules
 
-- **Never store** prompt text, transcript content, assistant messages, notification messages, file
-  paths or code. Adapters do not even read those fields.
+- **Never store** prompt text, transcript content, assistant messages, notification messages, tool
+  inputs or outputs, file paths or code. Adapters do not even read those fields.
 - The working directory is hashed before it leaves the data layer.
 - **Everything stays on the machine.** No network calls, no accounts, no telemetry.
 - Known limit: an unsalted hash of a common path can be guessed by hashing candidate paths. It
@@ -140,8 +141,12 @@ Source: `SessionTracker`, `WatchWaitingQueueUseCase`.
 - A wait older than 12 hours is dropped (same rule as open sessions).
 - Waits can only be followed for agents that emit `human.input` and one of `agent.needs_input` /
   `agent.done`; others are named as not followed.
-- Known limit: Claude Code fires no hook when the person answers a permission dialog, so a session
-  answered there stays "needs a decision" until its turn ends (`Stop`), then shows "finished".
+- `agent.working` also ends a wait: approving a permission in the terminal fires no hook of its own,
+  but the tool that then runs fires `PostToolUse`.
+- `unswitch ingest` keeps one empty marker file per session with a decision pending
+  (`~/.unswitch/pending/`, named by a hash of the session key). `agent.working` is recorded only when
+  that marker exists, so the event file grows by one line per answered decision, not one per tool
+  call.
 
 ## 9. Metrics
 
@@ -151,7 +156,7 @@ Source: `AttentionMetrics`, `SessionSpan`, `BuildDailyReportsUseCase`.
 | Metric | Definition | Requires from an agent |
 |---|---|---|
 | **Switches per hour** | Count of `human.input` whose session differs from the previous `human.input` of the day, divided by active hours. Per agent: switches *into* that agent's sessions, over the same active hours | `human.input` |
-| **Response latency** | For each `agent.needs_input` or `agent.done` in session X, time until the next `human.input` in X. Median and 90th percentile (nearest rank). Prompts never answered that day are left out | `human.input`, and `agent.needs_input` or `agent.done` |
+| **Response latency** | For each `agent.done` in session X, time until the next `human.input` in X; for each `agent.needs_input`, time until the next `human.input` or `agent.working` in X, whichever comes first. Median and 90th percentile (nearest rank). Prompts never answered that day are left out | `human.input`, and `agent.needs_input` or `agent.done` |
 | **Concurrent sessions** | Sessions open in the same fixed 10-minute window: max, and average over windows with at least one open session. Open has the same meaning as in the menu (section 3): until `session.end`, or 12 hours after the last event, never later than now. A session opened on an earlier day counts, clipped to the day | `session.start` and `session.end` |
 | **Decisions** | Count of `agent.needs_input`: the agent was blocked on the person (permission, question, MCP input request) | `agent.needs_input` |
 | **Finished** | Count of `agent.done`: the agent finished its turn | `agent.done` |
@@ -168,8 +173,9 @@ Definitions the brief left open, decided here:
 - **The first `human.input` of the day** is not a switch.
 
 Known measurement limits:
-- Claude Code fires no hook when the person answers a permission dialog, so the latency after an
-  `agent.needs_input` runs to the next typed prompt, not to the permission answer.
+- A decision answered in a dialog ends when the tool starts working (`PostToolUse`), which is after
+  the answer by the tool's run time. An agent without `agent.working` measures decisions to the next
+  typed prompt.
 - A day boundary cuts a session's active span at midnight.
 
 ## 10. Scope

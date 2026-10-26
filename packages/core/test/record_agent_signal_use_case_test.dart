@@ -21,6 +21,7 @@ void main() {
         TurnOnlyAdapter(),
       ], const AgentSignalMapper()),
       EventRepositoryImpl(files, const AgentEventMapper()),
+      PendingDecisionRepositoryImpl(files, const PendingDecisionMapper()),
       FixedClock(DateTime.utc(2026, 10, 20, 10, 0, 0, 123, 456)),
     );
   }
@@ -90,5 +91,26 @@ void main() {
       param: const RecordAgentSignalInput(agent: 'agent-a', nativeEvent: 'x'),
     );
     expect(File('${nested.path}/events.jsonl').existsSync(), isTrue);
+  });
+
+  test('agent.working is recorded once per answered decision', () async {
+    Future<AgentEventEntity?> send(String payload) => useCaseFor(payload).call(
+      param: const RecordAgentSignalInput(agent: 'agent-a', nativeEvent: 'x'),
+    );
+
+    // Work with no pending decision: nothing recorded.
+    expect(await send('agentWorking|s1|/w'), isNull);
+    // A decision, then work: recorded once, then silent again.
+    expect(await send('agentNeedsInput|s1|/w'), isNotNull);
+    expect((await send('agentWorking|s1|/w'))!.type, EventType.agentWorking);
+    expect(await send('agentWorking|s1|/w'), isNull);
+    // A decision answered by a typed prompt: later work stays silent.
+    await send('agentNeedsInput|s1|/w');
+    await send('humanInput|s1|/w');
+    expect(await send('agentWorking|s1|/w'), isNull);
+
+    final lines = File('${folder.path}/events.jsonl').readAsLinesSync();
+    expect(lines.where((l) => l.contains('"agent.working"')), hasLength(1));
+    expect(Directory('${folder.path}/pending').listSync(), isEmpty);
   });
 }

@@ -5,4 +5,8 @@ enum EventType {
   humanInput,
   agentNeedsInput,
   agentDone,
+
+  /// The agent works again after asking for a decision: the person answered
+  /// outside a typed prompt (a permission dialog, for example).
+  agentWorking,
 }

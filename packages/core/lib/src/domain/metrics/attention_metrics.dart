@@ -52,7 +52,9 @@ class AttentionMetrics {
   }
 
   /// For each `agent.needs_input` or `agent.done`, the time until the next
-  /// `human.input` in the same session. Prompts never answered are left out.
+  /// `human.input` in the same session. A decision can also be answered
+  /// outside a prompt: then it ends at the next `agent.working`. Prompts never
+  /// answered are left out.
   List<Duration> latencies(Iterable<AgentEventEntity> events) {
     final bySession = <String, List<AgentEventEntity>>{};
     for (final event in events) {
@@ -60,14 +62,23 @@ class AttentionMetrics {
     }
     final latencies = <Duration>[];
     for (final sessionEvents in bySession.values) {
-      final pending = <DateTime>[];
+      final decisions = <DateTime>[];
+      final finished = <DateTime>[];
       for (final event in _sorted(sessionEvents)) {
         switch (event.type) {
-          case EventType.agentNeedsInput || EventType.agentDone:
-            pending.add(event.timestamp);
+          case EventType.agentNeedsInput:
+            decisions.add(event.timestamp);
+          case EventType.agentDone:
+            finished.add(event.timestamp);
+          case EventType.agentWorking:
+            latencies.addAll(decisions.map(event.timestamp.difference));
+            decisions.clear();
           case EventType.humanInput:
-            latencies.addAll(pending.map(event.timestamp.difference));
-            pending.clear();
+            latencies
+              ..addAll(decisions.map(event.timestamp.difference))
+              ..addAll(finished.map(event.timestamp.difference));
+            decisions.clear();
+            finished.clear();
           case EventType.sessionStart || EventType.sessionEnd:
             break;
         }

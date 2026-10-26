@@ -35,6 +35,22 @@ class FileDataSource {
     }
   }
 
+  /// Creates an empty marker file at [relativePath] (folders included).
+  void touch(String relativePath) {
+    File('${_root.path}/$relativePath').createSync(recursive: true);
+  }
+
+  /// Deletes the marker file at [relativePath]; returns whether it existed.
+  bool remove(String relativePath) {
+    final file = File('${_root.path}/$relativePath');
+    try {
+      file.deleteSync();
+      return true;
+    } on PathNotFoundException {
+      return false;
+    }
+  }
+
   /// Every complete line. Missing file reads as empty.
   List<String> readLines(String fileName) {
     final file = File('${_root.path}/$fileName');

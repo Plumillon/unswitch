@@ -6,7 +6,8 @@ import '../entities/waiting_session_entity.dart';
 /// Open sessions and which of them wait on the person, folded event by event.
 ///
 /// A session waits after `agent.needs_input` or `agent.done`, until the next
-/// `human.input` or `session.start` in it, and is forgotten at `session.end`.
+/// `human.input`, `agent.working` or `session.start` in it, and is forgotten
+/// at `session.end`.
 /// A session silent for longer than [staleAfter] is ignored: its agent most
 /// likely exited without reporting `session.end`.
 class SessionTracker {
@@ -38,7 +39,9 @@ class SessionTracker {
         session.wait = (WaitReason.needsInput, event.timestamp);
       case EventType.agentDone:
         session.wait = (WaitReason.done, event.timestamp);
-      case EventType.humanInput || EventType.sessionStart:
+      case EventType.humanInput ||
+          EventType.sessionStart ||
+          EventType.agentWorking:
         session.wait = null;
       case EventType.sessionEnd:
         _sessions.remove(event.sessionKey);

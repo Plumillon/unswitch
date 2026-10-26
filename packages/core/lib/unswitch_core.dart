@@ -24,6 +24,7 @@ export 'src/domain/repositories/agent_signal_repository.dart';
 export 'src/domain/repositories/event_repository.dart';
 export 'src/domain/repositories/fatigue_repository.dart';
 export 'src/domain/repositories/login_item_repository.dart';
+export 'src/domain/repositories/pending_decision_repository.dart';
 export 'src/domain/use_cases/build_daily_reports_use_case.dart';
 export 'src/domain/use_cases/launch_at_login_use_cases.dart';
 export 'src/domain/use_cases/record_agent_signal_use_case.dart';

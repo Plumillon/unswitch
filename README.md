@@ -63,7 +63,7 @@ Validate after editing the plugin: `claude plugin validate ./plugin` and `claude
 
 | Hook | Mode | Why |
 |---|---|---|
-| `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop` | `async: true` | Claude Code does not wait for them, so they can never delay a session |
+| `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PostToolUse`, `PostToolUseFailure` | `async: true` | Claude Code does not wait for them, so they can never delay a session. `PostToolUse` fires on every tool call; it writes only after a pending decision (see PRODUCT.md) |
 | `SessionEnd` | synchronous, 2 s timeout | Not made async, so the record is written before Claude Code exits |
 
 Hooks use exec form (`sh` + `args`), so the plugin path needs no quoting. `scripts/ingest.sh` exits
@@ -103,6 +103,7 @@ under the table, because they do not emit the events the metric needs.
 |---|---|
 | `events.jsonl` | One canonical event per line, append-only |
 | `fatigue.jsonl` | One fatigue score per line, append-only |
+| `pending/` | One empty file per session waiting for a decision, removed when it is answered |
 
 Each record is written with one `write` call under an exclusive file lock, so a reader tailing the
 file (the menu-bar app) only ever sees whole lines; readers also ignore a last line without a
