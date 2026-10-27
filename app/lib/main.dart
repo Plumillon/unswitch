@@ -1,13 +1,18 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'presentation/formatters/menu_formatter.dart';
+import 'presentation/notifiers/app_tab_notifier.dart';
 import 'presentation/notifiers/attention_notifier.dart';
 import 'presentation/notifiers/settings_notifier.dart';
 import 'presentation/tray/tray_view.dart';
+import 'presentation/ui/app_shell.dart';
+import 'presentation/window/app_window.dart';
 
-/// Menu-bar only: the window loads, to start the engine, but is never shown
-/// (see macos/Runner/AppDelegate.swift).
+/// Menu-bar app: the window loads hidden (macos/Runner/AppDelegate.swift) and
+/// opens from the menu, on History or Settings.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -17,9 +22,16 @@ void main() {
   const formatter = MenuFormatter();
   final tray = TrayView.create();
   if (tray != null) {
+    void open(AppTab tab) {
+      container.read(appTabNotifierProvider.notifier).show(tab);
+      const AppWindow().show();
+    }
+
     void onAction(MenuAction action) => switch (action) {
       MenuAction.toggleLaunchAtLogin =>
         container.read(settingsNotifierProvider.notifier).toggleLaunchAtLogin(),
+      MenuAction.openHistory => open(AppTab.history),
+      MenuAction.openSettings => open(AppTab.settings),
     };
     void render() => tray.render(
       formatter.format(
@@ -28,15 +40,19 @@ void main() {
       ),
       onAction: onAction,
     );
+    // Development: `UNSWITCH_OPEN=history` or `=settings` opens the window at launch.
+    switch (Platform.environment['UNSWITCH_OPEN']) {
+      case 'history':
+        open(AppTab.history);
+      case 'settings':
+        open(AppTab.settings);
+    }
     container.listen(attentionNotifierProvider, (_, _) => render());
     container.listen(settingsNotifierProvider, (_, _) => render());
     render();
   }
 
   runApp(
-    UncontrolledProviderScope(
-      container: container,
-      child: const SizedBox.shrink(),
-    ),
+    UncontrolledProviderScope(container: container, child: const AppShell()),
   );
 }

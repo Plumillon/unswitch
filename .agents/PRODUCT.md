@@ -42,11 +42,11 @@ interruptions raise stress and frustration (Mark, Gudith, Klocke, CHI 2008; Iqba
 
 | Element | Rule | Source |
 |---|---|---|
-| Menu-bar glyph | Two states only: resting ◯, something ready ◉. Template image, so it follows the system tint. No number, no colour, no badge, no animation | `app/assets/tray/`, `MenuFormatter` |
+| Menu-bar glyph | Three states: resting ◯, something ready ◉, overloaded ◈ (wins). Template image, so it follows the system tint. No number, no colour, no badge, no animation | `app/assets/tray/`, `MenuFormatter` |
 | Menu, ready section | "Nothing needs you right now" or "Ready when you are", then one line per ready session, oldest first: agent · project key (6 characters) · "finished" or "needs a decision". **No waiting times** | `MenuFormatter._ready` |
 | Menu, pace section | Shown only in the menu. Before 30 min of activity: "Too early to tell". A figure that crosses a study reference comes with the study and a permission line ("Slower is fine: agents can wait") | `MenuFormatter._pace` |
 | Decisions asked today | A plain count in the pace section ("4 decisions asked today"), with no study reference. The one figure shown without one: the person chose it (2026-10-26), knowing no study gives it a reference point | `MenuFormatter._decisions` |
-| Never | Pop-ups, sounds, notifications, live counters, timers, streaks, scores, red | review checklist |
+| Never | Pop-ups, sounds, notifications, live counters, timers, streaks, scores, red. The only chat message is the overload warning (section 3b) | review checklist |
 
 Agents that cannot be followed (no `human.input`) are named in the menu ("Not followed: …") rather
 than silently left out.
@@ -63,6 +63,62 @@ Source: `PaceEntity` and `PaceReference` in `packages/core/lib/src/domain/entiti
 
 A session is **open** from its first event until `session.end`, unless silent for 12 hours (its
 agent most likely exited without reporting the end).
+
+## 3b. Live load indicator, chat warning, history
+
+Decided with the person on 2026-10-27, from the research summarized below. Defaults are "informed
+by" studies, never "validated": no study gives a harm threshold for switches per hour, concurrent
+agent sessions or decisions per hour. Source: `LoadAssessor`, `LoadSettingsEntity`.
+
+| Level | Rule (defaults, all editable in Settings) |
+|---|---|
+| Steady | none of the below |
+| Stretched | more than 6 switches an hour; or no 5-minute gap between prompts over the whole 60-min window; or more than 4 sessions open |
+| Overloaded | 30 or more switches an hour; or two stretched signals at once |
+
+- Measured over the last 60 minutes, and only after 20 minutes of activity (before that: steady,
+  "too early").
+- References: resuming a task takes 10 to 15 min (Parnin and Rugaber 2011,
+  doi:10.1007/s11219-010-9104-9; Iqbal and Horvitz 2007, doi:10.1145/1240624.1240730); an
+  interruption every 2 min raised stress within 20 min (Mark, Gudith, Klocke 2008,
+  doi:10.1145/1357054.1357072); 5 to 10 min of break per hour of screen work (UK HSE) and
+  micro-breaks reduce fatigue, d ≈ 0.35 (Albulescu et al. 2022, doi:10.1371/journal.pone.0272460);
+  working memory holds about 4 items (Cowan 2001, doi:10.1017/S0140525X01003922).
+- Left out of the level: decisions per hour (decision fatigue failed two large replications:
+  Hagger et al. 2016, Vohs et al. 2021), response latency, self-reported fatigue.
+- A "break" is a gap without a typed prompt: reading an agent's output that long counts.
+
+**Chat warning.** Only when overloaded, only as the person submits a prompt (a breakpoint), at most
+once per 60 minutes (cooldown editable), and only in agents that can show a message to the person
+directly, never through the model:
+
+| Agent | Channel | Status |
+|---|---|---|
+| Claude Code | `systemMessage` on `UserPromptSubmit` | built |
+| Codex CLI | `systemMessage` on `UserPromptSubmit` | when its adapter is built |
+| Gemini CLI | `systemMessage` on `BeforeAgent` | when its adapter is built |
+| Copilot CLI | `{"type":"progress"}` timeline line | when its adapter is built |
+| OpenCode | `client.tui.showToast` from its plugin, at turn end | when its adapter is built |
+| Cursor, Devin Local, Cline | none documented: menu bar only (decided) | |
+
+Wording: what was seen, what the studies say, then "Slower is fine: agents can wait." Built in the
+presentation layer (`LoadFormatter`); each adapter only wraps it in its agent's output format
+(`AgentAdapter.warningOutput`).
+
+**Menu bar.** A third glyph ◈ when overloaded (decided), which wins over ◉ "something ready". The
+menu shows "Load: …" with its reasons, then the pace section.
+
+**History (window, History tab).** A deliberate exception to "no charts": it looks back, never
+live, and answers one question, how much time was spent overloaded. Replayed from recorded events
+every 5 minutes with the current rules; idle time is left out. Three figures (time overloaded,
+share of active time, longest overloaded stretch), one stacked bar per day (steady, stretched,
+overloaded), a legend and a table view. One blue hue by level, validated light and dark; never
+status colours, never red, no streaks or scores.
+
+**Settings (window, Settings tab).** Every number above, with its source, plus warnings on/off
+overall and per agent. Stored in `~/.unswitch/settings.json` (only changed keys need to be there);
+an invalid set (overloaded not above stretched, a zero, a break or minimum outside the window) is
+refused. "Restore study defaults" resets them.
 
 ## 4. Vocabulary
 
@@ -198,6 +254,7 @@ Windows (`%USERPROFILE%\.unswitch\`, never under AppData), more adapters, an MCP
 
 ## 11. Not in the product
 
-No notifications, sounds or pop-ups; no live counters, timers, streaks or scores; no network calls,
-no accounts, no AI summaries, no team or manager views. Rule for every new idea: if it does not make
+No notifications, sounds or pop-ups (the overload warning in a chat is the one message, section
+3b); no live counters, timers, streaks or scores; no network calls, no accounts, no AI summaries,
+no team or manager views. Charts only in History (section 3b). Rule for every new idea: if it does not make
 the person's day less tiring, it waits.

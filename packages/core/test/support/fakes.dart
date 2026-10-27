@@ -32,6 +32,9 @@ class FakeStdinDataSource implements StdinDataSource {
 /// An agent that reports every canonical event, payload is `event|session|cwd`.
 class FullAdapter implements AgentAdapter {
   @override
+  String? warningOutput(String message) => 'WARN:$message';
+
+  @override
   AgentCapabilitiesEntity get capabilities => AgentCapabilitiesEntity(
     agent: 'agent-a',
     adapterVersion: '1.0.0',
@@ -57,6 +60,9 @@ class FullAdapter implements AgentAdapter {
 
 /// An agent that only reports its sessions and turn completion.
 class TurnOnlyAdapter implements AgentAdapter {
+  @override
+  String? warningOutput(String message) => null;
+
   @override
   AgentCapabilitiesEntity get capabilities => const AgentCapabilitiesEntity(
     agent: 'agent-b',

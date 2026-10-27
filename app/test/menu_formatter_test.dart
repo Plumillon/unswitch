@@ -76,12 +76,18 @@ void main() {
     final model = formatter.format(
       AttentionState(queue: queue([]), pace: pace(perHour: 3)),
     );
-    expect(labels(model).skipWhile((l) => l != 'Your pace today').toList(), [
-      'Your pace today',
-      '3 switches an hour, about one every 20 min',
-      '4 decisions asked today',
-      '2 sessions open',
-    ]);
+    expect(
+      labels(model)
+          .skipWhile((l) => l != 'Your pace today')
+          .takeWhile((l) => l != '---')
+          .toList(),
+      [
+        'Your pace today',
+        '3 switches an hour, about one every 20 min',
+        '4 decisions asked today',
+        '2 sessions open',
+      ],
+    );
   });
 
   test(
@@ -161,16 +167,90 @@ void main() {
   test('open at login: a checkbox when supported, nothing otherwise', () {
     final state = AttentionState(queue: queue([]), pace: pace());
     expect(
-      formatter.format(state).lines.where((l) => l.action != null),
+      formatter
+          .format(state)
+          .lines
+          .where((l) => l.action == MenuAction.toggleLaunchAtLogin),
       isEmpty,
     );
 
     final line = formatter
         .format(state, const SettingsState(launchAtLogin: true))
         .lines
-        .last;
+        .firstWhere((l) => l.action == MenuAction.toggleLaunchAtLogin);
     expect(line.label, 'Open at login');
     expect(line.action, MenuAction.toggleLaunchAtLogin);
     expect(line.checked, isTrue);
+  });
+
+  LoadEntity load(LoadLevel level, Set<LoadSignal> signals) => LoadEntity(
+    settings: LoadSettingsEntity.studyDefaults,
+    level: level,
+    signals: signals,
+    isMeaningful: true,
+    observed: const Duration(minutes: 40),
+    switches: 24,
+    switchesPerHour: 36,
+    openSessions: 3,
+  );
+
+  test('overloaded wins the glyph, even with something ready', () {
+    final ready = WaitingSessionEntity(
+      sessionKey: 'claude-code:a',
+      agent: 'claude-code',
+      project: 'aaaaaa',
+      reason: WaitReason.done,
+      since: DateTime.utc(2026),
+    );
+    expect(
+      formatter.format(AttentionState(queue: queue([ready]))).glyph,
+      TrayGlyph.ready,
+    );
+    expect(
+      formatter
+          .format(
+            AttentionState(
+              queue: queue([ready]),
+              load: load(LoadLevel.overloaded, {
+                LoadSignal.fastSwitching,
+                LoadSignal.veryFastSwitching,
+              }),
+            ),
+          )
+          .glyph,
+      TrayGlyph.overloaded,
+    );
+  });
+
+  test('the load line explains itself and gives permission to slow down', () {
+    final model = formatter.format(
+      AttentionState(
+        queue: queue([]),
+        load: load(LoadLevel.overloaded, {
+          LoadSignal.fastSwitching,
+          LoadSignal.veryFastSwitching,
+        }),
+      ),
+    );
+    expect(
+      labels(model),
+      containsAllInOrder([
+        'Load: overloaded',
+        '24 switches in the last 40 min, one every 1 min',
+        'Slower is fine: agents can wait',
+      ]),
+    );
+  });
+
+  test('history and settings are always in the menu', () {
+    final actions = formatter
+        .format(AttentionState(queue: queue([])))
+        .lines
+        .map((l) => l.action)
+        .whereType<MenuAction>();
+    expect(
+      actions,
+      containsAll([MenuAction.openHistory, MenuAction.openSettings]),
+    );
   });
 }

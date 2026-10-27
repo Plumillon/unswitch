@@ -92,6 +92,13 @@ class ClaudeCodeAdapter implements AgentAdapter {
     );
   }
 
+  /// `systemMessage`: "Warning message shown to the user", not to the model
+  /// (https://code.claude.com/docs/en/hooks). Printed by the prompt hook,
+  /// which Claude Code waits for.
+  @override
+  String? warningOutput(String message) =>
+      jsonEncode({'systemMessage': message});
+
   /// Prompts also fire for turns Claude Code starts itself (`subagent_resume`,
   /// `background_resume`, `auto_turn`). Versions without `source` only fired
   /// for typed prompts.

@@ -19,4 +19,9 @@ abstract class AgentAdapter {
     required String payload,
     Map<String, String> environment = const {},
   });
+
+  /// What the hook prints so that [agent] shows [message] to the person
+  /// directly, without the model; null when this agent has no such way.
+  /// Only called for the event where the person submits a prompt.
+  String? warningOutput(String message);
 }

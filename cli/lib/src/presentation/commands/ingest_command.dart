@@ -1,20 +1,36 @@
 import 'package:unswitch_core/unswitch_core.dart';
 
 import '../../di/injector.dart';
+import '../formatters/load_formatter.dart';
 import '../loggers.dart';
 
 /// `unswitch ingest <agent> <native-event>`, called by agent hooks.
 ///
 /// Never fails: every error is swallowed and the process exits 0, so a
 /// missing or unwritable data folder can never break an agent session.
+/// Prints nothing, except a warning in the agent's own format when the
+/// person is overloaded as they submit a prompt.
 class IngestCommand {
   Future<void> run(List<String> arguments) async {
     if (arguments.length < 2) return;
     try {
-      await Injector(logger: SilentLogger()).recordAgentSignalUseCase().execute(
+      final injector = Injector(logger: SilentLogger());
+      final event = await injector.recordAgentSignalUseCase().execute(
         param: RecordAgentSignalInput(
           agent: arguments[0],
           nativeEvent: arguments[1],
+        ),
+      );
+      // A prompt is a breakpoint: the only moment a warning may be shown.
+      if (event?.type != EventType.humanInput) return;
+      final load = await injector.checkOverloadUseCase().execute(
+        param: event!.agent,
+      );
+      if (load == null) return;
+      await injector.warnInChatUseCase().execute(
+        param: WarnInChatInput(
+          agent: event.agent,
+          message: const LoadFormatter().warning(load),
         ),
       );
     } catch (_) {

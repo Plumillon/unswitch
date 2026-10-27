@@ -36,3 +36,45 @@ final setLaunchAtLoginUseCaseProvider = Provider<SetLaunchAtLoginUseCase>(
     ref.watch(loginItemRepositoryProvider),
   ),
 );
+
+final watchLoadUseCaseProvider = Provider<WatchLoadUseCase>(
+  (ref) => WatchLoadUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(eventRepositoryProvider),
+    ref.watch(loadSettingsRepositoryProvider),
+    ref.watch(agentCapabilitiesRepositoryProvider),
+    ref.watch(clockProvider),
+  ),
+);
+
+final getLoadSettingsUseCaseProvider = Provider<GetLoadSettingsUseCase>(
+  (ref) => GetLoadSettingsUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(loadSettingsRepositoryProvider),
+  ),
+);
+
+final saveLoadSettingsUseCaseProvider = Provider<SaveLoadSettingsUseCase>(
+  (ref) => SaveLoadSettingsUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(loadSettingsRepositoryProvider),
+  ),
+);
+
+final getWarningAgentsUseCaseProvider = Provider<GetWarningAgentsUseCase>(
+  (ref) => GetWarningAgentsUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(agentCapabilitiesRepositoryProvider),
+    ref.watch(agentReplyRepositoryProvider),
+  ),
+);
+
+final buildLoadHistoryUseCaseProvider = Provider<BuildLoadHistoryUseCase>(
+  (ref) => BuildLoadHistoryUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(eventRepositoryProvider),
+    ref.watch(loadSettingsRepositoryProvider),
+    ref.watch(agentCapabilitiesRepositoryProvider),
+    ref.watch(clockProvider),
+  ),
+);

@@ -105,4 +105,11 @@ void main() {
       );
     });
   });
+
+  test('warnings are a systemMessage, shown to the person only', () {
+    expect(
+      adapter.warningOutput('Slower is fine'),
+      '{"systemMessage":"Slower is fine"}',
+    );
+  });
 }

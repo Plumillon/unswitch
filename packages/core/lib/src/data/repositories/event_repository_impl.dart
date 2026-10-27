@@ -20,6 +20,21 @@ class EventRepositoryImpl implements EventRepository {
     for (final line in _fileDataSource.readLines(fileName)) ?_tryMap(line),
   ];
 
+  /// Reads backwards and stops at the first event older than [since]. Hooks
+  /// can land slightly out of order, so it reads a minute past that.
+  @override
+  Future<List<AgentEventEntity>> readSince(DateTime since) async {
+    final margin = since.subtract(const Duration(minutes: 1));
+    final events = <AgentEventEntity>[];
+    for (final line in _fileDataSource.readLinesBackward(fileName)) {
+      final event = _tryMap(line);
+      if (event == null) continue;
+      if (event.timestamp.isBefore(margin)) break;
+      if (!event.timestamp.isBefore(since)) events.add(event);
+    }
+    return events.reversed.toList();
+  }
+
   @override
   Stream<AgentEventEntity> watch() => _fileDataSource
       .watchLines(fileName)

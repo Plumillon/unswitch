@@ -10,15 +10,23 @@ import '../formatters/menu_formatter.dart';
 class TrayView {
   static const String _restingIcon = 'assets/tray/resting.png';
   static const String _readyIcon = 'assets/tray/ready.png';
+  static const String _overloadedIcon = 'assets/tray/overloaded.png';
 
   final TrayIcon _trayIcon;
   final Menu _menu;
   final Image? _resting;
   final Image? _ready;
+  final Image? _overloaded;
   final List<MenuItem> _items = [];
   MenuModel? _shown;
 
-  TrayView._(this._trayIcon, this._menu, this._resting, this._ready);
+  TrayView._(
+    this._trayIcon,
+    this._menu,
+    this._resting,
+    this._ready,
+    this._overloaded,
+  );
 
   /// Null when the system tray is not available.
   static TrayView? create() {
@@ -38,6 +46,7 @@ class TrayView {
       menu,
       ImageAsset.fromAsset(_restingIcon),
       ImageAsset.fromAsset(_readyIcon),
+      ImageAsset.fromAsset(_overloadedIcon),
     );
   }
 
@@ -46,7 +55,11 @@ class TrayView {
     if (model == _shown) return;
     _shown = model;
 
-    _trayIcon.icon = model.somethingReady ? _ready : _resting;
+    _trayIcon.icon = switch (model.glyph) {
+      TrayGlyph.resting => _resting,
+      TrayGlyph.ready => _ready,
+      TrayGlyph.overloaded => _overloaded,
+    };
     _menu.clear();
     _items.clear();
     for (final line in model.lines) {
@@ -73,7 +86,7 @@ class TrayView {
       _items.add(item);
       _menu.addItem(item);
     }
-    if (model.lines.isNotEmpty) _menu.addSeparator();
+    _menu.addSeparator();
     final quit = MenuItem.createWithLabelAndType(
       'Quit Unswitch',
       MenuItemType.normal,

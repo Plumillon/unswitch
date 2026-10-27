@@ -62,4 +62,30 @@ void main() {
     expect(lines, ['first']);
     await subscription.cancel();
   });
+
+  test(
+    'reads lines backwards across chunks, skipping an unfinished last line',
+    () {
+      File('${folder.path}/f.jsonl').writeAsStringSync(
+        '${[for (var i = 0; i < 50; i++) 'line $i'].join('\n')}\npart',
+      );
+      final lines = FileDataSource(folder)
+          .readLinesBackward('f.jsonl', chunkSize: 7)
+          .toList();
+      expect(lines, [for (var i = 49; i >= 0; i--) 'line $i']);
+    },
+  );
+
+  test('backwards: a file ending with a newline loses nothing', () {
+    File('${folder.path}/f.jsonl').writeAsStringSync('a\nb\n');
+    expect(FileDataSource(folder).readLinesBackward('f.jsonl').toList(), [
+      'b',
+      'a',
+    ]);
+  });
+
+  test('backwards: a single unfinished line is not returned', () {
+    File('${folder.path}/f.jsonl').writeAsStringSync('partial');
+    expect(FileDataSource(folder).readLinesBackward('f.jsonl'), isEmpty);
+  });
 }

@@ -14,7 +14,6 @@ class ClaudeCodeConnector implements AgentConnector {
   /// Run in the background: Claude Code does not wait for them.
   static const List<String> _asyncEvents = [
     'SessionStart',
-    'UserPromptSubmit',
     'Notification',
     'Stop',
     'PostToolUse',
@@ -23,6 +22,10 @@ class ClaudeCodeConnector implements AgentConnector {
 
   /// Waited for (2 s at most), so the end is recorded before Claude Code exits.
   static const String _endEvent = 'SessionEnd';
+
+  /// Waited for (5 s at most), and its output kept: it may carry a warning
+  /// for the person (`systemMessage`).
+  static const String _promptEvent = 'UserPromptSubmit';
 
   const ClaudeCodeConnector();
 
@@ -60,7 +63,7 @@ class ClaudeCodeConnector implements AgentConnector {
     final hooks = Map<String, Object?>.from(
       (result['hooks'] as Map<String, Object?>?) ?? {},
     );
-    for (final event in [..._asyncEvents, _endEvent]) {
+    for (final event in [..._asyncEvents, _endEvent, _promptEvent]) {
       hooks[event] = [
         ...((hooks[event] as List<Object?>?) ?? []),
         {
@@ -68,7 +71,12 @@ class ClaudeCodeConnector implements AgentConnector {
             {
               'type': 'command',
               'command': _command(ingestCommand, event),
-              if (event == _endEvent) 'timeout': 2 else 'async': true,
+              if (event == _endEvent)
+                'timeout': 2
+              else if (event == _promptEvent)
+                'timeout': 5
+              else
+                'async': true,
             },
           ],
         },
@@ -97,9 +105,12 @@ class ClaudeCodeConnector implements AgentConnector {
   }
 
   /// Shell form: a missing or failing `unswitch` never shows in a session.
-  String _command(String ingestCommand, String event) =>
-      "'${ingestCommand.replaceAll("'", r"'\''")}' ingest $agent $event "
-      '>/dev/null 2>&1 || true $marker';
+  /// Only the prompt hook keeps stdout, where a warning may be printed.
+  String _command(String ingestCommand, String event) {
+    final quoted = "'${ingestCommand.replaceAll("'", r"'\''")}'";
+    final output = event == _promptEvent ? '2>/dev/null' : '>/dev/null 2>&1';
+    return '$quoted ingest $agent $event $output || true $marker';
+  }
 
   Map<String, Object?> _hooksOf(Map<String, Object?> configuration) {
     final hooks = configuration['hooks'];

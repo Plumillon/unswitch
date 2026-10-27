@@ -4,7 +4,11 @@ import '../notifiers/states/attention_state.dart';
 import '../notifiers/states/settings_state.dart';
 
 /// What a clickable line does.
-enum MenuAction { toggleLaunchAtLogin }
+enum MenuAction { toggleLaunchAtLogin, openHistory, openSettings }
+
+/// The menu-bar glyph: nothing ready, something ready, or overloaded (which
+/// wins: it is the one state worth seeing without opening the menu).
+enum TrayGlyph { resting, ready, overloaded }
 
 class MenuLine {
   final String label;
@@ -33,6 +37,10 @@ class MenuLine {
     required this.checked,
   }) : isSeparator = false;
 
+  const MenuLine.action(this.label, {required this.action})
+    : isSeparator = false,
+      checked = null;
+
   @override
   bool operator ==(Object other) =>
       other is MenuLine &&
@@ -47,16 +55,16 @@ class MenuLine {
 
 /// What the menu bar shows: a glyph state, and the lines of its menu.
 class MenuModel {
-  final bool somethingReady;
+  final TrayGlyph glyph;
   final List<MenuLine> lines;
 
-  const MenuModel({required this.somethingReady, required this.lines});
+  const MenuModel({required this.glyph, required this.lines});
+
+  bool get somethingReady => glyph == TrayGlyph.ready;
 
   @override
   bool operator ==(Object other) =>
-      other is MenuModel &&
-      other.somethingReady == somethingReady &&
-      _sameLines(other.lines);
+      other is MenuModel && other.glyph == glyph && _sameLines(other.lines);
 
   bool _sameLines(List<MenuLine> other) {
     if (other.length != lines.length) return false;
@@ -67,7 +75,7 @@ class MenuModel {
   }
 
   @override
-  int get hashCode => Object.hash(somethingReady, Object.hashAll(lines));
+  int get hashCode => Object.hash(glyph, Object.hashAll(lines));
 }
 
 /// Calm wording on purpose: no counts in the menu bar, no timers, no red.
@@ -84,20 +92,27 @@ class MenuFormatter {
   ]) {
     final sessions = state.queue?.sessions ?? const [];
     final launchAtLogin = settings.launchAtLogin;
+    final overloaded = state.load?.level == LoadLevel.overloaded;
     return MenuModel(
-      somethingReady: sessions.isNotEmpty,
+      glyph: overloaded
+          ? TrayGlyph.overloaded
+          : sessions.isNotEmpty
+          ? TrayGlyph.ready
+          : TrayGlyph.resting,
       lines: [
         ..._ready(state.queue),
         const MenuLine.separator(),
+        ..._load(state.load),
         ..._pace(state.pace),
-        if (launchAtLogin != null) ...[
-          const MenuLine.separator(),
+        const MenuLine.separator(),
+        if (launchAtLogin != null)
           MenuLine.toggle(
             'Open at login',
             action: MenuAction.toggleLaunchAtLogin,
             checked: launchAtLogin,
           ),
-        ],
+        const MenuLine.action('History…', action: MenuAction.openHistory),
+        const MenuLine.action('Settings…', action: MenuAction.openSettings),
       ],
     );
   }
@@ -140,6 +155,36 @@ class MenuFormatter {
         MenuLine('3 at once was the most common setup in one study'),
         MenuLine('(Long et al., ParallelPilot, 2026)'),
       ],
+    ];
+  }
+
+  /// The live load, with its reasons. Nothing before enough activity.
+  List<MenuLine> _load(LoadEntity? load) {
+    if (load == null || !load.isMeaningful) return const [];
+    final rules = load.settings;
+    final between = load.timeBetweenSwitches;
+    return [
+      MenuLine(
+        'Load: ${switch (load.level) {
+          LoadLevel.steady => 'steady',
+          LoadLevel.stretched => 'stretched',
+          LoadLevel.overloaded => 'overloaded',
+        }}',
+      ),
+      if (load.signals.contains(LoadSignal.fastSwitching) && between != null)
+        MenuLine(
+          '${load.switches} switches in the last ${load.observed.inMinutes} min, '
+          'one every ${between.inMinutes >= 1 ? '${between.inMinutes} min' : '${between.inSeconds} s'}',
+        ),
+      if (load.signals.contains(LoadSignal.noBreak))
+        MenuLine(
+          'No ${rules.breakMinutes}-minute break in ${rules.windowMinutes} min',
+        ),
+      if (load.signals.contains(LoadSignal.manySessions))
+        MenuLine('${load.openSessions} sessions open at once'),
+      if (load.level == LoadLevel.overloaded)
+        const MenuLine('Slower is fine: agents can wait'),
+      const MenuLine.separator(),
     ];
   }
 

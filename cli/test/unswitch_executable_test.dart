@@ -215,4 +215,82 @@ void main() {
     expect(result.stdout, contains('No agent configuration found'));
     expect(Directory('${home.path}/.claude').existsSync(), isFalse);
   });
+
+  group('chat warning when overloaded', () {
+    String eventLine(DateTime at, String session) =>
+        '{"ts":"${at.toUtc().toIso8601String()}","event":"human.input",'
+        '"agent":"claude-code","session_key":"claude-code:$session",'
+        '"project":"p","adapter_version":"0.1.0","schema_version":1}';
+
+    Future<ProcessResult> prompt(Map<String, String> environment) => run(
+      ['ingest', 'claude-code', 'UserPromptSubmit'],
+      stdinFile: '$fixtures/user_prompt_submit.json',
+      environment: environment,
+    );
+
+    test('a switch every minute for 20 minutes: warned once', () async {
+      final home = Directory('${work.path}/h7')..createSync();
+      final now = DateTime.now();
+      File('${home.path}/events.jsonl').writeAsStringSync(
+        [
+          for (var m = 21, i = 0; m >= 1; m -= 1, i++)
+            eventLine(now.subtract(Duration(minutes: m)), 's${i % 2}'),
+          '',
+        ].join('\n'),
+      );
+      final environment = {'UNSWITCH_HOME': home.path};
+
+      final first = await prompt(environment);
+      expect(first.exitCode, 0);
+      final warning =
+          jsonDecode(first.stdout as String) as Map<String, Object?>;
+      expect(warning.keys, ['systemMessage']);
+      expect(warning['systemMessage'], startsWith('Unswitch: '));
+      expect(warning['systemMessage'], contains('Slower is fine'));
+      expect(first.stdout, isNot(contains('Refactor')));
+
+      final second = await prompt(environment);
+      expect(second.stdout, isEmpty, reason: 'within the 60-minute cooldown');
+    });
+
+    test('calm: nothing printed', () async {
+      final home = Directory('${work.path}/h8')..createSync();
+      final result = await prompt({'UNSWITCH_HOME': home.path});
+      expect(result.exitCode, 0);
+      expect(result.stdout, isEmpty);
+    });
+
+    test('warnings turned off in settings: nothing printed', () async {
+      final home = Directory('${work.path}/h9')..createSync();
+      final now = DateTime.now();
+      File('${home.path}/events.jsonl').writeAsStringSync(
+        [
+          for (var m = 21, i = 0; m >= 1; m -= 1, i++)
+            eventLine(now.subtract(Duration(minutes: m)), 's${i % 2}'),
+          '',
+        ].join('\n'),
+      );
+      File('${home.path}/settings.json')
+          .writeAsStringSync('{"warnings_enabled": false}');
+      final result = await prompt({'UNSWITCH_HOME': home.path});
+      expect(result.stdout, isEmpty);
+    });
+
+    test('unswitch load shows the level', () async {
+      final home = Directory('${work.path}/h10')..createSync();
+      final now = DateTime.now();
+      File('${home.path}/events.jsonl').writeAsStringSync(
+        [
+          for (var m = 21, i = 0; m >= 1; m -= 1, i++)
+            eventLine(now.subtract(Duration(minutes: m)), 's${i % 2}'),
+          '',
+        ].join('\n'),
+      );
+      final result = await run(
+        ['load'],
+        environment: {'UNSWITCH_HOME': home.path},
+      );
+      expect(result.stdout, startsWith('Overloaded'));
+    });
+  });
 }

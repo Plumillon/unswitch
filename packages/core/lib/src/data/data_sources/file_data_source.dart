@@ -35,6 +35,106 @@ class FileDataSource {
     }
   }
 
+  /// The whole file, or null when it does not exist.
+  String? readText(String fileName) {
+    final file = File('${_root.path}/$fileName');
+    return file.existsSync() ? file.readAsStringSync() : null;
+  }
+
+  /// Replaces the file atomically: readers see the old content or the new.
+  void writeText(String fileName, String content) {
+    _root.createSync(recursive: true);
+    final temporary = File('${_root.path}/$fileName.tmp');
+    temporary.writeAsStringSync(content, flush: true);
+    temporary.renameSync('${_root.path}/$fileName');
+  }
+
+  /// Complete lines, newest first, read backwards in [chunkSize] chunks: a
+  /// caller that stops early never reads the rest of the file.
+  Iterable<String> readLinesBackward(
+    String fileName, {
+    int chunkSize = 64 * 1024,
+  }) sync* {
+    final file = File('${_root.path}/$fileName');
+    if (!file.existsSync()) return;
+    final handle = file.openSync();
+    try {
+      var position = handle.lengthSync();
+      var pending = <int>[];
+      // What follows the last newline is empty or still being written.
+      var skipNext = true;
+      while (position > 0) {
+        final start = position > chunkSize ? position - chunkSize : 0;
+        handle.setPositionSync(start);
+        pending = [...handle.readSync(position - start), ...pending];
+        position = start;
+        var end = pending.length;
+        for (var i = pending.length - 1; i >= 0; i--) {
+          if (pending[i] != 0x0A) continue;
+          if (skipNext) {
+            skipNext = false;
+          } else if (end > i + 1) {
+            final line = utf8.decode(
+              pending.sublist(i + 1, end),
+              allowMalformed: true,
+            );
+            if (line.trim().isNotEmpty) yield line;
+          }
+          end = i;
+        }
+        pending = pending.sublist(0, end);
+      }
+      // The first line of the file has no newline before it.
+      if (!skipNext && pending.isNotEmpty) {
+        final line = utf8.decode(pending, allowMalformed: true);
+        if (line.trim().isNotEmpty) yield line;
+      }
+    } finally {
+      handle.closeSync();
+    }
+  }
+
+  /// The file's content (null when missing), then again each time it changes.
+  Stream<String?> watchText(
+    String fileName, {
+    Duration pollInterval = const Duration(seconds: 2),
+  }) {
+    late final StreamController<String?> controller;
+    StreamSubscription<FileSystemEvent>? folderEvents;
+    Timer? timer;
+    var first = true;
+    String? last;
+
+    void check() {
+      final current = readText(fileName);
+      if (!first && current == last) return;
+      first = false;
+      last = current;
+      controller.add(current);
+    }
+
+    void watchFolder() {
+      if (folderEvents != null || !_root.existsSync()) return;
+      folderEvents = _root.watch().listen((_) => check());
+    }
+
+    controller = StreamController<String?>(
+      onListen: () {
+        check();
+        watchFolder();
+        timer = Timer.periodic(pollInterval, (_) {
+          watchFolder();
+          check();
+        });
+      },
+      onCancel: () async {
+        timer?.cancel();
+        await folderEvents?.cancel();
+      },
+    );
+    return controller.stream;
+  }
+
   /// Creates an empty marker file at [relativePath] (folders included).
   void touch(String relativePath) {
     File('${_root.path}/$relativePath').createSync(recursive: true);

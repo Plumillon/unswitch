@@ -2,6 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:unswitch_adapters/unswitch_adapters.dart';
 import 'package:unswitch_core/data.dart';
 
+final loadSettingsMapperProvider = Provider<LoadSettingsMapper>(
+  (ref) => const LoadSettingsMapper(),
+);
+
 final agentEventMapperProvider = Provider<AgentEventMapper>(
   (ref) => const AgentEventMapper(),
 );

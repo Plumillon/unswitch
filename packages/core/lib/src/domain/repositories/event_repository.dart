@@ -6,6 +6,10 @@ abstract class EventRepository {
   /// Every stored event in file order. Unreadable records are skipped.
   Future<List<AgentEventEntity>> readAll();
 
+  /// Events since [since], reading only the end of the history: for hooks,
+  /// which must answer in milliseconds.
+  Future<List<AgentEventEntity>> readSince(DateTime since);
+
   /// Every stored event, then each new one as soon as it is appended.
   Stream<AgentEventEntity> watch();
 }

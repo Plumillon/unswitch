@@ -75,6 +75,20 @@ which is why Unswitch no longer ships one.
 `plugin/` and `.claude-plugin/` are the retired plugin. Its script now does nothing, so sessions that
 still hold it until they restart don't record events twice; delete both folders once none is left.
 
+## Load indicator, warnings, history, settings
+
+The rules and their sources are in [.agents/PRODUCT.md](.agents/PRODUCT.md), section 3b.
+
+- **Live:** `unswitch load`, the menu ("Load: …") and the glyph ◈ when overloaded.
+- **Chat warning:** when overloaded, as you submit a prompt, at most once an hour. Claude Code's
+  prompt hook is waited for (5 s timeout) so it can print the warning; it takes about 25 ms on a
+  30-day history. Re-run `unswitch connect` after updating so existing hooks are rewritten.
+- **History and Settings:** the app's window, from "History…" and "Settings…" in the menu.
+  Settings are saved to `~/.unswitch/settings.json`; the last warning time to
+  `~/.unswitch/last-warning`.
+- **Development:** `UNSWITCH_OPEN=history` (or `settings`) opens the window at launch when the app is
+  started from a shell.
+
 ## The menu-bar app
 
 `make app`, then open `app/build/macos/Build/Products/Release/Unswitch.app` (or copy it to
@@ -94,6 +108,7 @@ what it never shows, is in [.agents/PRODUCT.md](.agents/PRODUCT.md), sections 2 
 ```bash
 unswitch ingest <agent> <native-event>   # payload on stdin; used by hooks, silent, always exits 0
 unswitch fatigue <1-5>                   # end-of-day fatigue
+unswitch load                            # the live load indicator: steady, stretched, overloaded
 unswitch report [--days N] [--by-agent]  # daily table, default 7 days
 ```
 

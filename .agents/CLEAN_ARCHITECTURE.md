@@ -105,6 +105,9 @@ Only adapters know about specific agents.
 - ✅ An adapter reads only the fields it needs. It never reads prompt text, messages, transcripts,
   file paths other than the working directory (which core hashes), or code
 - ✅ An adapter never throws on a malformed payload: it returns null
+- ✅ An adapter says how its agent shows the person a message from a hook
+  (`warningOutput`), or returns null when it has no such way. The wording is never its job:
+  presentation formats it, `AgentReplyRepositoryImpl` writes the adapter's output to stdout
 - ✅ An adapter package may also implement `AgentConnector`
   (`packages/core/lib/src/core/adapters/agent_connector.dart`): where its agent's configuration
   lives and how Unswitch's hooks are added to and removed from it, as pure functions on the parsed
@@ -191,8 +194,8 @@ class EventRepositoryImpl implements EventRepository {
 A data source is named after and scoped to **the source it owns**, never after a feature or an
 aggregate.
 
-- ✅ `FileDataSource` (the data folder on disk: append, read, tail with `watchLines`, and the
-  pending-decision marker files), `ConfigFileDataSource` (other programs' JSON configuration files:
+- ✅ `FileDataSource` (the data folder on disk: append, read, read backwards, tail with
+  `watchLines`, settings and marker files), `StdoutDataSource` (what a hook prints back), `ConfigFileDataSource` (other programs' JSON configuration files:
   read, backed-up atomic write),
   `StdinDataSource` (the process standard input)
 - ❌ `EventsDataSource` + `FatigueDataSource`: two names, one folder of line files

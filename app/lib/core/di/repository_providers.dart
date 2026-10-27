@@ -22,3 +22,18 @@ final agentCapabilitiesRepositoryProvider =
 final loginItemRepositoryProvider = Provider<LoginItemRepository>(
   (ref) => LoginItemRepositoryImpl(ref.watch(loginItemDataSourceProvider)),
 );
+
+final loadSettingsRepositoryProvider = Provider<LoadSettingsRepository>(
+  (ref) => LoadSettingsRepositoryImpl(
+    ref.watch(fileDataSourceProvider),
+    ref.watch(loadSettingsMapperProvider),
+  ),
+);
+
+/// The app never answers a hook: only `canWarn` is used here.
+final agentReplyRepositoryProvider = Provider<AgentReplyRepository>(
+  (ref) => AgentReplyRepositoryImpl(
+    StdoutDataSource(),
+    ref.watch(agentAdaptersProvider),
+  ),
+);

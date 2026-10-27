@@ -1,0 +1,43 @@
+import 'load_settings_entity.dart';
+
+enum LoadLevel { steady, stretched, overloaded }
+
+/// Why the level is above steady.
+enum LoadSignal { fastSwitching, noBreak, manySessions, veryFastSwitching }
+
+/// The live load indicator over the last window.
+class LoadEntity {
+  final LoadLevel level;
+  final Set<LoadSignal> signals;
+
+  /// False until the person has been active long enough to say anything:
+  /// the level is then always steady.
+  final bool isMeaningful;
+  final Duration observed;
+  final int switches;
+  final double switchesPerHour;
+  final int openSessions;
+
+  /// Agents left out of the switch count: they cannot report `human.input`.
+  final List<String> excludedAgents;
+
+  /// The rules this was assessed with.
+  final LoadSettingsEntity settings;
+
+  const LoadEntity({
+    required this.settings,
+    required this.level,
+    required this.signals,
+    required this.isMeaningful,
+    required this.observed,
+    required this.switches,
+    required this.switchesPerHour,
+    required this.openSessions,
+    this.excludedAgents = const [],
+  });
+
+  /// Average time between switches, null without switches.
+  Duration? get timeBetweenSwitches => switchesPerHour == 0
+      ? null
+      : Duration(seconds: (Duration.secondsPerHour / switchesPerHour).round());
+}

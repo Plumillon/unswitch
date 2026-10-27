@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:unswitch_core/unswitch_core.dart';
 
 import '../../core/di/use_case_providers.dart';
 import 'states/settings_state.dart';
@@ -12,7 +13,17 @@ class SettingsNotifier extends Notifier<SettingsState> {
     ref
         .watch(getLaunchAtLoginUseCaseProvider)
         .execute(param: null)
-        .then((enabled) => state = SettingsState(launchAtLogin: enabled))
+        .then((enabled) => state = state.copyWith(launchAtLogin: enabled))
+        .catchError((_) => state);
+    ref
+        .watch(getLoadSettingsUseCaseProvider)
+        .execute(param: null)
+        .then((load) => state = state.copyWith(load: load))
+        .catchError((_) => state);
+    ref
+        .watch(getWarningAgentsUseCaseProvider)
+        .execute(param: null)
+        .then((agents) => state = state.copyWith(warningAgents: agents))
         .catchError((_) => state);
     return const SettingsState();
   }
@@ -24,9 +35,22 @@ class SettingsNotifier extends Notifier<SettingsState> {
       final enabled = await ref
           .read(setLaunchAtLoginUseCaseProvider)
           .execute(param: !current);
-      state = SettingsState(launchAtLogin: enabled);
+      state = state.copyWith(launchAtLogin: enabled);
     } catch (_) {
       // The system refused: the checkbox keeps showing the real state.
+    }
+  }
+
+  /// Returns false, and changes nothing, when [settings] are not valid.
+  Future<bool> saveLoadSettings(LoadSettingsEntity settings) async {
+    try {
+      final saved = await ref
+          .read(saveLoadSettingsUseCaseProvider)
+          .execute(param: settings);
+      if (saved) state = state.copyWith(load: settings);
+      return saved;
+    } catch (_) {
+      return false;
     }
   }
 }

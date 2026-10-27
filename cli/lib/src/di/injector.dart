@@ -61,6 +61,32 @@ class Injector {
   GetAgentConnectionsUseCase getAgentConnectionsUseCase() =>
       GetAgentConnectionsUseCase(_logger, _agentConnectionRepository());
 
+  LoadSettingsRepository _loadSettingsRepository() =>
+      LoadSettingsRepositoryImpl(_fileDataSource, const LoadSettingsMapper());
+
+  CheckOverloadUseCase checkOverloadUseCase() => CheckOverloadUseCase(
+    _logger,
+    _eventRepository(),
+    _loadSettingsRepository(),
+    AgentCapabilitiesRepositoryImpl(adapters),
+    AgentReplyRepositoryImpl(StdoutDataSource(), adapters),
+    WarningRepositoryImpl(_fileDataSource, const WarningTimeMapper()),
+    _clock,
+  );
+
+  WarnInChatUseCase warnInChatUseCase() => WarnInChatUseCase(
+    _logger,
+    AgentReplyRepositoryImpl(StdoutDataSource(), adapters),
+  );
+
+  GetCurrentLoadUseCase getCurrentLoadUseCase() => GetCurrentLoadUseCase(
+    _logger,
+    _eventRepository(),
+    _loadSettingsRepository(),
+    AgentCapabilitiesRepositoryImpl(adapters),
+    _clock,
+  );
+
   BuildDailyReportsUseCase buildDailyReportsUseCase() =>
       BuildDailyReportsUseCase(
         _logger,

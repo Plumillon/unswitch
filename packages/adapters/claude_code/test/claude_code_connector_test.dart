@@ -52,6 +52,17 @@ void main() {
             as Map;
     expect(end['timeout'], 2);
     expect(end.containsKey('async'), isFalse);
+    final prompt =
+        (((hooks['UserPromptSubmit'] as List).single as Map)['hooks'] as List)
+                .single
+            as Map;
+    expect(prompt['timeout'], 5);
+    expect(prompt.containsKey('async'), isFalse);
+    expect(
+      prompt['command'],
+      "'/Users/me/.local/bin/unswitch' ingest claude-code UserPromptSubmit "
+      '2>/dev/null || true # unswitch',
+    );
     expect(connector.isConnected(result), isTrue);
     // The input is never modified.
     expect((userSettings['hooks'] as Map)['Stop'], hasLength(1));
