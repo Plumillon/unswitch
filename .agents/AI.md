@@ -14,7 +14,7 @@ this file only adds how to work on it.
 | [README.md](./README.md) (this folder) | Map of the `.agents/` documents |
 | Product spec | (private link removed) (evidence, positioning, validation plan) |
 | Claude Code hooks | https://code.claude.com/docs/en/hooks (payloads the Claude Code adapter reads) |
-| Claude Code plugins | https://code.claude.com/docs/en/plugins-reference and https://code.claude.com/docs/en/plugin-marketplaces |
+| Claude Code plugin loading | https://code.claude.com/docs/en/plugins/loading (why hooks live in settings, not in a plugin) |
 
 Every change MUST comply with CLEAN_ARCHITECTURE.md and PRODUCT.md, during development, not only at
 review time.
@@ -26,8 +26,9 @@ review time.
   agent), `packages/adapters/registry` (`unswitch_adapters`, the list every composition root
   registers), `cli` (`unswitch`, a native executable built with `dart compile exe`), `app` (Flutter
   macOS menu-bar app)
-- **Plugin**: `plugin/` is a Claude Code plugin whose hooks call `unswitch ingest claude-code <event>`;
-  `.claude-plugin/marketplace.json` at the root makes this repo its marketplace
+- **Agent hooks**: `unswitch connect` writes them into each agent's own configuration (Claude Code:
+  user `settings.json`), where running sessions pick them up. The Claude Code plugin in `plugin/` is
+  retired (a plugin only loads at session start)
 - **DI**: CLI: hand-written composition root in `cli/lib/src/di/injector.dart` (no container: the
   CLI must start in milliseconds). App: Riverpod providers in `app/lib/core/di/` (no `get_it`, no
   codegen), the same setup as Stricks; classes stay plain Dart with constructor injection

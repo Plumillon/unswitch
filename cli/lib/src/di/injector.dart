@@ -44,6 +44,22 @@ class Injector {
   RecordFatigueUseCase recordFatigueUseCase() =>
       RecordFatigueUseCase(_logger, _fatigueRepository(), _clock);
 
+  AgentConnectionRepository _agentConnectionRepository() =>
+      AgentConnectionRepositoryImpl(
+        ConfigFileDataSource(),
+        registeredConnectors,
+        Platform.environment,
+      );
+
+  ConnectAgentsUseCase connectAgentsUseCase() =>
+      ConnectAgentsUseCase(_logger, _agentConnectionRepository());
+
+  DisconnectAgentsUseCase disconnectAgentsUseCase() =>
+      DisconnectAgentsUseCase(_logger, _agentConnectionRepository());
+
+  GetAgentConnectionsUseCase getAgentConnectionsUseCase() =>
+      GetAgentConnectionsUseCase(_logger, _agentConnectionRepository());
+
   BuildDailyReportsUseCase buildDailyReportsUseCase() =>
       BuildDailyReportsUseCase(
         _logger,

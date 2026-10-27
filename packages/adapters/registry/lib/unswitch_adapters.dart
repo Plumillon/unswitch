@@ -5,3 +5,6 @@ import 'package:unswitch_claude_code/unswitch_claude_code.dart';
 import 'package:unswitch_core/adapter.dart';
 
 const List<AgentAdapter> registeredAdapters = [ClaudeCodeAdapter()];
+
+/// How Unswitch connects to each agent that supports it.
+const List<AgentConnector> registeredConnectors = [ClaudeCodeConnector()];

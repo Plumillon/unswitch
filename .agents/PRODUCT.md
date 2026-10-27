@@ -181,7 +181,9 @@ Known measurement limits:
 ## 10. Scope
 
 ### Built
-- Claude Code plugin, installed and uninstalled through Claude Code's plugin commands
+- `unswitch connect` / `disconnect`: hooks written into each agent's own configuration, effective
+  in sessions already running (no restart). Replaces the Claude Code plugin, which only loads at
+  session start
 - `unswitch ingest`, `unswitch fatigue`, `unswitch report [--days N] [--by-agent]`. The report is a
   research tool for measuring a baseline, not the product's face
 - The menu-bar app: calm glyph, ready sessions, today's pace with its references (sections 2, 3)

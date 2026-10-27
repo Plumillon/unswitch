@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'src/presentation/commands/connection_commands.dart';
 import 'src/presentation/commands/fatigue_command.dart';
 import 'src/presentation/commands/ingest_command.dart';
 import 'src/presentation/commands/report_command.dart';
@@ -7,6 +8,9 @@ import 'src/presentation/commands/report_command.dart';
 const String usage = '''
 Usage: unswitch <command>
 
+  connect [--config-dir DIR]...     Make your agents report to Unswitch (open sessions too).
+  disconnect [--config-dir DIR]...  Stop it; your own hooks and settings stay.
+  status [--config-dir DIR]...      Which agent configurations are connected.
   ingest <agent> <native-event>   Record one agent event (payload on stdin). Used by hooks.
   fatigue <1-5>                   Record today's end-of-day fatigue.
   report [--days N] [--by-agent]  Daily metrics.
@@ -22,6 +26,8 @@ Future<int> runCli(List<String> arguments) async {
     case 'ingest':
       await IngestCommand().run(rest);
       return 0;
+    case 'connect' || 'disconnect' || 'status':
+      return ConnectionCommand(arguments.first).run(rest);
     case 'fatigue':
       return FatigueCommand().run(rest);
     case 'report':

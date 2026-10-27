@@ -158,4 +158,61 @@ void main() {
       expect(events.join(), isNot(contains('rm -rf')));
     },
   );
+
+  test(
+    'connect writes working hooks; disconnect restores the settings',
+    () async {
+      final home = Directory('${work.path}/home5')..createSync();
+      final settings = File('${home.path}/.claude/settings.json')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('{"model": "opus"}');
+      final environment = {
+        'HOME': home.path,
+        'UNSWITCH_HOME': '${home.path}/.unswitch',
+      };
+
+      final connect = await run(['connect'], environment: environment);
+      expect(connect.exitCode, 0, reason: '${connect.stderr}');
+      expect(
+        connect.stdout,
+        contains('claude-code  connected  ~/.claude/settings.json'),
+      );
+
+      // Run the Stop hook exactly as Claude Code would: shell form, payload on stdin.
+      final json =
+          jsonDecode(settings.readAsStringSync()) as Map<String, Object?>;
+      expect(json['model'], 'opus');
+      final stop =
+          ((((json['hooks'] as Map)['Stop'] as List).single as Map)['hooks']
+                      as List)
+                  .single
+              as Map;
+      final hook = await Process.start('sh', [
+        '-c',
+        stop['command'] as String,
+      ], environment: environment);
+      hook.stdin.add(File('$fixtures/stop.json').readAsBytesSync());
+      await hook.stdin.close();
+      expect(await hook.exitCode, 0);
+      expect(await hook.stdout.transform(utf8.decoder).join(), isEmpty);
+      expect(
+        File('${home.path}/.unswitch/events.jsonl').readAsStringSync(),
+        contains('"event":"agent.done"'),
+      );
+
+      final status = await run(['status'], environment: environment);
+      expect(status.stdout, contains('connected'));
+
+      final disconnect = await run(['disconnect'], environment: environment);
+      expect(disconnect.exitCode, 0);
+      expect(jsonDecode(settings.readAsStringSync()), {'model': 'opus'});
+    },
+  );
+
+  test('connect never creates a configuration folder', () async {
+    final home = Directory('${work.path}/home6')..createSync();
+    final result = await run(['connect'], environment: {'HOME': home.path});
+    expect(result.stdout, contains('No agent configuration found'));
+    expect(Directory('${home.path}/.claude').existsSync(), isFalse);
+  });
 }

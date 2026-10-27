@@ -68,7 +68,7 @@ cli/                           unswitch_cli: the "unswitch" executable
   ├── presentation/  # Commands, table formatter, Clock and Logger implementations
   └── di/            # Composition root
 
-plugin/                        Claude Code plugin: configuration and a shell wrapper, no logic
+plugin/                        Retired Claude Code plugin (no-op script), kept until no session holds it
 app/                           unswitch_app: Flutter macOS menu-bar app, read-only
   lib/
   ├── core/di/       # Riverpod providers: the composition root
@@ -105,10 +105,16 @@ Only adapters know about specific agents.
 - ✅ An adapter reads only the fields it needs. It never reads prompt text, messages, transcripts,
   file paths other than the working directory (which core hashes), or code
 - ✅ An adapter never throws on a malformed payload: it returns null
+- ✅ An adapter package may also implement `AgentConnector`
+  (`packages/core/lib/src/core/adapters/agent_connector.dart`): where its agent's configuration
+  lives and how Unswitch's hooks are added to and removed from it, as pure functions on the parsed
+  configuration. `AgentConnectionRepositoryImpl` does the reading and writing, through
+  `ConfigFileDataSource`
 - ✅ Every mapping is covered by a fixture test (a real-shaped payload in `test/fixtures/`)
 
 **Adding an agent** = one new package in `packages/adapters/`, its capability declaration, fixture
-tests, and one line in `registeredAdapters` (`packages/adapters/registry`). Core, metrics, the CLI
+tests, and one line in `registeredAdapters` (plus `registeredConnectors` when it can be connected)
+in `packages/adapters/registry`. Core, metrics, the CLI
 and the app stay unchanged.
 
 ### 3. Mappers and DTOs
@@ -186,7 +192,8 @@ A data source is named after and scoped to **the source it owns**, never after a
 aggregate.
 
 - ✅ `FileDataSource` (the data folder on disk: append, read, tail with `watchLines`, and the
-  pending-decision marker files),
+  pending-decision marker files), `ConfigFileDataSource` (other programs' JSON configuration files:
+  read, backed-up atomic write),
   `StdinDataSource` (the process standard input)
 - ❌ `EventsDataSource` + `FatigueDataSource`: two names, one folder of line files
 - **If the source already has a data source, complement it. Never add a second one for the same

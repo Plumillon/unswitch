@@ -15,8 +15,7 @@ Product rules: [.agents/PRODUCT.md](.agents/PRODUCT.md). Architecture:
 | `packages/adapters/claude_code` | `unswitch_claude_code`: maps Claude Code hook payloads to canonical events |
 | `packages/adapters/registry` | `unswitch_adapters`: the list of adapters both executables register |
 | `cli` | `unswitch`, the native executable and the only writer of the data folder |
-| `plugin` | Claude Code plugin: `hooks/hooks.json` calls `unswitch ingest claude-code <event>` through `scripts/ingest.sh` |
-| `.claude-plugin/marketplace.json` | Makes this repository a plugin marketplace |
+| `plugin`, `.claude-plugin` | The retired Claude Code plugin (see "Connect your agents"); its script is a no-op |
 | `app` | `Unswitch.app`, the Flutter macOS menu-bar app (Riverpod). Reads the data folder, never writes it |
 
 ## Requirements
@@ -32,32 +31,36 @@ make get        # dart pub get for the whole workspace
 make analyze    # dart analyze in every package, flutter analyze in the app
 make test       # every test suite (the CLI tests compile unswitch)
 make check-core # fails if packages/core names an agent
-make install    # builds build/unswitch and copies it to ~/.local/bin/unswitch
+make install    # builds build/unswitch and copies it to ~/.local/bin/unswitch; then `unswitch connect`
 make app        # builds app/build/macos/Build/Products/Release/Unswitch.app
 ```
 
 `BIN_DIR=/some/dir make install` installs elsewhere. The plugin finds `unswitch` in this order:
 `$UNSWITCH_BIN`, `~/.local/bin/unswitch`, then `unswitch` on the `PATH` of the Claude Code process.
 
-## Install the plugin
+## Connect your agents
 
-Install `unswitch` first (above), then, from your shell:
-
-```bash
-claude plugin marketplace add /absolute/path/to/this/repo   # or Plumillon/unswitch (private: needs your GitHub access)
-claude plugin install unswitch@plumillon
-```
-
-Start a new Claude Code session; events appear in `~/.unswitch/events.jsonl`.
-
-Uninstall:
+Install `unswitch` first (`make install`), then:
 
 ```bash
-claude plugin uninstall unswitch@plumillon
-claude plugin marketplace remove plumillon
+unswitch connect                      # ~/.claude, and $CLAUDE_CONFIG_DIR when set
+unswitch connect --config-dir DIR     # each extra Claude Code configuration (an Orca profile...)
+unswitch status                       # which configurations are connected
+unswitch disconnect                   # removes Unswitch's hooks, nothing else
 ```
 
-Validate after editing the plugin: `claude plugin validate ./plugin` and `claude plugin validate .`.
+`connect` writes Unswitch's hooks into Claude Code's user `settings.json`. **Sessions already
+running pick them up by themselves** (Claude Code watches that file), so nobody restarts anything.
+A Claude Code plugin cannot do that: plugins load only at session start or on `/reload-plugins`,
+which is why Unswitch no longer ships one.
+
+- Every hook it writes ends with `# unswitch`; `disconnect` removes exactly those.
+- Before its first change to a file it keeps the original as `settings.json.unswitch-backup`, and it
+  writes atomically (temporary file, then rename).
+- It only touches a configuration folder that already exists, and leaves a file it cannot read
+  untouched.
+- Hooks call `unswitch` by absolute path in shell form and ignore any failure: a missing binary never
+  shows in a session.
 
 ### How the hooks run
 
@@ -66,9 +69,11 @@ Validate after editing the plugin: `claude plugin validate ./plugin` and `claude
 | `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PostToolUse`, `PostToolUseFailure` | `async: true` | Claude Code does not wait for them, so they can never delay a session. `PostToolUse` fires on every tool call; it writes only after a pending decision (see PRODUCT.md) |
 | `SessionEnd` | synchronous, 2 s timeout | Not made async, so the record is written before Claude Code exits |
 
-Hooks use exec form (`sh` + `args`), so the plugin path needs no quoting. `scripts/ingest.sh` exits
-0 when `unswitch` is missing, and `unswitch ingest` exits 0 and prints nothing on every error: Claude Code adds
-plain stdout from `SessionStart` and `UserPromptSubmit` hooks to the model's context.
+`unswitch ingest` exits 0 and prints nothing on every error: Claude Code adds plain stdout from
+`SessionStart` and `UserPromptSubmit` hooks to the model's context.
+
+`plugin/` and `.claude-plugin/` are the retired plugin. Its script now does nothing, so sessions that
+still hold it until they restart don't record events twice; delete both folders once none is left.
 
 ## The menu-bar app
 
