@@ -245,7 +245,8 @@ Known measurement limits:
 ### Built
 - `unswitch connect` / `disconnect`: hooks written into each agent's own configuration, effective
   in sessions already running (no restart). Replaces the Claude Code plugin, which only loads at
-  session start
+  session start. Finds default configurations, launcher profiles (Orca) and folders added by hand;
+  the app does it in one click and keeps it current (repair, never move)
 - `unswitch ingest`, `unswitch fatigue`, `unswitch report [--days N] [--by-agent]`. The report is a
   research tool for measuring a baseline, not the product's face
 - The menu-bar app: calm glyph, ready sessions, today's pace with its references (sections 2, 3)

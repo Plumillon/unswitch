@@ -293,4 +293,23 @@ void main() {
       expect(result.stdout, startsWith('Overloaded'));
     });
   });
+
+  test('connect finds Orca profiles by itself, skips folders that are not Claude Code', () async {
+    final home = Directory('${work.path}/home11')..createSync();
+    final orca =
+        '${home.path}/Library/Application Support/orca/claude-profiles';
+    Directory('$orca/p1/home/projects').createSync(recursive: true);
+    Directory('$orca/empty/home').createSync(recursive: true);
+
+    final result = await run(['connect'], environment: {'HOME': home.path});
+    expect(result.exitCode, 0);
+    expect(
+      result.stdout,
+      contains(
+        'claude-code  connected  ~/Library/Application Support/orca/claude-profiles/p1/home/settings.json',
+      ),
+    );
+    expect(result.stdout, isNot(contains('empty')));
+    expect(Directory('$orca/empty/home').listSync(), isEmpty);
+  });
 }

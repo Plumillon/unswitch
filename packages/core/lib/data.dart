@@ -8,6 +8,7 @@ export 'src/data/data_sources/dtos/native_signal_dto.dart';
 export 'src/data/data_sources/file_data_source.dart';
 export 'src/data/data_sources/mappers/agent_event_mapper.dart';
 export 'src/data/data_sources/mappers/agent_signal_mapper.dart';
+export 'src/data/data_sources/mappers/connection_folders_mapper.dart';
 export 'src/data/data_sources/mappers/fatigue_entry_mapper.dart';
 export 'src/data/data_sources/mappers/load_settings_mapper.dart';
 export 'src/data/data_sources/mappers/pending_decision_mapper.dart';

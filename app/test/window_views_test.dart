@@ -2,14 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unswitch_app/core/di/use_case_providers.dart';
+import 'package:unswitch_app/presentation/notifiers/agents_notifier.dart';
+import 'package:unswitch_app/presentation/notifiers/states/agents_state.dart';
 import 'package:unswitch_app/presentation/ui/history_view.dart';
 import 'package:unswitch_app/presentation/ui/settings_view.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
 import 'support/fakes.dart';
 
+/// Never touches a real configuration: tests must not reach the home folder.
+class FakeAgents extends AgentsNotifier {
+  int connectAllCalls = 0;
+  final List<String> added = [];
+
+  @override
+  AgentsState build() => const AgentsState(
+    ingestCommand: '/Applications/Unswitch.app/Contents/Helpers/unswitch',
+    connections: [
+      AgentConnectionEntity(
+        agent: 'claude-code',
+        location: '/Users/me/.claude/settings.json',
+        connected: true,
+      ),
+      AgentConnectionEntity(
+        agent: 'claude-code',
+        location: '/Users/me/Library/Application Support/orca/claude-profiles/p1/home/settings.json',
+        connected: false,
+      ),
+    ],
+  );
+
+  @override
+  Future<void> connectAll() async => connectAllCalls++;
+
+  @override
+  Future<void> addFolder(String folder) async => added.add(folder);
+}
+
 void main() {
   late FakeLoadSettingsRepository settings;
+  late FakeAgents agents;
+  setUp(() => agents = FakeAgents());
 
   Widget host(Widget child, {LoadHistoryEntity? history}) {
     settings = FakeLoadSettingsRepository();
@@ -29,6 +62,7 @@ void main() {
           getWarningAgentsUseCaseProvider.overrideWithValue(
             GetWarningAgentsUseCase(logger, FakeCapabilities(), FakeReplies()),
           ),
+          agentsNotifierProvider.overrideWith(() => agents),
           if (history != null)
             buildLoadHistoryUseCaseProvider.overrideWithValue(
               FakeHistory(history),
@@ -82,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Second field: overloaded from (30). Below stretched (6) is invalid.
-    final overloaded = find.byType(TextField).at(1);
+    final overloaded = find.byKey(const ValueKey('rule-1'));
     await tester.enterText(overloaded, '5');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
@@ -101,4 +135,31 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'agents: what is connected, connect all in one click, add a folder',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(host(const SettingsView()));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('1 of 2 configurations connected'),
+        findsOneWidget,
+      );
+      expect(find.text('claude-code  ~/.claude/settings.json'), findsOneWidget);
+
+      await tester.tap(find.text('Connect all'));
+      expect(agents.connectAllCalls, 1);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, '/path/to/configuration/folder'),
+        '/Users/me/other-launcher/profile',
+      );
+      await tester.tap(find.text('Add'));
+      expect(agents.added, ['/Users/me/other-launcher/profile']);
+    },
+  );
 }

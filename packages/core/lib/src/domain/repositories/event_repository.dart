@@ -10,6 +10,9 @@ abstract class EventRepository {
   /// which must answer in milliseconds.
   Future<List<AgentEventEntity>> readSince(DateTime since);
 
+  /// Whether anything was ever recorded.
+  Future<bool> hasAny();
+
   /// Every stored event, then each new one as soon as it is appended.
   Stream<AgentEventEntity> watch();
 }

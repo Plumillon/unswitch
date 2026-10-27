@@ -11,7 +11,21 @@ abstract class AgentConnector {
     List<String> extraFolders = const [],
   });
 
+  /// Folder patterns where launchers keep extra configurations of this agent
+  /// (one per profile). A `*` matches one whole path segment.
+  List<String> searchPatterns(Map<String, String> environment);
+
+  /// Names, any of which marks a folder as this agent's configuration.
+  List<String> get folderMarkers;
+
+  /// The configuration file inside one of this agent's configuration folders.
+  String configurationFileIn(String folder);
+
   bool isConnected(Map<String, Object?> configuration);
+
+  /// The `unswitch` executable Unswitch's hooks call in [configuration], or
+  /// null when not connected.
+  String? ingestCommandOf(Map<String, Object?> configuration);
 
   /// [configuration] with Unswitch's hooks, calling [ingestCommand]. Replaces
   /// Unswitch's previous hooks and keeps everything else.

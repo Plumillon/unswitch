@@ -121,4 +121,29 @@ void main() {
       );
     },
   );
+
+  test('searches Orca profiles, recognises Claude Code folders', () {
+    expect(connector.searchPatterns({'HOME': '/Users/me'}), [
+      '/Users/me/Library/Application Support/orca/claude-profiles/*/home',
+    ]);
+    expect(connector.searchPatterns({}), isEmpty);
+    expect(connector.folderMarkers, containsAll(['settings.json', 'projects']));
+    expect(connector.configurationFileIn('/a/home/'), '/a/home/settings.json');
+  });
+
+  test('reads back the executable its hooks call, quotes included', () {
+    expect(connector.ingestCommandOf(userSettings), isNull);
+    expect(
+      connector.ingestCommandOf(
+        connector.connected(userSettings, ingestCommand: binary),
+      ),
+      binary,
+    );
+    expect(
+      connector.ingestCommandOf(
+        connector.connected({}, ingestCommand: "/Users/o'neil/unswitch"),
+      ),
+      "/Users/o'neil/unswitch",
+    );
+  });
 }

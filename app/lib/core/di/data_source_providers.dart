@@ -13,3 +13,7 @@ final fileDataSourceProvider = Provider<FileDataSource>(
 final loginItemDataSourceProvider = Provider<LoginItemDataSource>(
   (ref) => LoginItemDataSource(),
 );
+
+final configFileDataSourceProvider = Provider<ConfigFileDataSource>(
+  (ref) => ConfigFileDataSource(),
+);

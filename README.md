@@ -42,12 +42,33 @@ make app        # builds app/build/macos/Build/Products/Release/Unswitch.app
 
 Install `unswitch` first (`make install`), then:
 
+The easy way: open `Unswitch.app`. On a first launch it opens Settings, where **Connect all**
+connects every configuration it found, in one click. The app carries its own `unswitch`
+(`Contents/Helpers/unswitch`) and points the hooks at it.
+
+From a terminal:
+
 ```bash
-unswitch connect                      # ~/.claude, and $CLAUDE_CONFIG_DIR when set
-unswitch connect --config-dir DIR     # each extra Claude Code configuration (an Orca profile...)
+unswitch connect                      # every configuration found (see below)
+unswitch connect --config-dir DIR     # another folder: remembered from then on
 unswitch status                       # which configurations are connected
 unswitch disconnect                   # removes Unswitch's hooks, nothing else
 ```
+
+What is found automatically, for each agent with a connector (Claude Code today):
+- its default configuration (`~/.claude`) and `$CLAUDE_CONFIG_DIR` when set;
+- the profiles of known launchers that relocate it: Orca, at
+  `~/Library/Application Support/orca/claude-profiles/*/home` (observed, not documented by Orca),
+  only folders that hold Claude Code's own files (`settings.json` or `projects/`);
+- folders added by hand (`--config-dir`, or "Add" in Settings), kept in `~/.unswitch/connections.json`.
+
+Orchestrators that run agents with your normal configuration (most of them) need nothing: their
+sessions use the hooks in `~/.claude`.
+
+Keeping current: once anything is connected, the installed app connects new configurations
+(a new Orca profile) on launch and every 30 minutes, and repairs hooks whose `unswitch` is gone.
+It never moves a working connection, and a build run from its build folder never connects anything
+by itself.
 
 `connect` writes Unswitch's hooks into Claude Code's user `settings.json`. **Sessions already
 running pick them up by themselves** (Claude Code watches that file), so nobody restarts anything.

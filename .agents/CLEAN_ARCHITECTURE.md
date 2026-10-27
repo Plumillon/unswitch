@@ -110,8 +110,9 @@ Only adapters know about specific agents.
   presentation formats it, `AgentReplyRepositoryImpl` writes the adapter's output to stdout
 - ✅ An adapter package may also implement `AgentConnector`
   (`packages/core/lib/src/core/adapters/agent_connector.dart`): where its agent's configuration
-  lives and how Unswitch's hooks are added to and removed from it, as pure functions on the parsed
-  configuration. `AgentConnectionRepositoryImpl` does the reading and writing, through
+  lives (defaults, environment, and `searchPatterns` for launchers that keep one folder per
+  profile, recognised by `folderMarkers`), and how Unswitch's hooks are added to, read from and
+  removed from it, as pure functions on the parsed configuration. `AgentConnectionRepositoryImpl` does the reading and writing, through
   `ConfigFileDataSource`
 - ✅ Every mapping is covered by a fixture test (a real-shaped payload in `test/fixtures/`)
 

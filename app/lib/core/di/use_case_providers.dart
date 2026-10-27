@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
@@ -87,4 +89,64 @@ final buildDailyReportsUseCaseProvider = Provider<BuildDailyReportsUseCase>(
     ref.watch(agentCapabilitiesRepositoryProvider),
     ref.watch(clockProvider),
   ),
+);
+
+final connectAgentsUseCaseProvider = Provider<ConnectAgentsUseCase>(
+  (ref) => ConnectAgentsUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(agentConnectionRepositoryProvider),
+  ),
+);
+
+final disconnectAgentsUseCaseProvider = Provider<DisconnectAgentsUseCase>(
+  (ref) => DisconnectAgentsUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(agentConnectionRepositoryProvider),
+  ),
+);
+
+final getAgentConnectionsUseCaseProvider = Provider<GetAgentConnectionsUseCase>(
+  (ref) => GetAgentConnectionsUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(agentConnectionRepositoryProvider),
+  ),
+);
+
+final needsSetupUseCaseProvider = Provider<NeedsSetupUseCase>(
+  (ref) => NeedsSetupUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(agentConnectionRepositoryProvider),
+    ref.watch(eventRepositoryProvider),
+  ),
+);
+
+/// The `unswitch` the agents' hooks call: the copy inside this app bundle
+/// (Contents/Helpers), else one installed with `make install`. Null when
+/// neither exists, and connecting is then unavailable.
+final ingestCommandProvider = Provider<String?>((ref) {
+  final contents = File(Platform.resolvedExecutable).parent.parent.path;
+  final home = Platform.environment['HOME'];
+  for (final candidate in [
+    '$contents/Helpers/unswitch',
+    if (home != null) '$home/.local/bin/unswitch',
+  ]) {
+    if (File(candidate).existsSync()) return candidate;
+  }
+  return null;
+});
+
+final forgetConfigurationFolderUseCaseProvider =
+    Provider<ForgetConfigurationFolderUseCase>(
+      (ref) => ForgetConfigurationFolderUseCase(
+        ref.watch(loggerProvider),
+        ref.watch(agentConnectionRepositoryProvider),
+      ),
+    );
+
+/// Whether this copy may keep connections current by itself: only an
+/// installed app. A build run from its build folder (development) inherits
+/// the developer's shell, real profiles included, so it never writes on its
+/// own; "Connect all" still works.
+final autoConnectAllowedProvider = Provider<bool>(
+  (ref) => !Platform.resolvedExecutable.contains('/Build/Products/'),
 );

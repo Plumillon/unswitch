@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'presentation/formatters/menu_formatter.dart';
+import 'presentation/notifiers/agents_notifier.dart';
 import 'presentation/notifiers/app_tab_notifier.dart';
 import 'presentation/notifiers/attention_notifier.dart';
 import 'presentation/notifiers/settings_notifier.dart';
@@ -50,6 +51,13 @@ void main() {
       case 'settings':
         open(AppTab.settings);
     }
+    // First launch: nothing connected and nothing recorded yet, so open the
+    // window where connecting is one click. Afterwards the app keeps existing
+    // connections current by itself (new profiles, its own path).
+    final agents = container.read(agentsNotifierProvider.notifier);
+    agents.needsSetup().then((needed) {
+      if (needed) open(AppTab.settings);
+    });
     container.listen(attentionNotifierProvider, (_, _) => render());
     container.listen(settingsNotifierProvider, (_, _) => render());
     render();

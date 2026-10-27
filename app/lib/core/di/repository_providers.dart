@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:unswitch_core/data.dart';
 import 'package:unswitch_core/unswitch_core.dart';
@@ -42,5 +44,14 @@ final fatigueRepositoryProvider = Provider<FatigueRepository>(
   (ref) => FatigueRepositoryImpl(
     ref.watch(fileDataSourceProvider),
     ref.watch(fatigueEntryMapperProvider),
+  ),
+);
+
+final agentConnectionRepositoryProvider = Provider<AgentConnectionRepository>(
+  (ref) => AgentConnectionRepositoryImpl(
+    ref.watch(configFileDataSourceProvider),
+    ref.watch(agentConnectorsProvider),
+    Platform.environment,
+    ref.watch(fileDataSourceProvider),
   ),
 );

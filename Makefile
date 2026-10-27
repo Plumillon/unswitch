@@ -22,13 +22,21 @@ install: build
 	mkdir -p $(BIN_DIR)
 	cp build/unswitch $(BIN_DIR)/unswitch
 
-app:
+APP := app/build/macos/Build/Products/Release/Unswitch.app
+
+# The app carries its own unswitch (Contents/Helpers: "Unswitch" and "unswitch"
+# would collide in Contents/MacOS on a case-insensitive disk). Re-signed ad hoc
+# after the copy; a release build signs it with the Developer ID instead.
+app: build
 	cd app && flutter build macos --release
+	mkdir -p $(APP)/Contents/Helpers
+	cp build/unswitch $(APP)/Contents/Helpers/unswitch
+	codesign --force --deep --sign - $(APP)
 
 # Login items register the app at its path: enable "Open at login" from this copy.
 install-app: app
 	rm -rf /Applications/Unswitch.app
-	cp -R app/build/macos/Build/Products/Release/Unswitch.app /Applications/
+	cp -R $(APP) /Applications/
 
 uninstall:
 	rm -f $(BIN_DIR)/unswitch

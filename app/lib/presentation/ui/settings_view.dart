@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
 import '../notifiers/settings_notifier.dart';
+import 'agents_section.dart';
 import 'palette.dart';
 
 /// The person's rules, each with the study that suggested its default.
@@ -140,6 +141,10 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        const AgentsSection(),
+        const SizedBox(height: 16),
+        const Divider(),
+        const SizedBox(height: 8),
         Text(
           'The defaults come from studies, but none of them is a validated '
           'limit: adjust them to how you work.',
@@ -153,6 +158,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               SizedBox(
                 width: 64,
                 child: TextField(
+                  key: ValueKey('rule-$i'),
                   controller: _controllers[i],
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],

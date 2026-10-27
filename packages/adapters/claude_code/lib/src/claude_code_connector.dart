@@ -32,6 +32,24 @@ class ClaudeCodeConnector implements AgentConnector {
   @override
   String get agent => ClaudeCodeAdapter.agent;
 
+  /// Launchers that run Claude Code with one configuration folder per
+  /// profile (`CLAUDE_CONFIG_DIR`). Orca: observed on a real install, not
+  /// documented by Orca; add other launchers here.
+  @override
+  List<String> searchPatterns(Map<String, String> environment) {
+    final home = environment['HOME'];
+    if (home == null || home.isEmpty) return const [];
+    return ['$home/Library/Application Support/orca/claude-profiles/*/home'];
+  }
+
+  /// Claude Code's own files: its settings, or its per-project history.
+  @override
+  List<String> get folderMarkers => const ['settings.json', 'projects'];
+
+  @override
+  String configurationFileIn(String folder) =>
+      '${_trimSlash(folder)}/settings.json';
+
   @override
   List<String> configurationFiles(
     Map<String, String> environment, {
@@ -44,15 +62,32 @@ class ClaudeCodeConnector implements AgentConnector {
       if (configDir != null && configDir.isNotEmpty) configDir,
       ...extraFolders,
     };
-    return [
-      for (final folder in folders) '${_trimSlash(folder)}/settings.json',
-    ];
+    return [for (final folder in folders) configurationFileIn(folder)];
   }
 
   @override
   bool isConnected(Map<String, Object?> configuration) =>
       _hooksOf(configuration).values
           .any((groups) => groups is List && groups.any(_groupHasOurs));
+
+  /// The path inside the first Unswitch hook's command: it is always written
+  /// first, single-quoted, by [_command].
+  @override
+  String? ingestCommandOf(Map<String, Object?> configuration) {
+    for (final groups in _hooksOf(configuration).values) {
+      if (groups is! List) continue;
+      for (final group in groups) {
+        if (group is! Map || group['hooks'] is! List) continue;
+        for (final hook in group['hooks'] as List) {
+          if (!_isOurs(hook)) continue;
+          final command = (hook as Map)['command'] as String;
+          final match = RegExp(r"^'((?:[^']|'\\'')*)'").firstMatch(command);
+          return match?.group(1)?.replaceAll(r"'\''", "'");
+        }
+      }
+    }
+    return null;
+  }
 
   @override
   Map<String, Object?> connected(

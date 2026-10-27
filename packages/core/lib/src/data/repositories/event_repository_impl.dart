@@ -36,6 +36,10 @@ class EventRepositoryImpl implements EventRepository {
   }
 
   @override
+  Future<bool> hasAny() async =>
+      _fileDataSource.readLinesBackward(fileName).isNotEmpty;
+
+  @override
   Stream<AgentEventEntity> watch() => _fileDataSource
       .watchLines(fileName)
       .map(_tryMap)

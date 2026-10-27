@@ -50,6 +50,7 @@ class Injector {
         ConfigFileDataSource(),
         registeredConnectors,
         Platform.environment,
+        _fileDataSource,
       );
 
   ConnectAgentsUseCase connectAgentsUseCase() =>

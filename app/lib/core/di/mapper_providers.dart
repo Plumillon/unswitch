@@ -14,6 +14,11 @@ final agentEventMapperProvider = Provider<AgentEventMapper>(
   (ref) => const AgentEventMapper(),
 );
 
+/// How Unswitch connects to each agent that supports it.
+final agentConnectorsProvider = Provider<List<AgentConnector>>(
+  (ref) => registeredConnectors,
+);
+
 /// Adapters are the mappers of each agent's native format.
 final agentAdaptersProvider = Provider<List<AgentAdapter>>(
   (ref) => registeredAdapters,
