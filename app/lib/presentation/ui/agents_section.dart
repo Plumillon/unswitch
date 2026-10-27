@@ -75,7 +75,8 @@ class _AgentsSectionState extends ConsumerState<AgentsSection> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${connection.agent}  ${_short(connection.location)}',
+                    '${connection.agent}  ${_short(connection.location)}'
+                    '${connection.ingestCommand == null ? '' : '\n    calls ${_short(connection.ingestCommand!)}'}',
                     style: TextStyle(color: palette.ink, fontSize: 12),
                     overflow: TextOverflow.ellipsis,
                   ),

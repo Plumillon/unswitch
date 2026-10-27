@@ -61,10 +61,25 @@ class ConnectionCommand {
           );
       }
       _print(connections);
+      if (name == 'status') await _printTest(injector);
       return 0;
     } catch (_) {
       return 1;
     }
+  }
+
+  Future<void> _printTest(Injector injector) async {
+    final test = await injector.getTestWarningUseCase().execute(param: null);
+    if (test == null) return;
+    final now = DateTime.now().toUtc();
+    final ago = now.difference(test.requestedAt).inMinutes;
+    final sessions = test.shownIn.map(
+      (s) => s.split(':').last.split('-').first,
+    );
+    stdout.writeln(
+      'Test warning asked $ago min ago${test.isActiveAt(now) ? '' : ' (finished)'}: '
+      '${test.shownIn.isEmpty ? 'not shown yet, send a prompt' : 'shown in ${test.shownIn.length} session(s): ${sessions.join(', ')}'}.',
+    );
   }
 
   void _print(List<AgentConnectionEntity> connections) {
@@ -79,6 +94,12 @@ class ConnectionCommand {
           : connection.location;
       final state = connection.connected ? 'connected' : 'not connected';
       stdout.writeln('${connection.agent}  $state  $location');
+      final command = connection.ingestCommand;
+      if (name == 'status' && command != null) {
+        stdout.writeln(
+          '    calls ${home.isNotEmpty && command.startsWith(home) ? '~${command.substring(home.length)}' : command}',
+        );
+      }
     }
     if (name == 'connect' && connections.any((c) => !c.connected)) {
       stdout.writeln(

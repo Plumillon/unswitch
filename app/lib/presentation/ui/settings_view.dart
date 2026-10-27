@@ -199,8 +199,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   .armTestWarning();
               setState(() {
                 _message = armed
-                    ? 'Test ready: send a prompt in any connected Claude Code '
-                          'session, it shows one test line.'
+                    ? 'Test ready for 10 min: every Claude Code session where '
+                          'you send a prompt shows one test line.'
                     : 'The test could not be prepared.';
               });
             },

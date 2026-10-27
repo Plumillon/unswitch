@@ -76,10 +76,13 @@ class AgentConnectionRepositoryImpl implements AgentConnectionRepository {
       }.map(_configFileDataSource.resolve).toSet())
         // An agent never set up on this machine has no folder: never create one.
         if (_configFileDataSource.folderExists(file))
-          AgentConnectionEntity(
-            agent: connector.agent,
-            location: file,
-            connected: _isConnected(connector, file),
+          _statusOf(
+            AgentConnectionEntity(
+              agent: connector.agent,
+              location: file,
+              connected: false,
+            ),
+            connector,
           ),
   ];
 
@@ -129,19 +132,23 @@ class AgentConnectionRepositoryImpl implements AgentConnectionRepository {
   AgentConnectionEntity _statusOf(
     AgentConnectionEntity connection,
     AgentConnector connector,
-  ) => AgentConnectionEntity(
-    agent: connection.agent,
-    location: connection.location,
-    connected: _isConnected(connector, connection.location),
-  );
-
-  bool _isConnected(AgentConnector connector, String file) {
+  ) {
+    Map<String, Object?>? configuration;
     try {
-      final configuration = _configFileDataSource.read(file);
-      return configuration != null && connector.isConnected(configuration);
+      configuration = _configFileDataSource.read(connection.location);
     } on Exception {
-      return false;
+      configuration = null;
     }
+    final connected =
+        configuration != null && connector.isConnected(configuration);
+    return AgentConnectionEntity(
+      agent: connection.agent,
+      location: connection.location,
+      connected: connected,
+      ingestCommand: connected
+          ? connector.ingestCommandOf(configuration)
+          : null,
+    );
   }
 
   Map<String, Object?>? _read(String location) {

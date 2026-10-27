@@ -313,8 +313,11 @@ void main() {
     expect(Directory('$orca/empty/home').listSync(), isEmpty);
   });
 
-  test('test-warning: the next prompt shows the test line, once', () async {
-    final environment = {'UNSWITCH_HOME': '${work.path}/h12'};
+  test('test-warning: once per session, and status says where', () async {
+    final environment = {
+      'UNSWITCH_HOME': '${work.path}/h12',
+      'HOME': '${work.path}/h12',
+    };
     expect((await run(['test-warning'], environment: environment)).exitCode, 0);
     Future<ProcessResult> prompt() => run(
       ['ingest', 'claude-code', 'UserPromptSubmit'],
@@ -326,6 +329,8 @@ void main() {
       (jsonDecode(first.stdout as String) as Map)['systemMessage'],
       startsWith('Unswitch: test warning.'),
     );
-    expect((await prompt()).stdout, isEmpty);
+    expect((await prompt()).stdout, isEmpty, reason: 'same session: once');
+    final status = await run(['status'], environment: environment);
+    expect(status.stdout, contains('shown in 1 session(s): abc123'));
   });
 }

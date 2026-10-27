@@ -84,12 +84,16 @@ class Injector {
       WarningRepositoryImpl(_fileDataSource, const WarningTimeMapper());
 
   ArmTestWarningUseCase armTestWarningUseCase() =>
-      ArmTestWarningUseCase(_logger, _warningRepository());
+      ArmTestWarningUseCase(_logger, _warningRepository(), _clock);
+
+  GetTestWarningUseCase getTestWarningUseCase() =>
+      GetTestWarningUseCase(_logger, _warningRepository());
 
   TakeTestWarningUseCase takeTestWarningUseCase() => TakeTestWarningUseCase(
     _logger,
     _warningRepository(),
     AgentReplyRepositoryImpl(StdoutDataSource(), adapters),
+    _clock,
   );
 
   GetCurrentLoadUseCase getCurrentLoadUseCase() => GetCurrentLoadUseCase(

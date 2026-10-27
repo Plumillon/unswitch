@@ -103,8 +103,12 @@ The rules and their sources are in [.agents/PRODUCT.md](.agents/PRODUCT.md), sec
 
 - **Live:** `unswitch load`, the menu ("Load: …") and the glyph ◈ when overloaded.
 - **Chat warning:** when overloaded, as you submit a prompt, at most once an hour. To check it
-  reaches your chats: `unswitch test-warning` (or "Send a test warning" in Settings), then send a
-  prompt; Claude Code shows the line as a notice, and the model never sees it. Claude Code's
+  reaches your chats: `unswitch test-warning` (or "Send a test warning" in Settings): for 10 min,
+  every session where you send a prompt shows one test line, as a notice the model never sees.
+  `unswitch status` says which sessions showed it, and which `unswitch` each configuration calls.
+- **Keep the copies in step:** the app's own `unswitch` (`make install-app`) and the one in
+  `~/.local/bin` (`make install`) are separate copies; hooks call whichever "Connect all" or
+  `unswitch connect` last chose, so update both after a change. Claude Code's
   prompt hook is waited for (5 s timeout) so it can print the warning; it takes about 25 ms on a
   30-day history. Re-run `unswitch connect` after updating so existing hooks are rewritten.
 - **Dashboard, History and Settings:** the app's window, from "Dashboard…", "History…" and

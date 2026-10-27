@@ -24,7 +24,10 @@ class IngestCommand {
       // A prompt is a breakpoint: the only moment a warning may be shown.
       if (event?.type != EventType.humanInput) return;
       if (await injector.takeTestWarningUseCase().execute(
-        param: event!.agent,
+        param: TakeTestWarningInput(
+          agent: event!.agent,
+          sessionKey: event.sessionKey,
+        ),
       )) {
         await injector.warnInChatUseCase().execute(
           param: WarnInChatInput(

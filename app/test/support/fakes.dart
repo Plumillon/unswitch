@@ -80,11 +80,16 @@ class FakeWarnings implements WarningRepository {
   bool armed = false;
 
   @override
-  Future<void> armTest() async => armed = true;
+  Future<TestWarningEntity?> readTest() async => null;
   @override
-  Future<bool> takeTest() async => armed;
+  Future<void> saveTest(TestWarningEntity test) async => armed = true;
   @override
   Future<DateTime?> lastWarnedAt() async => null;
   @override
   Future<void> markWarned(DateTime at) async {}
+}
+
+class FixedTestClock implements Clock {
+  @override
+  DateTime now() => DateTime.utc(2026, 10, 27, 12);
 }

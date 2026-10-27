@@ -160,23 +160,41 @@ void main() {
   });
 
   test(
-    'a test warning is taken once, and only by an agent that can show it',
+    'a test shows once in every session within 10 minutes, only where it can',
     () async {
       final warnings = WarningRepositoryImpl(files, const WarningTimeMapper());
       final replies = AgentReplyRepositoryImpl(_RecordingStdout(), [
         FullAdapter(),
         TurnOnlyAdapter(),
       ]);
-      final take = TakeTestWarningUseCase(SilentLogger(), warnings, replies);
+      TakeTestWarningUseCase take(DateTime at) => TakeTestWarningUseCase(
+        SilentLogger(),
+        warnings,
+        replies,
+        FixedClock(at),
+      );
+      TakeTestWarningInput prompt(String agent, String session) =>
+          TakeTestWarningInput(agent: agent, sessionKey: '$agent:$session');
 
-      expect(await take.call(param: 'agent-a'), isFalse);
-      await ArmTestWarningUseCase(SilentLogger(), warnings).call(param: null);
-      expect(
-        await take.call(param: 'agent-b'),
-        isFalse,
-      ); // cannot show it: kept
-      expect(await take.call(param: 'agent-a'), isTrue);
-      expect(await take.call(param: 'agent-a'), isFalse);
+      expect(await take(now).call(param: prompt('agent-a', 's1')), isFalse);
+      await ArmTestWarningUseCase(
+        SilentLogger(),
+        warnings,
+        FixedClock(now),
+      ).call(param: null);
+
+      final soon = now.add(const Duration(minutes: 2));
+      expect(await take(soon).call(param: prompt('agent-b', 'x')), isFalse);
+      expect(await take(soon).call(param: prompt('agent-a', 's1')), isTrue);
+      expect(await take(soon).call(param: prompt('agent-a', 's1')), isFalse);
+      expect(await take(soon).call(param: prompt('agent-a', 's2')), isTrue);
+      expect((await warnings.readTest())!.shownIn, [
+        'agent-a:s1',
+        'agent-a:s2',
+      ]);
+
+      final late = now.add(const Duration(minutes: 11));
+      expect(await take(late).call(param: prompt('agent-a', 's3')), isFalse);
     },
   );
 }

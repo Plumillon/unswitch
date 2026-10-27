@@ -5,6 +5,7 @@ import '../entities/agent_event_entity.dart';
 import '../entities/event_type.dart';
 import '../entities/load_entity.dart';
 import '../entities/load_settings_entity.dart';
+import '../entities/test_warning_entity.dart';
 import '../metrics/load_assessor.dart';
 import '../metrics/session_tracker.dart';
 import '../repositories/agent_capabilities_repository.dart';
@@ -232,32 +233,69 @@ class GetWarningAgentsUseCase extends FutureUseCase<void, Map<String, bool>> {
   };
 }
 
-/// Asks for a one-time test warning on the person's next prompt, in any
-/// connected agent that can show one: proof that warnings reach the chat.
-class ArmTestWarningUseCase extends FutureUseCase<void, void> {
+/// Asks for a test of the chat warning: for [TestWarningEntity.lifetime],
+/// every session that sends a prompt shows one test line, once.
+class ArmTestWarningUseCase extends FutureUseCase<void, TestWarningEntity> {
   final WarningRepository _warningRepository;
+  final Clock _clock;
 
-  ArmTestWarningUseCase(super._logger, this._warningRepository);
+  ArmTestWarningUseCase(super._logger, this._warningRepository, this._clock);
 
   @override
-  Future<void> call({required void param}) => _warningRepository.armTest();
+  Future<TestWarningEntity> call({required void param}) async {
+    final test = TestWarningEntity(requestedAt: _clock.now().toUtc());
+    await _warningRepository.saveTest(test);
+    return test;
+  }
 }
 
-/// As the person submits a prompt in [param] (an agent): true when a test
-/// warning was asked for and this agent can show it. An agent that cannot
-/// leaves the request for the next one that can.
-class TakeTestWarningUseCase extends FutureUseCase<String, bool> {
+class TakeTestWarningInput {
+  final String agent;
+  final String sessionKey;
+
+  const TakeTestWarningInput({required this.agent, required this.sessionKey});
+}
+
+/// As the person submits a prompt: true when a test is active, this session
+/// has not shown it yet, and its agent can show it. Records the session.
+class TakeTestWarningUseCase extends FutureUseCase<TakeTestWarningInput, bool> {
   final WarningRepository _warningRepository;
   final AgentReplyRepository _agentReplyRepository;
+  final Clock _clock;
 
   TakeTestWarningUseCase(
     super._logger,
     this._warningRepository,
     this._agentReplyRepository,
+    this._clock,
   );
 
   @override
-  Future<bool> call({required String param}) async =>
-      _agentReplyRepository.canWarn(param) &&
-      await _warningRepository.takeTest();
+  Future<bool> call({required TakeTestWarningInput param}) async {
+    if (!_agentReplyRepository.canWarn(param.agent)) return false;
+    final test = await _warningRepository.readTest();
+    if (test == null ||
+        !test.isActiveAt(_clock.now().toUtc()) ||
+        test.shownIn.contains(param.sessionKey)) {
+      return false;
+    }
+    await _warningRepository.saveTest(
+      TestWarningEntity(
+        requestedAt: test.requestedAt,
+        shownIn: [...test.shownIn, param.sessionKey],
+      ),
+    );
+    return true;
+  }
+}
+
+/// The test last asked for, to say where it was shown.
+class GetTestWarningUseCase extends FutureUseCase<void, TestWarningEntity?> {
+  final WarningRepository _warningRepository;
+
+  GetTestWarningUseCase(super._logger, this._warningRepository);
+
+  @override
+  Future<TestWarningEntity?> call({required void param}) =>
+      _warningRepository.readTest();
 }

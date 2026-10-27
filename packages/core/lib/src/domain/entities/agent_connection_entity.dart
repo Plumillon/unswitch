@@ -6,9 +6,13 @@ class AgentConnectionEntity {
   final String location;
   final bool connected;
 
+  /// The `unswitch` executable its hooks call, when connected.
+  final String? ingestCommand;
+
   const AgentConnectionEntity({
     required this.agent,
     required this.location,
     required this.connected,
+    this.ingestCommand,
   });
 }

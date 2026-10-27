@@ -64,7 +64,7 @@ void main() {
             GetLaunchAtLoginUseCase(logger, FakeLoginItems()),
           ),
           armTestWarningUseCaseProvider.overrideWithValue(
-            ArmTestWarningUseCase(logger, warnings),
+            ArmTestWarningUseCase(logger, warnings, FixedTestClock()),
           ),
           getWarningAgentsUseCaseProvider.overrideWithValue(
             GetWarningAgentsUseCase(logger, FakeCapabilities(), FakeReplies()),
@@ -180,6 +180,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('test-warning')));
     await tester.pumpAndSettle();
     expect(warnings.armed, isTrue);
-    expect(find.textContaining('Test ready'), findsOneWidget);
+    expect(find.textContaining('Test ready for 10 min'), findsOneWidget);
   });
 }

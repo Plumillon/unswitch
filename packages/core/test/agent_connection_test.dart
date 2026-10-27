@@ -279,4 +279,16 @@ void main() {
       '/bin/unswitch',
     );
   });
+
+  test('a connection says which executable its hooks call', () async {
+    config()
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{}');
+    expect(repository.readAll().single.ingestCommand, isNull);
+    await ConnectAgentsUseCase(
+      SilentLogger(),
+      repository,
+    ).call(param: const ConnectAgentsInput(ingestCommand: '/bin/unswitch'));
+    expect(repository.readAll().single.ingestCommand, '/bin/unswitch');
+  });
 }

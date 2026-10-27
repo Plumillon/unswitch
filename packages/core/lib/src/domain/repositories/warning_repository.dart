@@ -1,12 +1,13 @@
+import '../entities/test_warning_entity.dart';
+
 abstract class WarningRepository {
   /// When the person was last warned in a chat, null if never.
   Future<DateTime?> lastWarnedAt();
 
   Future<void> markWarned(DateTime at);
 
-  /// Asks for a test warning on the person's next prompt.
-  Future<void> armTest();
+  /// The test warning last asked for, if any.
+  Future<TestWarningEntity?> readTest();
 
-  /// Whether a test warning was asked for; asking again needs [armTest].
-  Future<bool> takeTest();
+  Future<void> saveTest(TestWarningEntity test);
 }
