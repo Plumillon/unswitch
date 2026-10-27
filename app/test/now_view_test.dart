@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:unswitch_app/presentation/notifiers/attention_notifier.dart';
+import 'package:unswitch_app/presentation/notifiers/states/attention_state.dart';
+import 'package:unswitch_app/presentation/notifiers/today_notifier.dart';
+import 'package:unswitch_app/presentation/ui/now_view.dart';
+import 'package:unswitch_core/unswitch_core.dart';
+
+class _Attention extends AttentionNotifier {
+  @override
+  AttentionState build() => AttentionState(
+    queue: WaitingQueueEntity(
+      sessions: [
+        WaitingSessionEntity(
+          sessionKey: 'claude-code:a',
+          agent: 'claude-code',
+          project: '3f9a12ffff',
+          reason: WaitReason.done,
+          since: DateTime(2026, 10, 27, 14, 32).toUtc(),
+        ),
+      ],
+      quality: DataQuality.complete,
+      excludedAgents: const [],
+      asOf: DateTime.utc(2026),
+    ),
+    load: const LoadEntity(
+      settings: LoadSettingsEntity.studyDefaults,
+      level: LoadLevel.overloaded,
+      signals: {LoadSignal.fastSwitching, LoadSignal.veryFastSwitching},
+      isMeaningful: true,
+      observed: Duration(minutes: 40),
+      switches: 24,
+      switchesPerHour: 36,
+      openSessions: 3,
+      longestGap: Duration(minutes: 2),
+    ),
+  );
+}
+
+class _Today extends TodayNotifier {
+  @override
+  DailyReportEntity? build() => DailyReportEntity(
+    day: DateTime(2026, 10, 27),
+    activeAgents: const ['claude-code'],
+    activeTime: const Duration(hours: 1),
+    switchesPerHour: const MetricResultEntity.complete(36),
+    responseLatency: const MetricResultEntity(
+      value: null,
+      quality: DataQuality.complete,
+    ),
+    concurrentSessions: const MetricResultEntity.complete(
+      ConcurrencyEntity(max: 3, average: 2),
+    ),
+    decisions: const MetricResultEntity.complete(2),
+    finished: const MetricResultEntity.complete(7),
+    fatigue: 3,
+    byAgent: const [],
+  );
+}
+
+void main() {
+  testWidgets('the menu\'s figures, with thresholds and today\'s report', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          attentionNotifierProvider.overrideWith(_Attention.new),
+          todayNotifierProvider.overrideWith(_Today.new),
+        ],
+        child: const MaterialApp(home: Scaffold(body: NowView())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overloaded'), findsOneWidget);
+    expect(find.text('36.0 an hour'), findsOneWidget);
+    expect(find.text('Switches between sessions'), findsOneWidget);
+    expect(find.text('claude-code · 3f9a12'), findsOneWidget);
+    expect(find.text('Finished, since 14:32'), findsOneWidget);
+    expect(find.text('3 / 5'), findsOneWidget);
+    expect(find.text('Decisions asked'), findsOneWidget);
+  });
+}

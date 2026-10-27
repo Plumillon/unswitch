@@ -5,7 +5,7 @@ class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
-    self.setContentSize(NSSize(width: 520, height: 640))
+    self.setContentSize(NSSize(width: 560, height: 800))
     self.title = "Unswitch"
     self.isReleasedWhenClosed = false
 

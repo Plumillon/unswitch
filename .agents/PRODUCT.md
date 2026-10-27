@@ -108,6 +108,12 @@ presentation layer (`LoadFormatter`); each adapter only wraps it in its agent's 
 **Menu bar.** A third glyph ◈ when overloaded (decided), which wins over ◉ "something ready". The
 menu shows "Load: …" with its reasons, then the pace section.
 
+**Dashboard (window, Now tab).** The menu's figures, live, with more detail: the level and, for
+each signal, its value now, the thresholds and the study behind them; the ready sessions with the
+clock time they started waiting (a time of day, never a running timer); today's report (active
+time, switches an hour, decisions, finished turns, response time median and 90th percentile,
+sessions at once, fatigue), partial figures named. Opened from "Dashboard…" in the menu.
+
 **History (window, History tab).** A deliberate exception to "no charts": it looks back, never
 live, and answers one question, how much time was spent overloaded. Replayed from recorded events
 every 5 minutes with the current rules; idle time is left out. Three figures (time overloaded,

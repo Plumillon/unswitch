@@ -30,6 +30,7 @@ void main() {
     void onAction(MenuAction action) => switch (action) {
       MenuAction.toggleLaunchAtLogin =>
         container.read(settingsNotifierProvider.notifier).toggleLaunchAtLogin(),
+      MenuAction.openDashboard => open(AppTab.now),
       MenuAction.openHistory => open(AppTab.history),
       MenuAction.openSettings => open(AppTab.settings),
     };
@@ -42,6 +43,8 @@ void main() {
     );
     // Development: `UNSWITCH_OPEN=history` or `=settings` opens the window at launch.
     switch (Platform.environment['UNSWITCH_OPEN']) {
+      case 'now':
+        open(AppTab.now);
       case 'history':
         open(AppTab.history);
       case 'settings':

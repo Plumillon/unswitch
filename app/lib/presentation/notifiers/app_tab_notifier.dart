@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum AppTab { history, settings }
+enum AppTab { now, history, settings }
 
 final appTabNotifierProvider = NotifierProvider<AppTabNotifier, AppTab>(
   AppTabNotifier.new,
@@ -9,7 +9,7 @@ final appTabNotifierProvider = NotifierProvider<AppTabNotifier, AppTab>(
 /// Which tab the window shows; set by the menu before it opens the window.
 class AppTabNotifier extends Notifier<AppTab> {
   @override
-  AppTab build() => AppTab.history;
+  AppTab build() => AppTab.now;
 
   void show(AppTab tab) => state = tab;
 }

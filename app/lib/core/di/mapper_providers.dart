@@ -6,6 +6,10 @@ final loadSettingsMapperProvider = Provider<LoadSettingsMapper>(
   (ref) => const LoadSettingsMapper(),
 );
 
+final fatigueEntryMapperProvider = Provider<FatigueEntryMapper>(
+  (ref) => const FatigueEntryMapper(),
+);
+
 final agentEventMapperProvider = Provider<AgentEventMapper>(
   (ref) => const AgentEventMapper(),
 );

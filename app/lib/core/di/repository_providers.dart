@@ -37,3 +37,10 @@ final agentReplyRepositoryProvider = Provider<AgentReplyRepository>(
     ref.watch(agentAdaptersProvider),
   ),
 );
+
+final fatigueRepositoryProvider = Provider<FatigueRepository>(
+  (ref) => FatigueRepositoryImpl(
+    ref.watch(fileDataSourceProvider),
+    ref.watch(fatigueEntryMapperProvider),
+  ),
+);

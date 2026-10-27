@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../notifiers/app_tab_notifier.dart';
 import 'history_view.dart';
+import 'now_view.dart';
 import 'palette.dart';
 import 'settings_view.dart';
 
-/// The app's one window: History and Settings.
+/// The app's one window: Now, History and Settings.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key});
 
@@ -38,12 +39,15 @@ class AppShell extends ConsumerWidget {
             toolbarHeight: 0,
             bottom: const TabBar(
               tabs: [
+                Tab(text: 'Now'),
                 Tab(text: 'History'),
                 Tab(text: 'Settings'),
               ],
             ),
           ),
-          body: const TabBarView(children: [HistoryView(), SettingsView()]),
+          body: const TabBarView(
+            children: [NowView(), HistoryView(), SettingsView()],
+          ),
         ),
       ),
     );

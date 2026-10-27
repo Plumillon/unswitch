@@ -18,6 +18,10 @@ class LoadEntity {
   final double switchesPerHour;
   final int openSessions;
 
+  /// The longest gap between the person's prompts over the window; null until
+  /// a whole window has been seen.
+  final Duration? longestGap;
+
   /// Agents left out of the switch count: they cannot report `human.input`.
   final List<String> excludedAgents;
 
@@ -33,6 +37,7 @@ class LoadEntity {
     required this.switches,
     required this.switchesPerHour,
     required this.openSessions,
+    this.longestGap,
     this.excludedAgents = const [],
   });
 

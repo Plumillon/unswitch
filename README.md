@@ -83,11 +83,13 @@ The rules and their sources are in [.agents/PRODUCT.md](.agents/PRODUCT.md), sec
 - **Chat warning:** when overloaded, as you submit a prompt, at most once an hour. Claude Code's
   prompt hook is waited for (5 s timeout) so it can print the warning; it takes about 25 ms on a
   30-day history. Re-run `unswitch connect` after updating so existing hooks are rewritten.
-- **History and Settings:** the app's window, from "History…" and "Settings…" in the menu.
+- **Dashboard, History and Settings:** the app's window, from "Dashboard…", "History…" and
+  "Settings…" in the menu. The Now tab shows the menu's figures with their thresholds and sources,
+  and today's full report.
   Settings are saved to `~/.unswitch/settings.json`; the last warning time to
   `~/.unswitch/last-warning`.
-- **Development:** `UNSWITCH_OPEN=history` (or `settings`) opens the window at launch when the app is
-  started from a shell.
+- **Development:** `UNSWITCH_OPEN=now` (or `history`, `settings`) opens the window at launch when the
+  app is started from a shell.
 
 ## The menu-bar app
 

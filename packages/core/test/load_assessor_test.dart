@@ -120,4 +120,12 @@ void main() {
       isFalse,
     );
   });
+
+  test('the longest gap is reported once a whole window is seen', () {
+    expect(assess(prompts(span: 30, every: 2)).longestGap, isNull);
+    expect(
+      assess(prompts(span: 60, every: 4, sessions: 1)).longestGap,
+      const Duration(minutes: 4),
+    );
+  });
 }

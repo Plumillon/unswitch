@@ -4,7 +4,12 @@ import '../notifiers/states/attention_state.dart';
 import '../notifiers/states/settings_state.dart';
 
 /// What a clickable line does.
-enum MenuAction { toggleLaunchAtLogin, openHistory, openSettings }
+enum MenuAction {
+  toggleLaunchAtLogin,
+  openDashboard,
+  openHistory,
+  openSettings,
+}
 
 /// The menu-bar glyph: nothing ready, something ready, or overloaded (which
 /// wins: it is the one state worth seeing without opening the menu).
@@ -111,6 +116,7 @@ class MenuFormatter {
             action: MenuAction.toggleLaunchAtLogin,
             checked: launchAtLogin,
           ),
+        const MenuLine.action('Dashboard…', action: MenuAction.openDashboard),
         const MenuLine.action('History…', action: MenuAction.openHistory),
         const MenuLine.action('Settings…', action: MenuAction.openSettings),
       ],
@@ -174,7 +180,7 @@ class MenuFormatter {
       if (load.signals.contains(LoadSignal.fastSwitching) && between != null)
         MenuLine(
           '${load.switches} switches in the last ${load.observed.inMinutes} min, '
-          'one every ${between.inMinutes >= 1 ? '${between.inMinutes} min' : '${between.inSeconds} s'}',
+          'one every ${between < const Duration(minutes: 2) ? '${between.inSeconds} s' : '${between.inMinutes} min'}',
         ),
       if (load.signals.contains(LoadSignal.noBreak))
         MenuLine(

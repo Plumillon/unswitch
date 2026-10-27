@@ -86,11 +86,14 @@ class LoadAssessor {
       );
     }
 
+    final longestGap = _longestGap(inWindow, observed, now, settings);
     final signals = <LoadSignal>{
       if (perHour > settings.stretchedSwitchesPerHour) LoadSignal.fastSwitching,
       if (perHour >= settings.overloadedSwitchesPerHour)
         LoadSignal.veryFastSwitching,
-      if (_noBreak(inWindow, observed, now, settings)) LoadSignal.noBreak,
+      if (longestGap != null &&
+          longestGap < Duration(minutes: settings.breakMinutes))
+        LoadSignal.noBreak,
       if (openSessions > settings.maxOpenSessions) LoadSignal.manySessions,
     };
     final stretchedCount = signals
@@ -112,32 +115,34 @@ class LoadAssessor {
       switches: switches,
       switchesPerHour: perHour,
       openSessions: openSessions,
+      longestGap: longestGap,
       excludedAgents: excluded,
     );
   }
 
-  /// No gap of [LoadSettingsEntity.breakMinutes] between the person's own
-  /// actions over a whole window. A gap means no prompt typed: reading an
-  /// agent's output for that long counts as a break.
-  bool _noBreak(
+  /// The longest gap between the person's own actions (typed prompts) over a
+  /// whole window, null when less than a window has been seen. A gap of
+  /// [LoadSettingsEntity.breakMinutes] or more is a break: reading an agent's
+  /// output for that long counts.
+  Duration? _longestGap(
     List<AgentEventEntity> inWindow,
     Duration observed,
     DateTime now,
     LoadSettingsEntity settings,
   ) {
     final window = Duration(minutes: settings.windowMinutes);
-    // Less than a full window seen: it cannot say "no break in the window".
-    if (observed < window - const Duration(minutes: 1)) return false;
-    final gap = Duration(minutes: settings.breakMinutes);
+    if (observed < window - const Duration(minutes: 1)) return null;
     final marks = [
       now.subtract(window),
       for (final e in inWindow)
         if (e.type == EventType.humanInput) e.timestamp,
       now,
     ];
+    var longest = Duration.zero;
     for (var i = 1; i < marks.length; i++) {
-      if (marks[i].difference(marks[i - 1]) >= gap) return false;
+      final gap = marks[i].difference(marks[i - 1]);
+      if (gap > longest) longest = gap;
     }
-    return true;
+    return longest;
   }
 }

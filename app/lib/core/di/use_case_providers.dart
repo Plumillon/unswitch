@@ -78,3 +78,13 @@ final buildLoadHistoryUseCaseProvider = Provider<BuildLoadHistoryUseCase>(
     ref.watch(clockProvider),
   ),
 );
+
+final buildDailyReportsUseCaseProvider = Provider<BuildDailyReportsUseCase>(
+  (ref) => BuildDailyReportsUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(eventRepositoryProvider),
+    ref.watch(fatigueRepositoryProvider),
+    ref.watch(agentCapabilitiesRepositoryProvider),
+    ref.watch(clockProvider),
+  ),
+);
