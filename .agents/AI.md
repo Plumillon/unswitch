@@ -55,6 +55,10 @@ Dependency direction: `presentation → domain ← data`, and `adapter → core`
 
 ## Conventions
 
+- **Every agent, every time.** Unswitch is cross-agent and must work with a mix of agents at once.
+  Any agent-related capability (recording, connecting, live pickup in running sessions, a new
+  canonical event) is researched and built for every supported agent, from its official docs, with
+  sources. What an agent cannot do is declared as a missing capability, never silently skipped.
 - **Only adapters know about agents.** No agent name, event name or payload field appears in
   `packages/core` (check: `grep -rni claude packages/core` returns nothing).
 - **Privacy is a hard rule**: never read or store prompt text, transcript content, file paths or

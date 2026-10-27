@@ -32,6 +32,7 @@ class Injector {
           StdinDataSource(),
           adapters,
           const AgentSignalMapper(),
+          Platform.environment,
         ),
         _eventRepository(),
         PendingDecisionRepositoryImpl(

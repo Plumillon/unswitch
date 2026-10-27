@@ -35,8 +35,23 @@ class ClaudeCodeAdapter implements AgentAdapter {
     },
   );
 
+  /// Agents that also run the hooks in Claude Code's settings, and the
+  /// environment variable they set for their hooks: Cursor
+  /// (https://cursor.com/docs/reference/third-party-hooks, on by default) and
+  /// Devin Local (https://docs.devin.ai/cli/extensibility/hooks/overview).
+  /// Their sessions belong to their own adapters, never to Claude Code.
+  static const List<String> _otherAgentsEnvironment = [
+    'CURSOR_VERSION',
+    'DEVIN_PROJECT_DIR',
+  ];
+
   @override
-  NativeSignalDto? map({required String nativeEvent, required String payload}) {
+  NativeSignalDto? map({
+    required String nativeEvent,
+    required String payload,
+    Map<String, String> environment = const {},
+  }) {
+    if (_otherAgentsEnvironment.any(environment.containsKey)) return null;
     final Object? json;
     try {
       json = jsonDecode(payload);
@@ -44,6 +59,7 @@ class ClaudeCodeAdapter implements AgentAdapter {
       return null;
     }
     if (json is! Map<String, Object?>) return null;
+    if (json.containsKey('cursor_version')) return null;
 
     final sessionId = json['session_id'];
     if (sessionId is! String || sessionId.isEmpty) return null;

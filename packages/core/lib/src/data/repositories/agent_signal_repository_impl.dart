@@ -9,12 +9,14 @@ class AgentSignalRepositoryImpl implements AgentSignalRepository {
   final StdinDataSource _stdinDataSource;
   final List<AgentAdapter> _adapters;
   final AgentSignalMapper _agentSignalMapper;
+  final Map<String, String> _environment;
 
   AgentSignalRepositoryImpl(
     this._stdinDataSource,
     this._adapters,
-    this._agentSignalMapper,
-  );
+    this._agentSignalMapper, [
+    this._environment = const {},
+  ]);
 
   @override
   Future<AgentSignalEntity?> readSignal({
@@ -27,7 +29,11 @@ class AgentSignalRepositoryImpl implements AgentSignalRepository {
     if (adapter == null) throw UnknownAgentException(agent);
 
     final payload = await _stdinDataSource.readAll();
-    final signal = adapter.map(nativeEvent: nativeEvent, payload: payload);
+    final signal = adapter.map(
+      nativeEvent: nativeEvent,
+      payload: payload,
+      environment: _environment,
+    );
     return signal == null ? null : _agentSignalMapper.mapFrom(signal);
   }
 }

@@ -60,4 +60,49 @@ void main() {
   test('declares every canonical event it emits', () {
     expect(adapter.capabilities.emits, EventType.values.toSet());
   });
+
+  group('hooks run by another agent are not Claude Code sessions', () {
+    test('inside Cursor (environment)', () {
+      expect(
+        adapter.map(
+          nativeEvent: 'Stop',
+          payload: fixture('stop'),
+          environment: {'CURSOR_VERSION': '2.4.0'},
+        ),
+        isNull,
+      );
+    });
+
+    test('inside Cursor (payload)', () {
+      expect(
+        adapter.map(
+          nativeEvent: 'Stop',
+          payload: '{"session_id":"abc123","cursor_version":"2.4.0"}',
+        ),
+        isNull,
+      );
+    });
+
+    test('inside Devin Local', () {
+      expect(
+        adapter.map(
+          nativeEvent: 'Stop',
+          payload: fixture('stop'),
+          environment: {'DEVIN_PROJECT_DIR': '/work'},
+        ),
+        isNull,
+      );
+    });
+
+    test('plain Claude Code environment still records', () {
+      expect(
+        adapter.map(
+          nativeEvent: 'Stop',
+          payload: fixture('stop'),
+          environment: {'HOME': '/Users/me', 'CLAUDE_PROJECT_DIR': '/work'},
+        ),
+        isNotNull,
+      );
+    });
+  });
 }

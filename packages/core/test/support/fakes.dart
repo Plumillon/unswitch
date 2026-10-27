@@ -39,7 +39,11 @@ class FullAdapter implements AgentAdapter {
   );
 
   @override
-  NativeSignalDto? map({required String nativeEvent, required String payload}) {
+  NativeSignalDto? map({
+    required String nativeEvent,
+    required String payload,
+    Map<String, String> environment = const {},
+  }) {
     final parts = payload.split('|');
     return NativeSignalDto(
       type: EventType.values.byName(parts[0]),
@@ -64,6 +68,7 @@ class TurnOnlyAdapter implements AgentAdapter {
   NativeSignalDto? map({
     required String nativeEvent,
     required String payload,
+    Map<String, String> environment = const {},
   }) => null;
 }
 

@@ -11,5 +11,12 @@ abstract class AgentAdapter {
   /// Translates one native event. Returns null when it has no canonical
   /// meaning. Must read only the fields it needs: never prompt text,
   /// transcript content or code.
-  NativeSignalDto? map({required String nativeEvent, required String payload});
+  ///
+  /// [environment] is the hook process's environment: some agents run other
+  /// agents' hooks, and only the environment tells them apart.
+  NativeSignalDto? map({
+    required String nativeEvent,
+    required String payload,
+    Map<String, String> environment = const {},
+  });
 }
