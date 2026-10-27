@@ -312,4 +312,20 @@ void main() {
     expect(result.stdout, isNot(contains('empty')));
     expect(Directory('$orca/empty/home').listSync(), isEmpty);
   });
+
+  test('test-warning: the next prompt shows the test line, once', () async {
+    final environment = {'UNSWITCH_HOME': '${work.path}/h12'};
+    expect((await run(['test-warning'], environment: environment)).exitCode, 0);
+    Future<ProcessResult> prompt() => run(
+      ['ingest', 'claude-code', 'UserPromptSubmit'],
+      stdinFile: '$fixtures/user_prompt_submit.json',
+      environment: environment,
+    );
+    final first = await prompt();
+    expect(
+      (jsonDecode(first.stdout as String) as Map)['systemMessage'],
+      startsWith('Unswitch: test warning.'),
+    );
+    expect((await prompt()).stdout, isEmpty);
+  });
 }

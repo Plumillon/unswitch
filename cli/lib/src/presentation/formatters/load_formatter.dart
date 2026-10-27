@@ -10,6 +10,12 @@ class LoadFormatter {
       'Unswitch: ${reasons(load).join(' ')} '
       'Slower is fine: agents can wait.';
 
+  /// The one-time test line.
+  String testWarning() =>
+      'Unswitch: test warning. Warnings reach this chat: when you are '
+      'overloaded, one line like this appears as you send a prompt, at most '
+      'once an hour.';
+
   List<String> reasons(LoadEntity load) {
     final rules = load.settings;
     final minutes = load.observed.inMinutes;
@@ -50,7 +56,8 @@ class LoadFormatter {
     return '${lines.join('\n')}\n';
   }
 
-  String _minutes(Duration duration) => duration.inMinutes >= 1
-      ? '${duration.inMinutes} min'
-      : '${duration.inSeconds} s';
+  /// Seconds under 2 minutes, where whole minutes would hide the pace.
+  String _minutes(Duration duration) => duration < const Duration(minutes: 2)
+      ? '${duration.inSeconds} s'
+      : '${duration.inMinutes} min';
 }

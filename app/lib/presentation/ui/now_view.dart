@@ -18,7 +18,6 @@ class NowView extends ConsumerWidget {
     final palette = UnswitchPalette.of(context);
     const format = DashboardFormatter();
     final load = attention.load;
-    final waiting = format.waiting(attention.queue);
     final figures = format.today(today, attention.pace);
     final excluded = format.excluded(load);
 
@@ -59,33 +58,6 @@ class NowView extends ConsumerWidget {
             ],
             if (excluded != null)
               Text(excluded, style: ink(11, color: palette.mutedInk)),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text('Ready when you are', style: ink(15, weight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        _Card(
-          palette: palette,
-          children: [
-            if (waiting.isEmpty)
-              Text(
-                'Nothing needs you right now',
-                style: ink(13, color: palette.secondaryInk),
-              )
-            else
-              for (final row in waiting)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(row.title, style: ink(13))),
-                      Text(
-                        row.detail,
-                        style: ink(12, color: palette.secondaryInk),
-                      ),
-                    ],
-                  ),
-                ),
           ],
         ),
         const SizedBox(height: 16),

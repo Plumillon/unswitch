@@ -189,6 +189,24 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           onChanged: (on) =>
               setState(() => _draft = draft.copyWith(warningsEnabled: on)),
         ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            key: const ValueKey('test-warning'),
+            onPressed: () async {
+              final armed = await ref
+                  .read(settingsNotifierProvider.notifier)
+                  .armTestWarning();
+              setState(() {
+                _message = armed
+                    ? 'Test ready: send a prompt in any connected Claude Code '
+                          'session, it shows one test line.'
+                    : 'The test could not be prepared.';
+              });
+            },
+            child: const Text('Send a test warning to my next prompt'),
+          ),
+        ),
         for (final MapEntry(key: agent, value: canWarn)
             in state.warningAgents.entries)
           CheckboxListTile(

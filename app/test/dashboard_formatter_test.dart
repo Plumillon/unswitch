@@ -62,28 +62,6 @@ void main() {
     expect(format.signals(load(gap: null))[1].value, 'not yet known');
   });
 
-  test('waiting sessions show a clock time, never a running timer', () {
-    final since = DateTime(2026, 10, 27, 14, 32);
-    final rows = format.waiting(
-      WaitingQueueEntity(
-        sessions: [
-          WaitingSessionEntity(
-            sessionKey: 'claude-code:a',
-            agent: 'claude-code',
-            project: '3f9a12ffff',
-            reason: WaitReason.needsInput,
-            since: since.toUtc(),
-          ),
-        ],
-        quality: DataQuality.complete,
-        excludedAgents: const [],
-        asOf: DateTime.utc(2026),
-      ),
-    );
-    expect(rows.single.title, 'claude-code · 3f9a12');
-    expect(rows.single.detail, 'Needs a decision, since 14:32');
-  });
-
   test('today: every figure, partial ones named', () {
     final report = DailyReportEntity(
       day: DateTime(2026, 10, 27),

@@ -23,8 +23,19 @@ class IngestCommand {
       );
       // A prompt is a breakpoint: the only moment a warning may be shown.
       if (event?.type != EventType.humanInput) return;
-      final load = await injector.checkOverloadUseCase().execute(
+      if (await injector.takeTestWarningUseCase().execute(
         param: event!.agent,
+      )) {
+        await injector.warnInChatUseCase().execute(
+          param: WarnInChatInput(
+            agent: event.agent,
+            message: const LoadFormatter().testWarning(),
+          ),
+        );
+        return;
+      }
+      final load = await injector.checkOverloadUseCase().execute(
+        param: event.agent,
       );
       if (load == null) return;
       await injector.warnInChatUseCase().execute(

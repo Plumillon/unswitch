@@ -158,4 +158,25 @@ void main() {
     final all = await events.readSince(DateTime.utc(2000));
     expect(all, hasLength(3000));
   });
+
+  test(
+    'a test warning is taken once, and only by an agent that can show it',
+    () async {
+      final warnings = WarningRepositoryImpl(files, const WarningTimeMapper());
+      final replies = AgentReplyRepositoryImpl(_RecordingStdout(), [
+        FullAdapter(),
+        TurnOnlyAdapter(),
+      ]);
+      final take = TakeTestWarningUseCase(SilentLogger(), warnings, replies);
+
+      expect(await take.call(param: 'agent-a'), isFalse);
+      await ArmTestWarningUseCase(SilentLogger(), warnings).call(param: null);
+      expect(
+        await take.call(param: 'agent-b'),
+        isFalse,
+      ); // cannot show it: kept
+      expect(await take.call(param: 'agent-a'), isTrue);
+      expect(await take.call(param: 'agent-a'), isFalse);
+    },
+  );
 }

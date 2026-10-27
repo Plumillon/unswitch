@@ -231,3 +231,33 @@ class GetWarningAgentsUseCase extends FutureUseCase<void, Map<String, bool>> {
       c.agent: _agentReplyRepository.canWarn(c.agent),
   };
 }
+
+/// Asks for a one-time test warning on the person's next prompt, in any
+/// connected agent that can show one: proof that warnings reach the chat.
+class ArmTestWarningUseCase extends FutureUseCase<void, void> {
+  final WarningRepository _warningRepository;
+
+  ArmTestWarningUseCase(super._logger, this._warningRepository);
+
+  @override
+  Future<void> call({required void param}) => _warningRepository.armTest();
+}
+
+/// As the person submits a prompt in [param] (an agent): true when a test
+/// warning was asked for and this agent can show it. An agent that cannot
+/// leaves the request for the next one that can.
+class TakeTestWarningUseCase extends FutureUseCase<String, bool> {
+  final WarningRepository _warningRepository;
+  final AgentReplyRepository _agentReplyRepository;
+
+  TakeTestWarningUseCase(
+    super._logger,
+    this._warningRepository,
+    this._agentReplyRepository,
+  );
+
+  @override
+  Future<bool> call({required String param}) async =>
+      _agentReplyRepository.canWarn(param) &&
+      await _warningRepository.takeTest();
+}

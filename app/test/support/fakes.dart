@@ -75,3 +75,16 @@ class _NoClock implements Clock {
   @override
   DateTime now() => DateTime.utc(2026);
 }
+
+class FakeWarnings implements WarningRepository {
+  bool armed = false;
+
+  @override
+  Future<void> armTest() async => armed = true;
+  @override
+  Future<bool> takeTest() async => armed;
+  @override
+  Future<DateTime?> lastWarnedAt() async => null;
+  @override
+  Future<void> markWarned(DateTime at) async {}
+}

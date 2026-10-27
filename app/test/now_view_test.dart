@@ -80,8 +80,9 @@ void main() {
     expect(find.text('Overloaded'), findsOneWidget);
     expect(find.text('36.0 an hour'), findsOneWidget);
     expect(find.text('Switches between sessions'), findsOneWidget);
-    expect(find.text('claude-code · 3f9a12'), findsOneWidget);
-    expect(find.text('Finished, since 14:32'), findsOneWidget);
+    // No list of waiting sessions: it would invite switching.
+    expect(find.text('Ready when you are'), findsNothing);
+    expect(find.textContaining('3f9a12'), findsNothing);
     expect(find.text('3 / 5'), findsOneWidget);
     expect(find.text('Decisions asked'), findsOneWidget);
   });

@@ -42,7 +42,11 @@ class FakeAgents extends AgentsNotifier {
 void main() {
   late FakeLoadSettingsRepository settings;
   late FakeAgents agents;
-  setUp(() => agents = FakeAgents());
+  late FakeWarnings warnings;
+  setUp(() {
+    agents = FakeAgents();
+    warnings = FakeWarnings();
+  });
 
   Widget host(Widget child, {LoadHistoryEntity? history}) {
     settings = FakeLoadSettingsRepository();
@@ -58,6 +62,9 @@ void main() {
           ),
           getLaunchAtLoginUseCaseProvider.overrideWithValue(
             GetLaunchAtLoginUseCase(logger, FakeLoginItems()),
+          ),
+          armTestWarningUseCaseProvider.overrideWithValue(
+            ArmTestWarningUseCase(logger, warnings),
           ),
           getWarningAgentsUseCaseProvider.overrideWithValue(
             GetWarningAgentsUseCase(logger, FakeCapabilities(), FakeReplies()),
@@ -162,4 +169,17 @@ void main() {
       expect(agents.added, ['/Users/me/other-launcher/profile']);
     },
   );
+
+  testWidgets('settings: a test warning is one click away', (tester) async {
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(const SettingsView()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('test-warning')));
+    await tester.pumpAndSettle();
+    expect(warnings.armed, isTrue);
+    expect(find.textContaining('Test ready'), findsOneWidget);
+  });
 }

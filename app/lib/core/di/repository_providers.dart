@@ -55,3 +55,10 @@ final agentConnectionRepositoryProvider = Provider<AgentConnectionRepository>(
     ref.watch(fileDataSourceProvider),
   ),
 );
+
+final warningRepositoryProvider = Provider<WarningRepository>(
+  (ref) => WarningRepositoryImpl(
+    ref.watch(fileDataSourceProvider),
+    ref.watch(warningTimeMapperProvider),
+  ),
+);

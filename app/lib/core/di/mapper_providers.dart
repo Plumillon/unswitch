@@ -23,3 +23,7 @@ final agentConnectorsProvider = Provider<List<AgentConnector>>(
 final agentAdaptersProvider = Provider<List<AgentAdapter>>(
   (ref) => registeredAdapters,
 );
+
+final warningTimeMapperProvider = Provider<WarningTimeMapper>(
+  (ref) => const WarningTimeMapper(),
+);

@@ -28,19 +28,9 @@ class TodayFigure {
   const TodayFigure({required this.value, required this.label, this.note});
 }
 
-/// A waiting session in the dashboard: no running timer, the clock time it
-/// started waiting.
-class WaitingRow {
-  final String title;
-  final String detail;
-
-  const WaitingRow({required this.title, required this.detail});
-}
-
 /// The words of the Now tab: the menu's figures, with their thresholds and
 /// sources.
 class DashboardFormatter {
-  static const int _projectLength = 6;
   final DurationFormatter _format = const DurationFormatter();
 
   const DashboardFormatter();
@@ -124,18 +114,6 @@ class DashboardFormatter {
         'they cannot report your prompts.';
   }
 
-  List<WaitingRow> waiting(WaitingQueueEntity? queue) => [
-    for (final session in queue?.sessions ?? const <WaitingSessionEntity>[])
-      WaitingRow(
-        title: '${session.agent} · ${_project(session.project)}',
-        detail:
-            '${switch (session.reason) {
-              WaitReason.needsInput => 'Needs a decision',
-              WaitReason.done => 'Finished',
-            }}, since ${_clock(session.since)}',
-      ),
-  ];
-
   List<TodayFigure> today(DailyReportEntity? report, PaceEntity? pace) {
     if (report == null) return const [];
     final latency = report.responseLatency.value;
@@ -189,16 +167,6 @@ class DashboardFormatter {
       result.quality == DataQuality.partial
       ? 'Without ${result.excludedAgents.join(', ')}'
       : null;
-
-  String _project(String project) => project.length > _projectLength
-      ? project.substring(0, _projectLength)
-      : project;
-
-  String _clock(DateTime time) {
-    final local = time.toLocal();
-    return '${local.hour.toString().padLeft(2, '0')}:'
-        '${local.minute.toString().padLeft(2, '0')}';
-  }
 
   /// Seconds under 2 minutes, where whole minutes would hide the pace.
   String _minutes(Duration duration) => duration < const Duration(minutes: 2)

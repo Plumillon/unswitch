@@ -4,6 +4,7 @@ import '../data_sources/mappers/warning_time_mapper.dart';
 
 class WarningRepositoryImpl implements WarningRepository {
   static const String fileName = 'last-warning';
+  static const String testFileName = 'test-warning';
 
   final FileDataSource _fileDataSource;
   final WarningTimeMapper _warningTimeMapper;
@@ -20,6 +21,12 @@ class WarningRepositoryImpl implements WarningRepository {
       return null;
     }
   }
+
+  @override
+  Future<void> armTest() async => _fileDataSource.touch(testFileName);
+
+  @override
+  Future<bool> takeTest() async => _fileDataSource.remove(testFileName);
 
   @override
   Future<void> markWarned(DateTime at) async =>

@@ -17,8 +17,8 @@ It is **not** a productivity tracker or a stats dashboard. Showing raw numbers l
 more thing competing for attention, the opposite of the goal.
 
 **Core loop**: an agent finishes or needs a decision → the menu-bar glyph quietly changes → the
-person looks when they choose → the menu says what is ready and, once there is enough of the day,
-how their pace compares with what studies found.
+person looks when they choose → the menu says how their pace compares with what studies found,
+never which session to switch to.
 
 ### Who it's for
 An individual developer who runs several AI agents a day and pays for their own tools.
@@ -43,7 +43,7 @@ interruptions raise stress and frustration (Mark, Gudith, Klocke, CHI 2008; Iqba
 | Element | Rule | Source |
 |---|---|---|
 | Menu-bar glyph | Three states: resting ◯, something ready ◉, overloaded ◈ (wins). Template image, so it follows the system tint. No number, no colour, no badge, no animation | `app/assets/tray/`, `MenuFormatter` |
-| Menu, ready section | "Nothing needs you right now" or "Ready when you are", then one line per ready session, oldest first: agent · project key (6 characters) · "finished" or "needs a decision". **No waiting times** | `MenuFormatter._ready` |
+| Waiting sessions | **Never listed** (menu or dashboard), decided 2026-10-27: a list of what is ready invites switching, the opposite of the product. Only the glyph says something is ready | `MenuFormatter`, `NowView` |
 | Menu, pace section | Shown only in the menu. Before 30 min of activity: "Too early to tell". A figure that crosses a study reference comes with the study and a permission line ("Slower is fine: agents can wait") | `MenuFormatter._pace` |
 | Decisions asked today | A plain count in the pace section ("4 decisions asked today"), with no study reference. The one figure shown without one: the person chose it (2026-10-26), knowing no study gives it a reference point | `MenuFormatter._decisions` |
 | Never | Pop-ups, sounds, notifications, live counters, timers, streaks, scores, red. The only chat message is the overload warning (section 3b) | review checklist |
@@ -109,8 +109,7 @@ presentation layer (`LoadFormatter`); each adapter only wraps it in its agent's 
 menu shows "Load: …" with its reasons, then the pace section.
 
 **Dashboard (window, Now tab).** The menu's figures, live, with more detail: the level and, for
-each signal, its value now, the thresholds and the study behind them; the ready sessions with the
-clock time they started waiting (a time of day, never a running timer); today's report (active
+each signal, its value now, the thresholds and the study behind them; today's report (active
 time, switches an hour, decisions, finished turns, response time median and 90th percentile,
 sessions at once, fatigue), partial figures named. Opened from "Dashboard…" in the menu.
 
@@ -249,7 +248,7 @@ Known measurement limits:
   the app does it in one click and keeps it current (repair, never move)
 - `unswitch ingest`, `unswitch fatigue`, `unswitch report [--days N] [--by-agent]`. The report is a
   research tool for measuring a baseline, not the product's face
-- The menu-bar app: calm glyph, ready sessions, today's pace with its references (sections 2, 3)
+- The menu-bar app: calm glyph, live load, today's pace with its references (sections 2, 3, 3b)
 - macOS, Claude Code only, agent-agnostic code
 
 ### Next, from the spec

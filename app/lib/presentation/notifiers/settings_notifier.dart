@@ -41,6 +41,16 @@ class SettingsNotifier extends Notifier<SettingsState> {
     }
   }
 
+  /// Asks for a one-time test warning on the next prompt.
+  Future<bool> armTestWarning() async {
+    try {
+      await ref.read(armTestWarningUseCaseProvider).execute(param: null);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Returns false, and changes nothing, when [settings] are not valid.
   Future<bool> saveLoadSettings(LoadSettingsEntity settings) async {
     try {

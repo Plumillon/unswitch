@@ -150,3 +150,10 @@ final forgetConfigurationFolderUseCaseProvider =
 final autoConnectAllowedProvider = Provider<bool>(
   (ref) => !Platform.resolvedExecutable.contains('/Build/Products/'),
 );
+
+final armTestWarningUseCaseProvider = Provider<ArmTestWarningUseCase>(
+  (ref) => ArmTestWarningUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(warningRepositoryProvider),
+  ),
+);

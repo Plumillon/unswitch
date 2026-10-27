@@ -5,6 +5,7 @@ import 'src/presentation/commands/fatigue_command.dart';
 import 'src/presentation/commands/ingest_command.dart';
 import 'src/presentation/commands/load_command.dart';
 import 'src/presentation/commands/report_command.dart';
+import 'src/presentation/commands/test_warning_command.dart';
 
 const String usage = '''
 Usage: unswitch <command>
@@ -15,6 +16,7 @@ Usage: unswitch <command>
   ingest <agent> <native-event>   Record one agent event (payload on stdin). Used by hooks.
   fatigue <1-5>                   Record today's end-of-day fatigue.
   load                            The live load indicator (steady, stretched, overloaded).
+  test-warning                    Show a test warning on your next prompt.
   report [--days N] [--by-agent]  Daily metrics.
 ''';
 
@@ -32,6 +34,8 @@ Future<int> runCli(List<String> arguments) async {
       return ConnectionCommand(arguments.first).run(rest);
     case 'fatigue':
       return FatigueCommand().run(rest);
+    case 'test-warning':
+      return TestWarningCommand().run(rest);
     case 'load':
       return LoadCommand().run(rest);
     case 'report':

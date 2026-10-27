@@ -87,8 +87,6 @@ class MenuModel {
 /// Pace figures come with the study that gives them meaning, and only once
 /// there is enough of the day to say something.
 class MenuFormatter {
-  static const int _projectLength = 6;
-
   const MenuFormatter();
 
   MenuModel format(
@@ -105,8 +103,6 @@ class MenuFormatter {
           ? TrayGlyph.ready
           : TrayGlyph.resting,
       lines: [
-        ..._ready(state.queue),
-        const MenuLine.separator(),
         ..._load(state.load),
         ..._pace(state.pace),
         const MenuLine.separator(),
@@ -121,29 +117,6 @@ class MenuFormatter {
         const MenuLine.action('Settings…', action: MenuAction.openSettings),
       ],
     );
-  }
-
-  List<MenuLine> _ready(WaitingQueueEntity? queue) {
-    final sessions = queue?.sessions ?? const [];
-    return [
-      MenuLine(
-        sessions.isEmpty ? 'Nothing needs you right now' : 'Ready when you are',
-      ),
-      for (final session in sessions) MenuLine(_session(session)),
-      if (queue != null && queue.excludedAgents.isNotEmpty)
-        MenuLine('Not followed: ${queue.excludedAgents.join(', ')}'),
-    ];
-  }
-
-  String _session(WaitingSessionEntity session) {
-    final project = session.project.length > _projectLength
-        ? session.project.substring(0, _projectLength)
-        : session.project;
-    final reason = switch (session.reason) {
-      WaitReason.needsInput => 'needs a decision',
-      WaitReason.done => 'finished',
-    };
-    return '${session.agent} · $project · $reason';
   }
 
   List<MenuLine> _pace(PaceEntity? pace) {

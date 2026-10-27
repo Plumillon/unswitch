@@ -33,15 +33,14 @@ List<String> labels(MenuModel model) => [
 void main() {
   const formatter = MenuFormatter();
 
-  test('nothing waiting: resting glyph, reassuring line', () {
+  test('nothing waiting: resting glyph', () {
     final model = formatter.format(
       AttentionState(queue: queue([]), pace: pace()),
     );
-    expect(model.somethingReady, isFalse);
-    expect(labels(model).first, 'Nothing needs you right now');
+    expect(model.glyph, TrayGlyph.resting);
   });
 
-  test('waiting sessions: ready glyph, no count, no timers', () {
+  test('waiting sessions change the glyph, never list themselves', () {
     final model = formatter.format(
       AttentionState(
         queue: queue([
@@ -52,24 +51,15 @@ void main() {
             reason: WaitReason.done,
             since: DateTime.utc(2026, 10, 26, 11),
           ),
-          WaitingSessionEntity(
-            sessionKey: 'claude-code:b',
-            agent: 'claude-code',
-            project: '81c0deffffffffff',
-            reason: WaitReason.needsInput,
-            since: DateTime.utc(2026, 10, 26, 11, 30),
-          ),
         ]),
         pace: pace(),
       ),
     );
-    expect(model.somethingReady, isTrue);
-    expect(labels(model).take(3), [
-      'Ready when you are',
-      'claude-code · 3f9a12 · finished',
-      'claude-code · 81c0de · needs a decision',
-    ]);
-    expect(labels(model).join('\n'), isNot(contains('min ·')));
+    expect(model.glyph, TrayGlyph.ready);
+    final text = labels(model).join('\n');
+    expect(text, isNot(contains('Ready when you are')));
+    expect(text, isNot(contains('3f9a12')));
+    expect(text, isNot(contains('finished')));
   });
 
   test('a calm pace shows only the figures', () {
@@ -117,13 +107,6 @@ void main() {
     );
     expect(labels(model), contains('Too early to tell'));
     expect(labels(model).join(), isNot(contains('switches an hour')));
-  });
-
-  test('agents that cannot be followed are named', () {
-    final model = formatter.format(
-      AttentionState(queue: queue([], excluded: ['agent-b'])),
-    );
-    expect(labels(model), contains('Not followed: agent-b'));
   });
 
   test('identical states give equal models, so the menu is not redrawn', () {
