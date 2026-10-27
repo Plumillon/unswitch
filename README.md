@@ -57,9 +57,10 @@ unswitch disconnect                   # removes Unswitch's hooks, nothing else
 
 What is found automatically, for each agent with a connector (Claude Code today):
 - its default configuration (`~/.claude`) and `$CLAUDE_CONFIG_DIR` when set;
-- the profiles of known launchers that relocate it: Orca, at
-  `~/Library/Application Support/orca/claude-profiles/*/home` (observed, not documented by Orca),
-  only folders that hold Claude Code's own files (`settings.json` or `projects/`);
+- the profiles of tools that relocate it (list and sources in `.agents/PRODUCT.md`, section 10b):
+  Orca, Aperant, CCS, and the `~/.claude-*` habit; only folders that hold Claude Code's own files;
+- a configuration file that is a symbolic link (CCS shares `~/.claude/settings.json` this way) is
+  counted once and written through, so the link stays;
 - folders added by hand (`--config-dir`, or "Add" in Settings), kept in `~/.unswitch/connections.json`.
 
 Orchestrators that run agents with your normal configuration (most of them) need nothing: their

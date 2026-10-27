@@ -67,14 +67,13 @@ class AgentConnectionRepositoryImpl implements AgentConnectionRepository {
           _environment,
           extraFolders: [..._remembered(), ...extraLocations],
         ),
-        for (final pattern in connector.searchPatterns(_environment))
-          for (final folder in _configFileDataSource.expandFolders(pattern))
-            if (_configFileDataSource.containsAny(
-              folder,
-              connector.folderMarkers,
-            ))
+        for (final search in connector.searchPatterns(_environment))
+          for (final folder in _configFileDataSource.expandFolders(
+            search.pattern,
+          ))
+            if (_configFileDataSource.containsAny(folder, search.markers))
               connector.configurationFileIn(folder),
-      })
+      }.map(_configFileDataSource.resolve).toSet())
         // An agent never set up on this machine has no folder: never create one.
         if (_configFileDataSource.folderExists(file))
           AgentConnectionEntity(

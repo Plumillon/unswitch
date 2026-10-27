@@ -9,8 +9,26 @@ class ConfigFileDataSource {
   /// Whether the folder that holds [path] exists.
   bool folderExists(String path) => File(path).parent.existsSync();
 
-  /// Existing folders matching [pattern], where `*` matches one whole path
-  /// segment. Sorted, so results are stable.
+  /// [path], following it while the file itself is a symbolic link (only
+  /// the file, never the folders above it). Writing to the real file keeps a
+  /// link someone made, such as a profile sharing another one's settings.
+  String resolve(String path) {
+    var current = path;
+    for (
+      var hops = 0;
+      hops < 16 && FileSystemEntity.isLinkSync(current);
+      hops++
+    ) {
+      final target = Link(current).targetSync();
+      current = target.startsWith('/')
+          ? target
+          : File(current).parent.uri.resolve(target).toFilePath();
+    }
+    return current;
+  }
+
+  /// Existing folders matching [pattern], where `*` matches any part of one
+  /// path segment (`.claude-*`). Sorted, so results are stable.
   List<String> expandFolders(String pattern) {
     final segments = pattern.split('/');
     var found = <String>[segments.first.isEmpty ? '/' : segments.first];
@@ -18,18 +36,25 @@ class ConfigFileDataSource {
       final next = <String>[];
       for (final base in found) {
         final prefix = base.endsWith('/') ? base : '$base/';
-        if (segment != '*') {
+        if (!segment.contains('*')) {
           if (Directory('$prefix$segment').existsSync()) {
             next.add('$prefix$segment');
           }
           continue;
         }
+        final matcher = RegExp(
+          '^${segment.split('*').map(RegExp.escape).join('.*')}\$',
+        );
         final directory = Directory(base);
         if (!directory.existsSync()) continue;
         try {
           next.addAll([
             for (final entry in directory.listSync(followLinks: false))
-              if (entry is Directory) entry.path,
+              if (entry is Directory &&
+                  matcher.hasMatch(
+                    entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
+                  ))
+                entry.path,
           ]);
         } on FileSystemException {
           // An unreadable folder holds nothing we can connect.

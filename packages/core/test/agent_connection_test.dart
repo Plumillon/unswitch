@@ -22,12 +22,16 @@ class _FakeConnector implements AgentConnector {
   ];
 
   @override
-  List<String> searchPatterns(Map<String, String> environment) => [
-    '${environment['HOME']}/launcher/profiles/*/home',
+  List<ConfigurationSearch> searchPatterns(Map<String, String> environment) => [
+    ConfigurationSearch(
+      '${environment['HOME']}/launcher/profiles/*/home',
+      markers: const ['config.json', 'projects'],
+    ),
+    ConfigurationSearch(
+      '${environment['HOME']}/.agent-a-*',
+      markers: const ['config.json'],
+    ),
   ];
-
-  @override
-  List<String> get folderMarkers => const ['config.json', 'projects'];
 
   @override
   String configurationFileIn(String folder) => '$folder/config.json';
@@ -237,6 +241,42 @@ void main() {
     expect(
       jsonDecode(config().readAsStringSync())['unswitch'],
       '${home.path}/elsewhere/unswitch',
+    );
+  });
+
+  test(
+    'a partial wildcard finds sibling folders that hold the marker only',
+    () {
+      File('${home.path}/.agent-a-work/config.json')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('{}');
+      Directory('${home.path}/.agent-a-tool/projects')
+          .createSync(recursive: true);
+      final found = repository.readAll().map((c) => c.location).toList();
+      expect(found, contains('${home.path}/.agent-a-work/config.json'));
+      expect(found.where((l) => l.contains('agent-a-tool')), isEmpty);
+    },
+  );
+
+  test('a configuration reached through a symlink keeps its symlink and counts once', () async {
+    config()
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"theme": "dark"}');
+    final profile = Directory('${home.path}/launcher/profiles/shared/home')
+      ..createSync(recursive: true);
+    final link = Link('${profile.path}/config.json')..createSync(config().path);
+
+    final found = repository.readAll().map((c) => c.location).toList();
+    expect(found, [config().path]);
+
+    await ConnectAgentsUseCase(
+      SilentLogger(),
+      repository,
+    ).call(param: const ConnectAgentsInput(ingestCommand: '/bin/unswitch'));
+    expect(FileSystemEntity.isLinkSync(link.path), isTrue);
+    expect(
+      jsonDecode(File(link.path).readAsStringSync())['unswitch'],
+      '/bin/unswitch',
     );
   });
 }

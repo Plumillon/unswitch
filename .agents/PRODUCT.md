@@ -259,6 +259,25 @@ check-in in the app (fatigue 1 to 5) instead of the CLI.
 ### Later
 Windows (`%USERPROFILE%\.unswitch\`, never under AppData), more adapters, an MCP server.
 
+## 10b. Where agent configurations live (discovery)
+
+Hooks live in each agent's user configuration, so every session using it reports to Unswitch,
+whatever launched it. Only tools that give the agent another configuration folder need a search
+pattern. Checked on 2026-10-27 from official docs and source; source: `ClaudeCodeConnector`.
+
+| Tool | Agent | Folder | Status | Source |
+|---|---|---|---|---|
+| Orca | Claude Code | `~/Library/Application Support/orca/claude-profiles/*/home` | searched | stablyai/orca `src/main/claude-accounts/claude-profile-paths.ts` |
+| Aperant | Claude Code | `~/.claude-profiles/*` | searched | AndyMik90/Aperant `apps/desktop/src/main/claude-profile/profile-utils.ts` |
+| CCS | Claude Code | `~/.ccs/instances/*` (settings often a link to `~/.claude`) | searched | docs.ccs.kaitran.ca, Claude accounts |
+| (habit) | Claude Code | `~/.claude-*` with `settings.json` or `.claude.json` | searched | mentioned by cmux and Agent Deck sources |
+| Agent Deck | Claude Code, Codex | any `config_dir` in `~/.config/agent-deck/config.toml` | add by hand for now | asheshgoplani/agent-deck README |
+| Orca | Codex | `~/Library/Application Support/orca/codex-accounts/*/home` | for the Codex adapter | stablyai/orca `codex-managed-home-path.ts` |
+| t3code | Codex | `~/.t3/userdata/providers/codex/*/shadow` (links to `~/.codex`) | covered by `~/.codex` | pingdotgg/t3code `CodexManagedHome.ts` |
+| Conductor, Claude Squad, Vibe Kanban, Jean, Sculptor (local) | | the agent's default folder | nothing needed | conductor.build FAQ; projects' READMEs and docs |
+
+Unknown launchers are covered by "Add" in Settings (or `--config-dir`), remembered from then on.
+
 ## 11. Not in the product
 
 No notifications, sounds or pop-ups (the overload warning in a chat is the one message, section

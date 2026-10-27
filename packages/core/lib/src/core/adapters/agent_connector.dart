@@ -1,3 +1,13 @@
+/// Where to look for extra configurations of an agent, and how to recognise
+/// one: a folder matching [pattern] that holds any of [markers].
+class ConfigurationSearch {
+  /// A folder pattern; `*` matches any part of one path segment.
+  final String pattern;
+  final List<String> markers;
+
+  const ConfigurationSearch(this.pattern, {required this.markers});
+}
+
 /// The contract an adapter implements to make its agent call Unswitch: where
 /// the agent's configuration lives, and how Unswitch's hooks are written into
 /// it and removed from it. Pure: reading and writing files is not its job.
@@ -11,12 +21,9 @@ abstract class AgentConnector {
     List<String> extraFolders = const [],
   });
 
-  /// Folder patterns where launchers keep extra configurations of this agent
-  /// (one per profile). A `*` matches one whole path segment.
-  List<String> searchPatterns(Map<String, String> environment);
-
-  /// Names, any of which marks a folder as this agent's configuration.
-  List<String> get folderMarkers;
+  /// Where launchers and habits keep extra configurations of this agent (one
+  /// folder per profile or account), each with what identifies one.
+  List<ConfigurationSearch> searchPatterns(Map<String, String> environment);
 
   /// The configuration file inside one of this agent's configuration folders.
   String configurationFileIn(String folder);

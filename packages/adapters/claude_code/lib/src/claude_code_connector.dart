@@ -32,19 +32,37 @@ class ClaudeCodeConnector implements AgentConnector {
   @override
   String get agent => ClaudeCodeAdapter.agent;
 
-  /// Launchers that run Claude Code with one configuration folder per
-  /// profile (`CLAUDE_CONFIG_DIR`). Orca: observed on a real install, not
-  /// documented by Orca; add other launchers here.
+  /// Claude Code's own files: its settings, or its per-project history.
+  static const List<String> _markers = ['settings.json', 'projects'];
+
+  /// Where tools and habits keep extra Claude Code configurations
+  /// (`CLAUDE_CONFIG_DIR`), checked on 2026-10-27. Tools that run Claude
+  /// Code with `~/.claude` (Conductor, Claude Squad, Vibe Kanban, Jean,
+  /// Sculptor locally) need nothing here.
   @override
-  List<String> searchPatterns(Map<String, String> environment) {
+  List<ConfigurationSearch> searchPatterns(Map<String, String> environment) {
     final home = environment['HOME'];
     if (home == null || home.isEmpty) return const [];
-    return ['$home/Library/Application Support/orca/claude-profiles/*/home'];
+    return [
+      // Orca, one per account (src/main/claude-accounts/claude-profile-paths.ts).
+      ConfigurationSearch(
+        '$home/Library/Application Support/orca/claude-profiles/*/home',
+        markers: _markers,
+      ),
+      // Aperant, extra accounts (apps/desktop/src/main/claude-profile/profile-utils.ts).
+      ConfigurationSearch('$home/.claude-profiles/*', markers: _markers),
+      // CCS (https://docs.ccs.kaitran.ca/providers/concepts/claude-accounts);
+      // its settings.json is often a link to ~/.claude/settings.json.
+      ConfigurationSearch('$home/.ccs/instances/*', markers: _markers),
+      // A habit, not a tool: one folder per account next to ~/.claude
+      // (~/.claude-work). Stricter markers, so tools' own folders such as
+      // ~/.claude-squad are not mistaken for one.
+      ConfigurationSearch(
+        '$home/.claude-*',
+        markers: const ['settings.json', '.claude.json'],
+      ),
+    ];
   }
-
-  /// Claude Code's own files: its settings, or its per-project history.
-  @override
-  List<String> get folderMarkers => const ['settings.json', 'projects'];
 
   @override
   String configurationFileIn(String folder) =>

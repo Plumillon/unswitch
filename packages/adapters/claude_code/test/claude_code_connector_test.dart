@@ -122,12 +122,16 @@ void main() {
     },
   );
 
-  test('searches Orca profiles, recognises Claude Code folders', () {
-    expect(connector.searchPatterns({'HOME': '/Users/me'}), [
+  test('searches the known tools and the ~/.claude-* habit', () {
+    final searches = connector.searchPatterns({'HOME': '/Users/me'});
+    expect(searches.map((s) => s.pattern), [
       '/Users/me/Library/Application Support/orca/claude-profiles/*/home',
+      '/Users/me/.claude-profiles/*',
+      '/Users/me/.ccs/instances/*',
+      '/Users/me/.claude-*',
     ]);
+    expect(searches.last.markers, isNot(contains('projects')));
     expect(connector.searchPatterns({}), isEmpty);
-    expect(connector.folderMarkers, containsAll(['settings.json', 'projects']));
     expect(connector.configurationFileIn('/a/home/'), '/a/home/settings.json');
   });
 
