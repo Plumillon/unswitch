@@ -197,4 +197,26 @@ void main() {
       expect(await take(late).call(param: prompt('agent-a', 's3')), isFalse);
     },
   );
+
+  test('shown warnings: recorded, and only new ones are watched', () async {
+    final warnings = WarningRepositoryImpl(files, const WarningTimeMapper());
+    await warnings.recordShown(
+      ShownWarningEntity(at: now, kind: WarningKind.test, sessionKey: 'a:old'),
+    );
+    final seen = <ShownWarningEntity>[];
+    final subscription = warnings.watchShown().listen(seen.add);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await warnings.recordShown(
+      ShownWarningEntity(
+        at: now,
+        kind: WarningKind.overload,
+        sessionKey: 'a:new',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 2500));
+    await subscription.cancel();
+    expect(seen.map((w) => (w.kind, w.sessionKey)), [
+      (WarningKind.overload, 'a:new'),
+    ]);
+  });
 }

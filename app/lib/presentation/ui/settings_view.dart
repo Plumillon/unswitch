@@ -189,6 +189,17 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           onChanged: (on) =>
               setState(() => _draft = draft.copyWith(warningsEnabled: on)),
         ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Also show a macOS notification'),
+          subtitle: const Text('So a warning cannot be missed'),
+          value: draft.systemNotifications,
+          onChanged: draft.warningsEnabled
+              ? (on) => setState(
+                  () => _draft = draft.copyWith(systemNotifications: on),
+                )
+              : null,
+        ),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(

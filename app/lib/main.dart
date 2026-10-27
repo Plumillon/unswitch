@@ -4,6 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'presentation/formatters/menu_formatter.dart';
+import 'presentation/formatters/notification_formatter.dart';
+import 'presentation/notifications/system_notifications.dart';
+import 'presentation/notifiers/shown_warnings_notifier.dart';
 import 'presentation/notifiers/agents_notifier.dart';
 import 'presentation/notifiers/app_tab_notifier.dart';
 import 'presentation/notifiers/attention_notifier.dart';
@@ -57,6 +60,23 @@ void main() {
     final agents = container.read(agentsNotifierProvider.notifier);
     agents.needsSetup().then((needed) {
       if (needed) open(AppTab.settings);
+    });
+    // Each warning that reaches a chat also shows as a macOS notification,
+    // so it cannot be missed (unless turned off in Settings).
+    const notifications = SystemNotifications();
+    notifications.requestPermission();
+    container.listen(shownWarningsNotifierProvider, (_, warning) {
+      if (warning == null) return;
+      final settings = container.read(settingsNotifierProvider).load;
+      if (settings != null && !settings.systemNotifications) return;
+      const format = NotificationFormatter();
+      notifications.show(
+        title: format.title(warning.kind),
+        body: format.body(
+          warning.kind,
+          container.read(attentionNotifierProvider).load,
+        ),
+      );
     });
     container.listen(attentionNotifierProvider, (_, _) => render());
     container.listen(settingsNotifierProvider, (_, _) => render());

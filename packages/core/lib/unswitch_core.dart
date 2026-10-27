@@ -15,6 +15,7 @@ export 'src/domain/entities/load_history_entity.dart';
 export 'src/domain/entities/load_settings_entity.dart';
 export 'src/domain/entities/metric_result_entity.dart';
 export 'src/domain/entities/pace_entity.dart';
+export 'src/domain/entities/shown_warning_entity.dart';
 export 'src/domain/entities/test_warning_entity.dart';
 export 'src/domain/entities/waiting_session_entity.dart';
 export 'src/domain/exceptions/agent_exception.dart';

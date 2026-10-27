@@ -45,6 +45,9 @@ class LoadSettingsMapper implements Mapper<String, LoadSettingsEntity> {
       warningsEnabled: json['warnings_enabled'] is bool
           ? json['warnings_enabled'] as bool
           : d.warningsEnabled,
+      systemNotifications: json['system_notifications'] is bool
+          ? json['system_notifications'] as bool
+          : d.systemNotifications,
       warningCooldownMinutes: number(
         'warning_cooldown_minutes',
         d.warningCooldownMinutes,
@@ -59,6 +62,20 @@ class LoadSettingsMapper implements Mapper<String, LoadSettingsEntity> {
   }
 
   @override
-  String mapTo(LoadSettingsEntity to) =>
-      '${const JsonEncoder.withIndent('  ').convert({'schema_version': schemaVersion, 'window_minutes': to.windowMinutes, 'minimum_active_minutes': to.minimumActiveMinutes, 'stretched_switches_per_hour': to.stretchedSwitchesPerHour, 'overloaded_switches_per_hour': to.overloadedSwitchesPerHour, 'break_minutes': to.breakMinutes, 'max_open_sessions': to.maxOpenSessions, 'warnings_enabled': to.warningsEnabled, 'warning_cooldown_minutes': to.warningCooldownMinutes, 'warnings_disabled_for': to.warningsDisabledFor.toList()..sort()})}\n';
+  String mapTo(LoadSettingsEntity to) {
+    final json = {
+      'schema_version': schemaVersion,
+      'window_minutes': to.windowMinutes,
+      'minimum_active_minutes': to.minimumActiveMinutes,
+      'stretched_switches_per_hour': to.stretchedSwitchesPerHour,
+      'overloaded_switches_per_hour': to.overloadedSwitchesPerHour,
+      'break_minutes': to.breakMinutes,
+      'max_open_sessions': to.maxOpenSessions,
+      'warnings_enabled': to.warningsEnabled,
+      'system_notifications': to.systemNotifications,
+      'warning_cooldown_minutes': to.warningCooldownMinutes,
+      'warnings_disabled_for': to.warningsDisabledFor.toList()..sort(),
+    };
+    return '${const JsonEncoder.withIndent('  ').convert(json)}\n';
+  }
 }

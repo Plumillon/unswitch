@@ -46,7 +46,7 @@ interruptions raise stress and frustration (Mark, Gudith, Klocke, CHI 2008; Iqba
 | Waiting sessions | **Never listed** (menu or dashboard), decided 2026-10-27: a list of what is ready invites switching, the opposite of the product. Only the glyph says something is ready | `MenuFormatter`, `NowView` |
 | Menu, pace section | Shown only in the menu. Before 30 min of activity: "Too early to tell". A figure that crosses a study reference comes with the study and a permission line ("Slower is fine: agents can wait") | `MenuFormatter._pace` |
 | Decisions asked today | A plain count in the pace section ("4 decisions asked today"), with no study reference. The one figure shown without one: the person chose it (2026-10-26), knowing no study gives it a reference point | `MenuFormatter._decisions` |
-| Never | Pop-ups, sounds, notifications, live counters, timers, streaks, scores, red. The only chat message is the overload warning (section 3b) | review checklist |
+| Never | Pop-ups, sounds, live counters, timers, streaks, scores, red. The only messages are the overload warning in the chat and its system notification (section 3b), at most once an hour | review checklist |
 
 Agents that cannot be followed (no `human.input`) are named in the menu ("Not followed: …") rather
 than silently left out.
@@ -100,6 +100,13 @@ directly, never through the model:
 | Copilot CLI | `{"type":"progress"}` timeline line | when its adapter is built |
 | OpenCode | `client.tui.showToast` from its plugin, at turn end | when its adapter is built |
 | Cursor, Devin Local, Cline | none documented: menu bar only (decided) | |
+
+**System notification (decided 2026-10-27).** The chat line alone was too discreet (Claude Code shows
+a hook's message as a small grey line). Each warning that reaches a chat is also shown as a macOS
+notification by the app, on by default, switchable in Settings ("Also show a macOS notification").
+`unswitch ingest` records each shown warning in `~/.unswitch/warnings.jsonl` (time, kind, session,
+nothing else); the app watches it. Banners leave after a few seconds: for one that stays until
+dismissed, set Unswitch to "Alerts" in System Settings › Notifications.
 
 Wording: what was seen, what the studies say, then "Slower is fine: agents can wait." Built in the
 presentation layer (`LoadFormatter`); each adapter only wraps it in its agent's output format

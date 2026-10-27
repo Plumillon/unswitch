@@ -27,6 +27,10 @@ class LoadSettingsEntity {
 
   final bool warningsEnabled;
 
+  /// Also show each chat warning as a system notification, so it cannot be
+  /// missed (decided 2026-10-27: the chat line alone was too discreet).
+  final bool systemNotifications;
+
   /// At most one chat warning per this many minutes.
   final int warningCooldownMinutes;
 
@@ -41,6 +45,7 @@ class LoadSettingsEntity {
     this.breakMinutes = 5,
     this.maxOpenSessions = 4,
     this.warningsEnabled = true,
+    this.systemNotifications = true,
     this.warningCooldownMinutes = 60,
     this.warningsDisabledFor = const {},
   });
@@ -69,6 +74,7 @@ class LoadSettingsEntity {
     int? breakMinutes,
     int? maxOpenSessions,
     bool? warningsEnabled,
+    bool? systemNotifications,
     int? warningCooldownMinutes,
     Set<String>? warningsDisabledFor,
   }) => LoadSettingsEntity(
@@ -81,6 +87,7 @@ class LoadSettingsEntity {
     breakMinutes: breakMinutes ?? this.breakMinutes,
     maxOpenSessions: maxOpenSessions ?? this.maxOpenSessions,
     warningsEnabled: warningsEnabled ?? this.warningsEnabled,
+    systemNotifications: systemNotifications ?? this.systemNotifications,
     warningCooldownMinutes:
         warningCooldownMinutes ?? this.warningCooldownMinutes,
     warningsDisabledFor: warningsDisabledFor ?? this.warningsDisabledFor,
@@ -96,6 +103,7 @@ class LoadSettingsEntity {
       other.breakMinutes == breakMinutes &&
       other.maxOpenSessions == maxOpenSessions &&
       other.warningsEnabled == warningsEnabled &&
+      other.systemNotifications == systemNotifications &&
       other.warningCooldownMinutes == warningCooldownMinutes &&
       other.warningsDisabledFor.length == warningsDisabledFor.length &&
       other.warningsDisabledFor.containsAll(warningsDisabledFor);
@@ -109,6 +117,7 @@ class LoadSettingsEntity {
     breakMinutes,
     maxOpenSessions,
     warningsEnabled,
+    systemNotifications,
     warningCooldownMinutes,
     Object.hashAllUnordered(warningsDisabledFor),
   );

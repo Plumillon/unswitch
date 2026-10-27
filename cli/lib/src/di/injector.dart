@@ -86,6 +86,9 @@ class Injector {
   ArmTestWarningUseCase armTestWarningUseCase() =>
       ArmTestWarningUseCase(_logger, _warningRepository(), _clock);
 
+  RecordShownWarningUseCase recordShownWarningUseCase() =>
+      RecordShownWarningUseCase(_logger, _warningRepository());
+
   GetTestWarningUseCase getTestWarningUseCase() =>
       GetTestWarningUseCase(_logger, _warningRepository());
 

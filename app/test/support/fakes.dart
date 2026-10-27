@@ -84,6 +84,10 @@ class FakeWarnings implements WarningRepository {
   @override
   Future<void> saveTest(TestWarningEntity test) async => armed = true;
   @override
+  Future<void> recordShown(ShownWarningEntity warning) async {}
+  @override
+  Stream<ShownWarningEntity> watchShown() => const Stream.empty();
+  @override
   Future<DateTime?> lastWarnedAt() async => null;
   @override
   Future<void> markWarned(DateTime at) async {}

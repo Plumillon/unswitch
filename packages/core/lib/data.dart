@@ -12,6 +12,7 @@ export 'src/data/data_sources/mappers/connection_folders_mapper.dart';
 export 'src/data/data_sources/mappers/fatigue_entry_mapper.dart';
 export 'src/data/data_sources/mappers/load_settings_mapper.dart';
 export 'src/data/data_sources/mappers/pending_decision_mapper.dart';
+export 'src/data/data_sources/mappers/shown_warning_mapper.dart';
 export 'src/data/data_sources/mappers/test_warning_mapper.dart';
 export 'src/data/data_sources/mappers/warning_time_mapper.dart';
 export 'src/data/data_sources/stdin_data_source.dart';

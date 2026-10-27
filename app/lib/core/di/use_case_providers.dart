@@ -158,3 +158,10 @@ final armTestWarningUseCaseProvider = Provider<ArmTestWarningUseCase>(
     ref.watch(clockProvider),
   ),
 );
+
+final watchShownWarningsUseCaseProvider = Provider<WatchShownWarningsUseCase>(
+  (ref) => WatchShownWarningsUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(warningRepositoryProvider),
+  ),
+);

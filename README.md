@@ -106,6 +106,9 @@ The rules and their sources are in [.agents/PRODUCT.md](.agents/PRODUCT.md), sec
   reaches your chats: `unswitch test-warning` (or "Send a test warning" in Settings): for 10 min,
   every session where you send a prompt shows one test line, as a notice the model never sees.
   `unswitch status` says which sessions showed it, and which `unswitch` each configuration calls.
+- **System notification:** the app also shows each warning as a macOS notification (Settings: "Also
+  show a macOS notification"). macOS asks for permission once. For a notification that stays until
+  dismissed: System Settings › Notifications › Unswitch › Alerts.
 - **Keep the copies in step:** the app's own `unswitch` (`make install-app`) and the one in
   `~/.local/bin` (`make install`) are separate copies; hooks call whichever "Connect all" or
   `unswitch connect` last chose, so update both after a change. Claude Code's

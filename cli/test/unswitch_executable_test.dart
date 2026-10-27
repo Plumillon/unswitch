@@ -332,5 +332,8 @@ void main() {
     expect((await prompt()).stdout, isEmpty, reason: 'same session: once');
     final status = await run(['status'], environment: environment);
     expect(status.stdout, contains('shown in 1 session(s): abc123'));
+    final log = File('${work.path}/h12/warnings.jsonl').readAsLinesSync();
+    expect(log.single, contains('"kind":"test"'));
+    expect(log.single, contains('"session_key":"claude-code:abc123"'));
   });
 }

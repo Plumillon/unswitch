@@ -5,6 +5,7 @@ import '../entities/agent_event_entity.dart';
 import '../entities/event_type.dart';
 import '../entities/load_entity.dart';
 import '../entities/load_settings_entity.dart';
+import '../entities/shown_warning_entity.dart';
 import '../entities/test_warning_entity.dart';
 import '../metrics/load_assessor.dart';
 import '../metrics/session_tracker.dart';
@@ -298,4 +299,28 @@ class GetTestWarningUseCase extends FutureUseCase<void, TestWarningEntity?> {
   @override
   Future<TestWarningEntity?> call({required void param}) =>
       _warningRepository.readTest();
+}
+
+/// Records a warning that reached a chat, for the system notification.
+class RecordShownWarningUseCase
+    extends FutureUseCase<ShownWarningEntity, void> {
+  final WarningRepository _warningRepository;
+
+  RecordShownWarningUseCase(super._logger, this._warningRepository);
+
+  @override
+  Future<void> call({required ShownWarningEntity param}) =>
+      _warningRepository.recordShown(param);
+}
+
+/// Each warning that reaches a chat from now on.
+class WatchShownWarningsUseCase
+    extends StreamUseCase<void, ShownWarningEntity> {
+  final WarningRepository _warningRepository;
+
+  WatchShownWarningsUseCase(super._logger, this._warningRepository);
+
+  @override
+  Stream<ShownWarningEntity> call({required void param}) =>
+      _warningRepository.watchShown();
 }

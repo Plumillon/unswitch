@@ -11,6 +11,19 @@ import '../loggers.dart';
 /// Prints nothing, except a warning in the agent's own format when the
 /// person is overloaded as they submit a prompt.
 class IngestCommand {
+  /// For the app's system notification: when, which kind, which session.
+  Future<void> _record(
+    Injector injector,
+    AgentEventEntity event,
+    WarningKind kind,
+  ) => injector.recordShownWarningUseCase().execute(
+    param: ShownWarningEntity(
+      at: event.timestamp,
+      kind: kind,
+      sessionKey: event.sessionKey,
+    ),
+  );
+
   Future<void> run(List<String> arguments) async {
     if (arguments.length < 2) return;
     try {
@@ -35,6 +48,7 @@ class IngestCommand {
             message: const LoadFormatter().testWarning(),
           ),
         );
+        await _record(injector, event, WarningKind.test);
         return;
       }
       final load = await injector.checkOverloadUseCase().execute(
@@ -47,6 +61,7 @@ class IngestCommand {
           message: const LoadFormatter().warning(load),
         ),
       );
+      await _record(injector, event, WarningKind.overload);
     } catch (_) {
       // Recording is best effort; the agent must never notice.
     }
