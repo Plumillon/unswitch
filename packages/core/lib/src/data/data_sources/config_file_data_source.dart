@@ -28,7 +28,7 @@ class ConfigFileDataSource {
   }
 
   /// Existing folders matching [pattern], where `*` matches any part of one
-  /// path segment (`.claude-*`). Sorted, so results are stable.
+  /// path segment (`.tool-*`). Sorted, so results are stable.
   List<String> expandFolders(String pattern) {
     final segments = pattern.split('/');
     var found = <String>[segments.first.isEmpty ? '/' : segments.first];
