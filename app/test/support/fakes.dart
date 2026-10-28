@@ -78,11 +78,16 @@ class _NoClock implements Clock {
 
 class FakeWarnings implements WarningRepository {
   bool armed = false;
+  TestWarningEntity? test;
 
   @override
-  Future<TestWarningEntity?> readTest() async => null;
+  Future<TestWarningEntity?> readTest() async => test;
   @override
-  Future<void> saveTest(TestWarningEntity test) async => armed = true;
+  Future<void> saveTest(TestWarningEntity test) async {
+    armed = true;
+    this.test = test;
+  }
+
   @override
   Future<void> recordShown(ShownWarningEntity warning) async {}
   @override

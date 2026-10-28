@@ -47,10 +47,6 @@ void main() {
     events,
     settings,
     AgentCapabilitiesRepositoryImpl([FullAdapter(), TurnOnlyAdapter()]),
-    AgentReplyRepositoryImpl(_RecordingStdout(), [
-      FullAdapter(),
-      TurnOnlyAdapter(),
-    ]),
     WarningRepositoryImpl(files, const WarningTimeMapper()),
     FixedClock(at),
   );
@@ -67,25 +63,26 @@ void main() {
     );
   });
 
-  test(
-    'no warning when the agent cannot show one, or warnings are off',
-    () async {
-      await overload();
-      expect(await check(now).call(param: 'agent-b'), isNull);
+  test('an agent without a chat channel is still warned (notification); off means off', () async {
+    await overload();
+    expect(
+      (await check(now).call(param: 'agent-b'))!.level,
+      LoadLevel.overloaded,
+    );
+    await File('${folder.path}/last-warning').delete();
 
-      await settings.save(
-        LoadSettingsEntity.studyDefaults.copyWith(warningsEnabled: false),
-      );
-      expect(await check(now).call(param: 'agent-a'), isNull);
+    await settings.save(
+      LoadSettingsEntity.studyDefaults.copyWith(warningsEnabled: false),
+    );
+    expect(await check(now).call(param: 'agent-a'), isNull);
 
-      await settings.save(
-        LoadSettingsEntity.studyDefaults.copyWith(
-          warningsDisabledFor: {'agent-a'},
-        ),
-      );
-      expect(await check(now).call(param: 'agent-a'), isNull);
-    },
-  );
+    await settings.save(
+      LoadSettingsEntity.studyDefaults.copyWith(
+        warningsDisabledFor: {'agent-a'},
+      ),
+    );
+    expect(await check(now).call(param: 'agent-a'), isNull);
+  });
 
   test('no warning when steady', () async {
     expect(await check(now).call(param: 'agent-a'), isNull);
@@ -160,19 +157,11 @@ void main() {
   });
 
   test(
-    'a test shows once in every session within 10 minutes, only where it can',
+    'a test shows once in every session within 10 minutes, every agent',
     () async {
       final warnings = WarningRepositoryImpl(files, const WarningTimeMapper());
-      final replies = AgentReplyRepositoryImpl(_RecordingStdout(), [
-        FullAdapter(),
-        TurnOnlyAdapter(),
-      ]);
-      TakeTestWarningUseCase take(DateTime at) => TakeTestWarningUseCase(
-        SilentLogger(),
-        warnings,
-        replies,
-        FixedClock(at),
-      );
+      TakeTestWarningUseCase take(DateTime at) =>
+          TakeTestWarningUseCase(SilentLogger(), warnings, FixedClock(at));
       TakeTestWarningInput prompt(String agent, String session) =>
           TakeTestWarningInput(agent: agent, sessionKey: '$agent:$session');
 
@@ -184,11 +173,12 @@ void main() {
       ).call(param: null);
 
       final soon = now.add(const Duration(minutes: 2));
-      expect(await take(soon).call(param: prompt('agent-b', 'x')), isFalse);
+      expect(await take(soon).call(param: prompt('agent-b', 'x')), isTrue);
       expect(await take(soon).call(param: prompt('agent-a', 's1')), isTrue);
       expect(await take(soon).call(param: prompt('agent-a', 's1')), isFalse);
       expect(await take(soon).call(param: prompt('agent-a', 's2')), isTrue);
       expect((await warnings.readTest())!.shownIn, [
+        'agent-b:x',
         'agent-a:s1',
         'agent-a:s2',
       ]);

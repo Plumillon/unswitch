@@ -1,0 +1,1 @@
+{"session_id":"thr_123","cwd":"/Users/me/secret-project","hook_event_name":"PermissionRequest","turn_id":"turn_1","tool_name":"Bash","tool_input":{"command":"rm -rf build","description":"Clean the build"}}

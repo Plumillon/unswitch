@@ -14,6 +14,8 @@ this file only adds how to work on it.
 | [README.md](./README.md) (this folder) | Map of the `.agents/` documents |
 | Product spec | (private link removed) (evidence, positioning, validation plan) |
 | Claude Code hooks | https://code.claude.com/docs/en/hooks (payloads the Claude Code adapter reads) |
+| Codex hooks | https://learn.chatgpt.com/docs/hooks (payloads, `hooks.json`, trust in `/hooks`) |
+| Cursor hooks | https://cursor.com/docs/hooks (payloads, `hooks.json`, hot reload) |
 | Claude Code plugin loading | https://code.claude.com/docs/en/plugins/loading (why hooks live in settings, not in a plugin) |
 
 Every change MUST comply with CLEAN_ARCHITECTURE.md and PRODUCT.md, during development, not only at
@@ -42,7 +44,9 @@ packages/core/lib/src/
 ├── core/        # mapper contracts, the AgentAdapter contract
 ├── data/        # data_sources/ (+ dtos/, mappers/), repositories/ (impl)
 └── domain/      # entities/, repositories/ (interfaces), use_cases/, metrics/, exceptions/
-packages/adapters/claude_code/   # ClaudeCodeAdapter + fixture payloads
+packages/adapters/claude_code/   # ClaudeCodeAdapter, ClaudeCodeConnector + fixture payloads
+packages/adapters/codex/         # CodexAdapter, CodexConnector + fixture payloads
+packages/adapters/cursor/        # CursorAdapter, CursorConnector + fixture payloads
 cli/lib/src/
 ├── di/          # composition root
 └── presentation/ # commands, formatters, clock and logger implementations

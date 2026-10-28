@@ -111,14 +111,16 @@ Only adapters know about specific agents.
 - ✅ An adapter package may also implement `AgentConnector`
   (`packages/core/lib/src/core/adapters/agent_connector.dart`): where its agent's configuration
   lives (defaults, environment, and `searchPatterns` for launchers that keep one folder per
-  profile, recognised by `folderMarkers`), and how Unswitch's hooks are added to, read from and
-  removed from it, as pure functions on the parsed configuration. `AgentConnectionRepositoryImpl` does the reading and writing, through
+  profile, recognised by their `markers`), how Unswitch's hooks are added to, read from and
+  removed from it, as pure functions on the parsed configuration, and `afterConnecting`: what the
+  person still does in the agent itself (Codex: trust the hooks in `/hooks`), or null. `AgentConnectionRepositoryImpl` does the reading and writing, through
   `ConfigFileDataSource`
 - ✅ Every mapping is covered by a fixture test (a real-shaped payload in `test/fixtures/`)
 
 **Adding an agent** = one new package in `packages/adapters/`, its capability declaration, fixture
 tests, and one line in `registeredAdapters` (plus `registeredConnectors` when it can be connected)
-in `packages/adapters/registry`. Core, metrics, the CLI
+in `packages/adapters/registry`, plus the package in the root `pubspec.yaml` workspace and the
+Makefile `PACKAGES` and `test` lists. Core, metrics, the CLI
 and the app stay unchanged.
 
 ### 3. Mappers and DTOs

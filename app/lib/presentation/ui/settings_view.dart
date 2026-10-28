@@ -184,7 +184,10 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         const Divider(),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Warn me in the chat when overloaded'),
+          title: const Text('Warn me when overloaded'),
+          subtitle: const Text(
+            'In the chat where the agent allows it, at your next prompt',
+          ),
           value: draft.warningsEnabled,
           onChanged: (on) =>
               setState(() => _draft = draft.copyWith(warningsEnabled: on)),
@@ -210,8 +213,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   .armTestWarning();
               setState(() {
                 _message = armed
-                    ? 'Test ready for 10 min: every Claude Code session where '
-                          'you send a prompt shows one test line.'
+                    ? 'Test ready for 10 min: every session where you send a '
+                          'prompt shows it once.'
                     : 'The test could not be prepared.';
               });
             },
@@ -226,11 +229,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             title: Text(agent),
             subtitle: canWarn
                 ? null
-                : const Text(
-                    'Cannot show a message in its chat: menu bar only',
-                  ),
-            value: canWarn && !draft.warningsDisabledFor.contains(agent),
-            onChanged: !canWarn || !draft.warningsEnabled
+                : const Text('No message in its chat: notification only'),
+            value: !draft.warningsDisabledFor.contains(agent),
+            onChanged: !draft.warningsEnabled
                 ? null
                 : (on) => setState(() {
                     final disabled = {...draft.warningsDisabledFor};

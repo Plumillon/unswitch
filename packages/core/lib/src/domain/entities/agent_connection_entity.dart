@@ -9,10 +9,14 @@ class AgentConnectionEntity {
   /// The `unswitch` executable its hooks call, when connected.
   final String? ingestCommand;
 
+  /// What the person still has to do in the agent itself, when connected.
+  final String? nextStep;
+
   const AgentConnectionEntity({
     required this.agent,
     required this.location,
     required this.connected,
     this.ingestCommand,
+    this.nextStep,
   });
 }

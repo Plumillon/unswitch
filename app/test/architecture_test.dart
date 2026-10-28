@@ -13,6 +13,8 @@ void main() {
     'package:unswitch_core/adapter.dart',
     'package:unswitch_adapters/',
     'package:unswitch_claude_code/',
+    'package:unswitch_codex/',
+    'package:unswitch_cursor/',
   ];
 
   const riverpod = ['package:riverpod/', 'package:flutter_riverpod/'];
@@ -22,7 +24,11 @@ void main() {
     // Presentation reaches Domain only through use case providers.
     'lib/presentation/': [...dataLayer, di],
   };
-  const allowed = {'package:unswitch_app/core/di/use_case_providers.dart'};
+  const allowed = {
+    'package:unswitch_app/core/di/use_case_providers.dart',
+    // Platform bridges of the presentation layer itself.
+    'package:unswitch_app/core/di/presentation_providers.dart',
+  };
 
   for (final MapEntry(key: layer, value: forbidden) in rules.entries) {
     test('$layer respects the Dependency Rule', () {

@@ -7,6 +7,8 @@ environment:
 workspace:
   - packages/core
   - packages/adapters/claude_code
+  - packages/adapters/codex
+  - packages/adapters/cursor
   - packages/adapters/registry
   - cli
   - app

@@ -1,7 +1,7 @@
-PACKAGES := packages/core packages/adapters/claude_code packages/adapters/registry cli
+PACKAGES := packages/core packages/adapters/claude_code packages/adapters/codex packages/adapters/cursor packages/adapters/registry cli
 BIN_DIR ?= $(HOME)/.local/bin
 
-.PHONY: get analyze test build install uninstall check-core app install-app
+.PHONY: get analyze test build install uninstall check-core app install-app release icon
 
 get:
 	dart pub get
@@ -11,7 +11,7 @@ analyze:
 	cd app && flutter analyze
 
 test:
-	@for p in packages/core packages/adapters/claude_code cli; do (cd $$p && dart test) || exit 1; done
+	@for p in packages/core packages/adapters/claude_code packages/adapters/codex packages/adapters/cursor cli; do (cd $$p && dart test) || exit 1; done
 	cd app && flutter test
 
 build:
@@ -37,6 +37,17 @@ app: build
 install-app: app
 	rm -rf /Applications/Unswitch.app
 	cp -R $(APP) /Applications/
+
+# A disk image for others: tool/release.sh lists the variables it needs.
+release:
+	tool/release.sh
+
+# Redraws the app icon (tool/make_icon.swift) at every size macOS asks for.
+ICONS := app/macos/Runner/Assets.xcassets/AppIcon.appiconset
+icon:
+	mkdir -p build
+	swift tool/make_icon.swift build/icon.png
+	@for n in 16 32 64 128 256 512 1024; do sips -z $$n $$n build/icon.png --out $(ICONS)/app_icon_$$n.png >/dev/null; done
 
 uninstall:
 	rm -f $(BIN_DIR)/unswitch

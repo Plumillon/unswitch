@@ -1,0 +1,16 @@
+name: unswitch_cursor
+description: Maps Cursor hook payloads to Unswitch canonical events.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  unswitch_core:
+    path: ../../core
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.26.0

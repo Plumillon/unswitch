@@ -145,13 +145,13 @@ class GetCurrentLoadUseCase extends FutureUseCase<void, LoadEntity> {
 
 /// Decides, as the person submits a prompt in [param] (an agent), whether to
 /// warn them now: only when overloaded, when warnings are on for that agent,
-/// when it can show a message directly, and once per cooldown. Returns the
-/// load to warn about, or null.
+/// and once per cooldown. Returns the load to warn about, or null. The
+/// warning shows in the chat where the agent can show one, and as a system
+/// notification everywhere.
 class CheckOverloadUseCase extends FutureUseCase<String, LoadEntity?> {
   final EventRepository _eventRepository;
   final LoadSettingsRepository _loadSettingsRepository;
   final AgentCapabilitiesRepository _agentCapabilitiesRepository;
-  final AgentReplyRepository _agentReplyRepository;
   final WarningRepository _warningRepository;
   final Clock _clock;
   final LoadAssessor _assessor = const LoadAssessor();
@@ -161,7 +161,6 @@ class CheckOverloadUseCase extends FutureUseCase<String, LoadEntity?> {
     this._eventRepository,
     this._loadSettingsRepository,
     this._agentCapabilitiesRepository,
-    this._agentReplyRepository,
     this._warningRepository,
     this._clock,
   );
@@ -170,8 +169,7 @@ class CheckOverloadUseCase extends FutureUseCase<String, LoadEntity?> {
   Future<LoadEntity?> call({required String param}) async {
     final settings = await _loadSettingsRepository.read();
     if (!settings.warningsEnabled ||
-        settings.warningsDisabledFor.contains(param) ||
-        !_agentReplyRepository.canWarn(param)) {
+        settings.warningsDisabledFor.contains(param)) {
       return null;
     }
 
@@ -257,23 +255,16 @@ class TakeTestWarningInput {
   const TakeTestWarningInput({required this.agent, required this.sessionKey});
 }
 
-/// As the person submits a prompt: true when a test is active, this session
-/// has not shown it yet, and its agent can show it. Records the session.
+/// As the person submits a prompt: true when a test is active and this
+/// session has not shown it yet. Records the session.
 class TakeTestWarningUseCase extends FutureUseCase<TakeTestWarningInput, bool> {
   final WarningRepository _warningRepository;
-  final AgentReplyRepository _agentReplyRepository;
   final Clock _clock;
 
-  TakeTestWarningUseCase(
-    super._logger,
-    this._warningRepository,
-    this._agentReplyRepository,
-    this._clock,
-  );
+  TakeTestWarningUseCase(super._logger, this._warningRepository, this._clock);
 
   @override
   Future<bool> call({required TakeTestWarningInput param}) async {
-    if (!_agentReplyRepository.canWarn(param.agent)) return false;
     final test = await _warningRepository.readTest();
     if (test == null ||
         !test.isActiveAt(_clock.now().toUtc()) ||

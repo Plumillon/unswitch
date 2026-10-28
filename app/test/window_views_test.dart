@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unswitch_app/core/di/presentation_providers.dart';
 import 'package:unswitch_app/core/di/use_case_providers.dart';
 import 'package:unswitch_app/presentation/notifiers/agents_notifier.dart';
 import 'package:unswitch_app/presentation/notifiers/states/agents_state.dart';
+import 'package:unswitch_app/presentation/notifications/system_notifications.dart';
+import 'package:unswitch_app/presentation/notifiers/welcome_notifier.dart';
 import 'package:unswitch_app/presentation/ui/history_view.dart';
 import 'package:unswitch_app/presentation/ui/settings_view.dart';
+import 'package:unswitch_app/presentation/ui/welcome_view.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
 import 'support/fakes.dart';
@@ -39,11 +43,27 @@ class FakeAgents extends AgentsNotifier {
   Future<void> addFolder(String folder) async => added.add(folder);
 }
 
+class FakeNotifications implements SystemNotifications {
+  int asked = 0;
+
+  @override
+  Future<bool> requestPermission() async {
+    asked++;
+    return true;
+  }
+
+  @override
+  Future<bool> show({required String title, required String body}) async =>
+      true;
+}
+
 void main() {
   late FakeLoadSettingsRepository settings;
   late FakeAgents agents;
   late FakeWarnings warnings;
+  late FakeNotifications notifications;
   setUp(() {
+    notifications = FakeNotifications();
     agents = FakeAgents();
     warnings = FakeWarnings();
   });
@@ -70,6 +90,7 @@ void main() {
             GetWarningAgentsUseCase(logger, FakeCapabilities(), FakeReplies()),
           ),
           agentsNotifierProvider.overrideWith(() => agents),
+          systemNotificationsProvider.overrideWithValue(notifications),
           if (history != null)
             buildLoadHistoryUseCaseProvider.overrideWithValue(
               FakeHistory(history),
@@ -136,9 +157,9 @@ void main() {
     expect(find.textContaining('Saved'), findsOneWidget);
     expect(settings.saved.overloadedSwitchesPerHour, 40);
 
-    // Cursor cannot show a chat message: its checkbox is disabled.
+    // Cursor cannot show a chat message: it is warned by notification.
     expect(
-      find.text('Cannot show a message in its chat: menu bar only'),
+      find.text('No message in its chat: notification only'),
       findsOneWidget,
     );
   });
@@ -181,5 +202,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(warnings.armed, isTrue);
     expect(find.textContaining('Test ready for 10 min'), findsOneWidget);
+  });
+
+  testWidgets('welcome: connect, allow notifications, send a test, done', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(560, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(const WelcomeView()));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('1 of 2 configurations connected'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('welcome-connect')));
+    await tester.pumpAndSettle();
+    expect(agents.connectAllCalls, 1);
+
+    await tester.tap(find.byKey(const ValueKey('welcome-notifications')));
+    await tester.pumpAndSettle();
+    expect(notifications.asked, 1);
+    expect(find.text('Allowed.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('welcome-test')));
+    await tester.pumpAndSettle();
+    expect(await warnings.readTest(), isNotNull);
+    expect(find.textContaining('Ready: send a prompt'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(WelcomeView)),
+    );
+    container.read(welcomeNotifierProvider.notifier).start();
+    await tester.tap(find.byKey(const ValueKey('welcome-done')));
+    await tester.pumpAndSettle();
+    expect(container.read(welcomeNotifierProvider).showing, isFalse);
   });
 }

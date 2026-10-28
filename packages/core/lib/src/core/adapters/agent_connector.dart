@@ -14,6 +14,10 @@ class ConfigurationSearch {
 abstract class AgentConnector {
   String get agent;
 
+  /// What the person still has to do in the agent itself once its hooks are
+  /// written, or null when nothing.
+  String? get afterConnecting;
+
   /// The agent's configuration files on this machine, from its default
   /// location and the [environment], plus one per folder in [extraFolders].
   List<String> configurationFiles(

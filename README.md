@@ -13,6 +13,8 @@ Product rules: [.agents/PRODUCT.md](.agents/PRODUCT.md). Architecture:
 |---|---|
 | `packages/core` | `unswitch_core`: canonical events, the JSONL store, metrics. Agent-agnostic |
 | `packages/adapters/claude_code` | `unswitch_claude_code`: maps Claude Code hook payloads to canonical events |
+| `packages/adapters/codex` | `unswitch_codex`: the same for the Codex CLI |
+| `packages/adapters/cursor` | `unswitch_cursor`: the same for Cursor |
 | `packages/adapters/registry` | `unswitch_adapters`: the list of adapters both executables register |
 | `cli` | `unswitch`, the native executable and the only writer of the data folder |
 | `plugin`, `.claude-plugin` | The retired Claude Code plugin (see "Connect your agents"); its script is a no-op |
@@ -22,7 +24,8 @@ Product rules: [.agents/PRODUCT.md](.agents/PRODUCT.md). Architecture:
 
 - macOS
 - Flutter 3.47 or later (ships Dart 3.13), Xcode for the app
-- Claude Code with plugin support
+- At least one supported agent: Claude Code, the Codex CLI (a version with hooks: the Homebrew
+  0.46.0 has none) or Cursor
 
 ## Build, test, install
 
@@ -33,6 +36,8 @@ make test       # every test suite (the CLI tests compile unswitch)
 make check-core # fails if packages/core names an agent
 make install    # builds build/unswitch and copies it to ~/.local/bin/unswitch; then `unswitch connect`
 make app        # builds app/build/macos/Build/Products/Release/Unswitch.app
+make icon       # redraws the app icon (tool/make_icon.swift) at every size
+make release    # signed, notarized disk image: see Distribution
 ```
 
 `BIN_DIR=/some/dir make install` installs elsewhere. The plugin finds `unswitch` in this order:
@@ -42,8 +47,9 @@ make app        # builds app/build/macos/Build/Products/Release/Unswitch.app
 
 Install `unswitch` first (`make install`), then:
 
-The easy way: open `Unswitch.app`. On a first launch it opens Settings, where **Connect all**
-connects every configuration it found, in one click. The app carries its own `unswitch`
+The easy way: open `Unswitch.app`. On a first launch it opens a three-step walkthrough: **Connect
+all** (every configuration it found, in one click), allow notifications, and send a test warning.
+`UNSWITCH_OPEN=welcome` opens it again in development. The app carries its own `unswitch`
 (`Contents/Helpers/unswitch`) and points the hooks at it.
 
 From a terminal:
@@ -55,10 +61,12 @@ unswitch status                       # which configurations are connected
 unswitch disconnect                   # removes Unswitch's hooks, nothing else
 ```
 
-What is found automatically, for each agent with a connector (Claude Code today):
-- its default configuration (`~/.claude`) and `$CLAUDE_CONFIG_DIR` when set;
+What is found automatically, for each agent with a connector (Claude Code, Codex, Cursor):
+- its default configuration (`~/.claude`, `~/.codex`, `~/.cursor`) and `$CLAUDE_CONFIG_DIR` or
+  `$CODEX_HOME` when set;
 - the profiles of tools that relocate it (list and sources in `.agents/PRODUCT.md`, section 10b):
-  Orca, Aperant, CCS, and the `~/.claude-*` habit; only folders that hold Claude Code's own files;
+  Orca, Aperant, CCS, and the `~/.claude-*` habit for Claude Code, Orca's accounts for Codex; only
+  folders that hold the agent's own files;
 - a configuration file that is a symbolic link (CCS shares `~/.claude/settings.json` this way) is
   counted once and written through, so the link stays;
 - folders added by hand (`--config-dir`, or "Add" in Settings), kept in `~/.unswitch/connections.json`.
@@ -84,7 +92,20 @@ which is why Unswitch no longer ships one.
 - Hooks call `unswitch` by absolute path in shell form and ignore any failure: a missing binary never
   shows in a session.
 
-### How the hooks run
+### Codex and Cursor
+
+- **Codex** (`~/.codex/hooks.json`, https://learn.chatgpt.com/docs/hooks): Codex runs a new hook only
+  once you trust it. After `connect`, open `/hooks` in Codex and trust the Unswitch hooks once;
+  `connect` reminds you. Unswitch never writes that trust itself. Its hooks are added after
+  existing ones, because Codex records trust by position.
+- **Cursor** (`~/.cursor/hooks.json`, https://cursor.com/docs/hooks): reloaded on save. Cursor has no
+  hook for a pending decision, so decisions are not counted for it, and no way to show a message in
+  its chat without blocking the prompt: its warnings come as a macOS notification. Its prompt hook
+  always answers `{"continue":true}`, so it can never block a prompt.
+- Cursor also runs Claude Code's hooks; the Claude Code adapter ignores those calls, so a Cursor
+  session is counted once.
+
+### How the hooks run (Claude Code)
 
 | Hook | Mode | Why |
 |---|---|---|
@@ -164,5 +185,16 @@ newline. No prompt text, path or code is ever stored (see PRODUCT.md, section 4)
 
 ## Distribution
 
-Not done yet: a Developer ID signed and notarized DMG needs an Apple Developer Program membership.
-The plugin is distributed from this repository as a GitHub marketplace.
+`make release` (`tool/release.sh`) builds `build/release/Unswitch-<version>.dmg`: every nested
+binary and the app signed with the hardened runtime (Developer ID only: ad hoc signatures carry no
+Team ID, so under it the app refuses its own frameworks), the app notarized and stapled, then the disk
+image signed, notarized and stapled. It needs:
+
+- `UNSWITCH_SIGN_IDENTITY`: a "Developer ID Application" certificate (Apple Developer Program), or
+  `-` for an ad hoc image that only opens on the Mac that built it;
+- `UNSWITCH_NOTARY_PROFILE`: a keychain profile saved once with
+  `xcrun notarytool store-credentials`. Without it, nothing is notarized.
+
+The bundled `unswitch` needs `com.apple.security.cs.allow-unsigned-executable-memory`
+(`tool/helper.entitlements`): under the hardened runtime without it, the `dart compile exe`
+binary is killed at launch (checked with Dart 3.13.4).

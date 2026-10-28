@@ -94,6 +94,8 @@ class ConnectionCommand {
           : connection.location;
       final state = connection.connected ? 'connected' : 'not connected';
       stdout.writeln('${connection.agent}  $state  $location');
+      final nextStep = connection.nextStep;
+      if (nextStep != null) stdout.writeln('    then: $nextStep.');
       final command = connection.ingestCommand;
       if (name == 'status' && command != null) {
         stdout.writeln(

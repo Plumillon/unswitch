@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'presentation/formatters/menu_formatter.dart';
 import 'presentation/formatters/notification_formatter.dart';
-import 'presentation/notifications/system_notifications.dart';
+import 'core/di/presentation_providers.dart';
 import 'presentation/notifiers/shown_warnings_notifier.dart';
 import 'presentation/notifiers/agents_notifier.dart';
 import 'presentation/notifiers/app_tab_notifier.dart';
 import 'presentation/notifiers/attention_notifier.dart';
 import 'presentation/notifiers/settings_notifier.dart';
+import 'presentation/notifiers/welcome_notifier.dart';
 import 'presentation/tray/tray_view.dart';
 import 'presentation/ui/app_shell.dart';
 import 'presentation/window/app_window.dart';
@@ -45,7 +46,8 @@ void main() {
       ),
       onAction: onAction,
     );
-    // Development: `UNSWITCH_OPEN=history` or `=settings` opens the window at launch.
+    // Development: `UNSWITCH_OPEN=history`, `=settings` or `=welcome` opens the
+    // window at launch.
     switch (Platform.environment['UNSWITCH_OPEN']) {
       case 'now':
         open(AppTab.now);
@@ -53,18 +55,26 @@ void main() {
         open(AppTab.history);
       case 'settings':
         open(AppTab.settings);
+      case 'welcome':
+        container.read(welcomeNotifierProvider.notifier).start();
+        const AppWindow().show();
     }
+    // Each warning also shows as a macOS notification, so it cannot be
+    // missed (unless turned off in Settings).
+    final notifications = container.read(systemNotificationsProvider);
     // First launch: nothing connected and nothing recorded yet, so open the
-    // window where connecting is one click. Afterwards the app keeps existing
-    // connections current by itself (new profiles, its own path).
+    // walkthrough, which asks for notifications in its own step. Afterwards
+    // the app keeps existing connections current by itself (new profiles,
+    // its own path).
     final agents = container.read(agentsNotifierProvider.notifier);
     agents.needsSetup().then((needed) {
-      if (needed) open(AppTab.settings);
+      if (needed) {
+        container.read(welcomeNotifierProvider.notifier).start();
+        const AppWindow().show();
+      } else {
+        notifications.requestPermission();
+      }
     });
-    // Each warning that reaches a chat also shows as a macOS notification,
-    // so it cannot be missed (unless turned off in Settings).
-    const notifications = SystemNotifications();
-    notifications.requestPermission();
     container.listen(shownWarningsNotifierProvider, (_, warning) {
       if (warning == null) return;
       final settings = container.read(settingsNotifierProvider).load;

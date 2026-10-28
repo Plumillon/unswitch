@@ -95,15 +95,16 @@ directly, never through the model:
 | Agent | Channel | Status |
 |---|---|---|
 | Claude Code | `systemMessage` on `UserPromptSubmit` | built |
-| Codex CLI | `systemMessage` on `UserPromptSubmit` | when its adapter is built |
+| Codex CLI | `systemMessage` on `UserPromptSubmit` | built |
 | Gemini CLI | `systemMessage` on `BeforeAgent` | when its adapter is built |
 | Copilot CLI | `{"type":"progress"}` timeline line | when its adapter is built |
 | OpenCode | `client.tui.showToast` from its plugin, at turn end | when its adapter is built |
-| Cursor, Devin Local, Cline | none documented: menu bar only (decided) | |
+| Cursor | `user_message` only shows when a prompt is blocked: notification only | built |
+| Devin Local, Cline | none documented: notification only (decided) | |
 
 **System notification (decided 2026-10-27).** The chat line alone was too discreet (Claude Code shows
-a hook's message as a small grey line). Each warning that reaches a chat is also shown as a macOS
-notification by the app, on by default, switchable in Settings ("Also show a macOS notification").
+a hook's message as a small grey line). Each warning is also shown as a macOS notification by the
+app, the only channel for agents that cannot show one in their chat (Cursor), on by default, switchable in Settings ("Also show a macOS notification").
 `unswitch ingest` records each shown warning in `~/.unswitch/warnings.jsonl` (time, kind, session,
 nothing else); the app watches it. Banners leave after a few seconds: for one that stays until
 dismissed, set Unswitch to "Alerts" in System Settings › Notifications.
@@ -256,7 +257,9 @@ Known measurement limits:
 - `unswitch ingest`, `unswitch fatigue`, `unswitch report [--days N] [--by-agent]`. The report is a
   research tool for measuring a baseline, not the product's face
 - The menu-bar app: calm glyph, live load, today's pace with its references (sections 2, 3, 3b)
-- macOS, Claude Code only, agent-agnostic code
+- macOS; Claude Code, Codex CLI and Cursor adapters; agent-agnostic core
+- First-run walkthrough (connect all, allow notifications, test warning), app icon, release script
+  (Developer ID signing, notarization, DMG)
 
 ### Next, from the spec
 Resume note (one line typed by the person when leaving a task), focus blocks, an end-of-day
@@ -269,7 +272,8 @@ Windows (`%USERPROFILE%\.unswitch\`, never under AppData), more adapters, an MCP
 
 Hooks live in each agent's user configuration, so every session using it reports to Unswitch,
 whatever launched it. Only tools that give the agent another configuration folder need a search
-pattern. Checked on 2026-10-27 from official docs and source; source: `ClaudeCodeConnector`.
+pattern. Checked on 2026-10-27 from official docs and source; sources: `ClaudeCodeConnector`,
+`CodexConnector`. Cursor keeps one user file, `~/.cursor/hooks.json` (`CursorConnector`).
 
 | Tool | Agent | Folder | Status | Source |
 |---|---|---|---|---|
@@ -278,7 +282,7 @@ pattern. Checked on 2026-10-27 from official docs and source; source: `ClaudeCod
 | CCS | Claude Code | `~/.ccs/instances/*` (settings often a link to `~/.claude`) | searched | docs.ccs.kaitran.ca, Claude accounts |
 | (habit) | Claude Code | `~/.claude-*` with `settings.json` or `.claude.json` | searched | mentioned by cmux and Agent Deck sources |
 | Agent Deck | Claude Code, Codex | any `config_dir` in `~/.config/agent-deck/config.toml` | add by hand for now | asheshgoplani/agent-deck README |
-| Orca | Codex | `~/Library/Application Support/orca/codex-accounts/*/home` | for the Codex adapter | stablyai/orca `codex-managed-home-path.ts` |
+| Orca | Codex | `~/Library/Application Support/orca/codex-accounts/*/home` | searched | stablyai/orca `codex-managed-home-path.ts` |
 | t3code | Codex | `~/.t3/userdata/providers/codex/*/shadow` (links to `~/.codex`) | covered by `~/.codex` | pingdotgg/t3code `CodexManagedHome.ts` |
 | Conductor, Claude Squad, Vibe Kanban, Jean, Sculptor (local) | | the agent's default folder | nothing needed | conductor.build FAQ; projects' READMEs and docs |
 
@@ -286,7 +290,7 @@ Unknown launchers are covered by "Add" in Settings (or `--config-dir`), remember
 
 ## 11. Not in the product
 
-No notifications, sounds or pop-ups (the overload warning in a chat is the one message, section
-3b); no live counters, timers, streaks or scores; no network calls, no accounts, no AI summaries,
+No notifications, sounds or pop-ups other than the overload warning (in the chat where possible,
+and as one macOS notification, section 3b); no live counters, timers, streaks or scores; no network calls, no accounts, no AI summaries,
 no team or manager views. Charts only in History (section 3b). Rule for every new idea: if it does not make
 the person's day less tiring, it waits.

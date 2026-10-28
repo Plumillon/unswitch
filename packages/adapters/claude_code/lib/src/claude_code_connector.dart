@@ -32,6 +32,9 @@ class ClaudeCodeConnector implements AgentConnector {
   @override
   String get agent => ClaudeCodeAdapter.agent;
 
+  @override
+  String? get afterConnecting => null;
+
   /// Claude Code's own files: its settings, or its per-project history.
   static const List<String> _markers = ['settings.json', 'projects'];
 

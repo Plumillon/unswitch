@@ -13,6 +13,9 @@ class _FakeConnector implements AgentConnector {
   String get agent => 'agent-a';
 
   @override
+  String? get afterConnecting => null;
+
+  @override
   List<String> configurationFiles(
     Map<String, String> environment, {
     List<String> extraFolders = const [],

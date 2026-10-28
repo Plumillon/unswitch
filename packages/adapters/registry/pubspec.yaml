@@ -12,6 +12,10 @@ dependencies:
     path: ../../core
   unswitch_claude_code:
     path: ../claude_code
+  unswitch_codex:
+    path: ../codex
+  unswitch_cursor:
+    path: ../cursor
 
 dev_dependencies:
   lints: ^6.1.0

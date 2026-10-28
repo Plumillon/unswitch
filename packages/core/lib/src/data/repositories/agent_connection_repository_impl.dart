@@ -148,6 +148,7 @@ class AgentConnectionRepositoryImpl implements AgentConnectionRepository {
       ingestCommand: connected
           ? connector.ingestCommandOf(configuration)
           : null,
+      nextStep: connected ? connector.afterConnecting : null,
     );
   }
 

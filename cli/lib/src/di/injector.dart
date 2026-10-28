@@ -70,7 +70,6 @@ class Injector {
     _eventRepository(),
     _loadSettingsRepository(),
     AgentCapabilitiesRepositoryImpl(adapters),
-    AgentReplyRepositoryImpl(StdoutDataSource(), adapters),
     WarningRepositoryImpl(_fileDataSource, const WarningTimeMapper()),
     _clock,
   );
@@ -92,12 +91,8 @@ class Injector {
   GetTestWarningUseCase getTestWarningUseCase() =>
       GetTestWarningUseCase(_logger, _warningRepository());
 
-  TakeTestWarningUseCase takeTestWarningUseCase() => TakeTestWarningUseCase(
-    _logger,
-    _warningRepository(),
-    AgentReplyRepositoryImpl(StdoutDataSource(), adapters),
-    _clock,
-  );
+  TakeTestWarningUseCase takeTestWarningUseCase() =>
+      TakeTestWarningUseCase(_logger, _warningRepository(), _clock);
 
   GetCurrentLoadUseCase getCurrentLoadUseCase() => GetCurrentLoadUseCase(
     _logger,
