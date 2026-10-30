@@ -47,8 +47,8 @@ make release    # signed, notarized disk image: see Distribution
 
 Install `unswitch` first (`make install`), then:
 
-The easy way: open `Unswitch.app`. On a first launch it opens a three-step walkthrough: **Connect
-all** (every configuration it found, in one click), allow notifications, and send a test warning.
+The easy way: open `Unswitch.app`. On a first launch it shows one **Set up** button: it connects every
+configuration it found and asks to send notifications. A test warning is optional.
 `UNSWITCH_OPEN=welcome` opens it again in development. The app carries its own `unswitch`
 (`Contents/Helpers/unswitch`) and points the hooks at it.
 

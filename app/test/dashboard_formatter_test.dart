@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unswitch_app/presentation/formatters/dashboard_formatter.dart';
+import 'package:unswitch_app/presentation/formatters/load_guide_formatter.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
 LoadEntity load({
@@ -31,7 +32,7 @@ void main() {
 
   test('headline and subtitle', () {
     expect(format.headline(load()), 'Overloaded');
-    expect(format.subtitle(load()), contains('Slower is fine'));
+    expect(format.subtitle(load()), 'Over the last 58 min (window: 60 min).');
     final early = load(
       meaningful: false,
       observed: const Duration(minutes: 12),
@@ -110,5 +111,65 @@ void main() {
       format.signals(load(perHour: 6, switches: 6))[0].detail,
       contains('one every 10 min'),
     );
+  });
+
+  test('each signal is a scale: zones, threshold marks, a dot', () {
+    final rows = format.signals(load(perHour: 10.3, open: 5));
+    final switching = rows[0].scale;
+    expect(switching.value, 10.3);
+    expect(switching.ticks.map((t) => (t.at, t.label)), [
+      (6.0, '6'),
+      (30.0, '30'),
+    ]);
+    expect(switching.zones.map((z) => (z.from, z.to, z.level)), [
+      (0.0, 6.0, LoadLevel.steady),
+      (6.0, 30.0, LoadLevel.stretched),
+      (30.0, 45.0, LoadLevel.overloaded),
+    ]);
+
+    // Breaks: short gaps are the strained side; a long gap sits at the end.
+    final breaks = rows[1].scale;
+    expect(breaks.value, 4);
+    expect(breaks.zones.first.level, LoadLevel.stretched);
+    expect(
+      format.signals(load(gap: const Duration(hours: 1)))[1].scale.value,
+      15,
+    );
+    expect(format.signals(load(gap: null))[1].scale.value, isNull);
+
+    // Past the scale, it grows so the dot still fits.
+    expect(format.signals(load(perHour: 60))[0].scale.max, closeTo(66, 0.01));
+    expect(rows[2].scale.ticks.single.label, '4');
+  });
+
+  test('the guide: plain meaning, following the person\'s own rules', () {
+    const guide = LoadGuideFormatter();
+    const rules = LoadSettingsEntity.studyDefaults;
+    expect(
+      guide.meaning(LoadLevel.overloaded, rules),
+      'Several signs of strain at once, or a switch every 2 minutes or less.',
+    );
+    expect(
+      guide.meaning(
+        LoadLevel.overloaded,
+        rules.copyWith(overloadedSwitchesPerHour: 40),
+      ),
+      contains('every 90 seconds'),
+    );
+    expect(
+      guide.action(load()),
+      'Pick one session. The others can wait 10 minutes.',
+    );
+    expect(
+      guide.action(
+        load(level: LoadLevel.stretched, signals: {LoadSignal.noBreak}),
+      ),
+      'Take 5 minutes away from the screen.',
+    );
+    expect(guide.action(load(level: LoadLevel.steady, signals: {})), isNull);
+    expect(guide.action(load(meaningful: false)), isNull);
+    for (final signal in LoadSignal.values) {
+      expect(guide.why(signal), matches(RegExp(r'\(.+ \d{4}\)|UK HSE')));
+    }
   });
 }

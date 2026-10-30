@@ -77,8 +77,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Overloaded'), findsOneWidget);
+    // The headline and the legend.
+    expect(find.text('Overloaded'), findsNWidgets(2));
     expect(find.text('36.0 an hour'), findsOneWidget);
+    expect(
+      find.text('Pick one session. The others can wait 10 minutes.'),
+      findsOneWidget,
+    );
+    // At a glance: a scale with a dot per signal, explained only on click.
+    expect(find.byKey(const ValueKey('scale-dot')), findsWidgets);
+    expect(find.textContaining('Parnin and Rugaber'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('why-fastSwitching')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Parnin and Rugaber'), findsOneWidget);
     expect(find.text('Switches between sessions'), findsOneWidget);
     // No list of waiting sessions: it would invite switching.
     expect(find.text('Ready when you are'), findsNothing);

@@ -1,6 +1,7 @@
 import 'package:unswitch_core/unswitch_core.dart';
 
 import 'dashboard_formatter.dart';
+import 'load_guide_formatter.dart';
 
 /// The words of a warning's system notification.
 class NotificationFormatter {
@@ -22,6 +23,12 @@ class NotificationFormatter {
             for (final row in const DashboardFormatter().signals(load))
               if (row.level != LoadLevel.steady) '${row.title}: ${row.value}',
           ];
-    return [...reasons, 'Slower is fine: agents can wait.'].join('\n');
+    final action = load == null
+        ? null
+        : const LoadGuideFormatter().action(load);
+    return [
+      ...reasons,
+      action ?? 'Slower is fine: agents can wait.',
+    ].join('\n');
   }
 }

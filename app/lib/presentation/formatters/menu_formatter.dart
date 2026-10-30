@@ -1,6 +1,7 @@
 import 'package:unswitch_core/unswitch_core.dart';
 
 import '../notifiers/states/attention_state.dart';
+import 'load_guide_formatter.dart';
 import '../notifiers/states/settings_state.dart';
 
 /// What a clickable line does.
@@ -161,10 +162,14 @@ class MenuFormatter {
         ),
       if (load.signals.contains(LoadSignal.manySessions))
         MenuLine('${load.openSessions} sessions open at once'),
-      if (load.level == LoadLevel.overloaded)
-        const MenuLine('Slower is fine: agents can wait'),
+      ?_action(load),
       const MenuLine.separator(),
     ];
+  }
+
+  MenuLine? _action(LoadEntity load) {
+    final action = const LoadGuideFormatter().action(load);
+    return action == null ? null : MenuLine(action);
   }
 
   /// A plain count, by the person's choice: no study gives it a reference.

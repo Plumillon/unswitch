@@ -220,7 +220,7 @@ void main() {
       containsAllInOrder([
         'Load: overloaded',
         '24 switches in the last 40 min, one every 100 s',
-        'Slower is fine: agents can wait',
+        'Pick one session. The others can wait 10 minutes.',
       ]),
     );
   });

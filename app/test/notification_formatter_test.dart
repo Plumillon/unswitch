@@ -28,7 +28,8 @@ void main() {
     expect(format.title(WarningKind.overload), 'Unswitch: you are overloaded');
     expect(
       format.body(WarningKind.overload, load),
-      'Switches between sessions: 40.0 an hour\nSlower is fine: agents can wait.',
+      'Switches between sessions: 40.0 an hour\n'
+      'Pick one session. The others can wait 10 minutes.',
     );
   });
 }

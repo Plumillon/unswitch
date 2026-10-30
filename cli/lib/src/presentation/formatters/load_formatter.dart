@@ -4,11 +4,11 @@ import 'package:unswitch_core/unswitch_core.dart';
 class LoadFormatter {
   const LoadFormatter();
 
-  /// One calm paragraph: what was seen, what the studies say, permission to
-  /// slow down.
+  /// One calm paragraph: what was seen, what the studies say, and the one
+  /// thing to do (the app's LoadGuideFormatter says the same).
   String warning(LoadEntity load) =>
-      'Unswitch: ${reasons(load).join(' ')} '
-      'Slower is fine: agents can wait.';
+      'Unswitch: overloaded. ${reasons(load).join(' ')} '
+      'Pick one session. The others can wait 10 minutes.';
 
   /// The one-time test line.
   String testWarning() =>

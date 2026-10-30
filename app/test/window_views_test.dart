@@ -204,7 +204,7 @@ void main() {
     expect(find.textContaining('Test ready for 10 min'), findsOneWidget);
   });
 
-  testWidgets('welcome: connect, allow notifications, send a test, done', (
+  testWidgets('welcome: one click sets up, the test is optional', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(560, 900);
@@ -212,30 +212,28 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(host(const WelcomeView()));
     await tester.pumpAndSettle();
+    expect(find.text('Skip'), findsOneWidget);
 
-    expect(
-      find.textContaining('1 of 2 configurations connected'),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const ValueKey('welcome-connect')));
+    await tester.tap(find.byKey(const ValueKey('welcome-set-up')));
     await tester.pumpAndSettle();
     expect(agents.connectAllCalls, 1);
-
-    await tester.tap(find.byKey(const ValueKey('welcome-notifications')));
-    await tester.pumpAndSettle();
     expect(notifications.asked, 1);
-    expect(find.text('Allowed.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('welcome-set-up')), findsNothing);
+    expect(
+      find.textContaining('Connected 1 of 2 configurations'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const ValueKey('welcome-test')));
     await tester.pumpAndSettle();
     expect(await warnings.readTest(), isNotNull);
-    expect(find.textContaining('Ready: send a prompt'), findsOneWidget);
+    expect(find.textContaining('Test ready'), findsOneWidget);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(WelcomeView)),
     );
     container.read(welcomeNotifierProvider.notifier).start();
-    await tester.tap(find.byKey(const ValueKey('welcome-done')));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(container.read(welcomeNotifierProvider).showing, isFalse);
   });

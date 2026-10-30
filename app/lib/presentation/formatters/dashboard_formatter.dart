@@ -2,11 +2,49 @@ import 'package:unswitch_core/unswitch_core.dart';
 
 import 'duration_formatter.dart';
 
+/// A stretch of a scale and the level it stands for.
+class ScaleZone {
+  final double from;
+  final double to;
+  final LoadLevel level;
+
+  const ScaleZone(this.from, this.to, this.level);
+}
+
+/// A threshold mark under a scale.
+class ScaleTick {
+  final double at;
+  final String label;
+
+  const ScaleTick(this.at, this.label);
+}
+
+/// A signal drawn as a line from 0 to [max]: coloured zones, threshold
+/// marks, and a dot at [value] (none while unknown).
+class SignalScale {
+  final double? value;
+  final double max;
+  final List<ScaleZone> zones;
+  final List<ScaleTick> ticks;
+
+  const SignalScale({
+    required this.value,
+    required this.max,
+    required this.zones,
+    required this.ticks,
+  });
+}
+
 /// One line of the load card: a signal, its value now, and its thresholds.
 class SignalRow {
   final String title;
   final String value;
   final String detail;
+
+  /// The signal this row shows, for its "Why?".
+  final LoadSignal signal;
+
+  final SignalScale scale;
 
   /// Which level this signal alone points to.
   final LoadLevel level;
@@ -15,6 +53,8 @@ class SignalRow {
     required this.title,
     required this.value,
     required this.detail,
+    required this.signal,
+    required this.scale,
     required this.level,
   });
 }
@@ -54,8 +94,7 @@ class DashboardFormatter {
           'of activity so far: nothing is said before that.';
     }
     final seen = load.observed.inMinutes.clamp(0, rules.windowMinutes);
-    return 'Over the last $seen min (window: ${rules.windowMinutes} min).'
-        '${load.level == LoadLevel.overloaded ? ' Slower is fine: agents can wait.' : ''}';
+    return 'Over the last $seen min (window: ${rules.windowMinutes} min).';
   }
 
   List<SignalRow> signals(LoadEntity load) {
@@ -66,13 +105,20 @@ class DashboardFormatter {
     return [
       SignalRow(
         title: 'Switches between sessions',
+        signal: LoadSignal.fastSwitching,
+        scale: _scale(
+          value: perHour,
+          thresholds: [
+            (rules.stretchedSwitchesPerHour.toDouble(), LoadLevel.stretched),
+            (rules.overloadedSwitchesPerHour.toDouble(), LoadLevel.overloaded),
+          ],
+        ),
         value: '${perHour.toStringAsFixed(1)} an hour',
         detail: [
           '${load.switches} in ${load.observed.inMinutes} min'
               '${between == null ? '' : ', one every ${_minutes(between)}'}',
           'stretched above ${rules.stretchedSwitchesPerHour}, '
               'overloaded from ${rules.overloadedSwitchesPerHour}',
-          'resuming a task takes 10 to 15 min (Parnin and Rugaber 2011)',
         ].join('\n'),
         level: perHour >= rules.overloadedSwitchesPerHour
             ? LoadLevel.overloaded
@@ -82,13 +128,35 @@ class DashboardFormatter {
       ),
       SignalRow(
         title: 'Breaks',
+        signal: LoadSignal.noBreak,
+        // Longer is calmer: the stretched zone is the short gaps, on the left.
+        scale: SignalScale(
+          // A longer gap sits at the end: past it, longer changes nothing.
+          value: gap == null
+              ? null
+              : (gap.inSeconds / 60).clamp(0, _breakMax(rules)).toDouble(),
+          max: _breakMax(rules),
+          zones: [
+            ScaleZone(0, rules.breakMinutes.toDouble(), LoadLevel.stretched),
+            ScaleZone(
+              rules.breakMinutes.toDouble(),
+              _breakMax(rules),
+              LoadLevel.steady,
+            ),
+          ],
+          ticks: [
+            ScaleTick(
+              rules.breakMinutes.toDouble(),
+              '${rules.breakMinutes} min',
+            ),
+          ],
+        ),
         value: gap == null ? 'not yet known' : 'longest gap ${_minutes(gap)}',
         detail: [
           gap == null
               ? 'known after ${rules.windowMinutes} min of activity'
               : 'over the last ${rules.windowMinutes} min',
           'a break is ${rules.breakMinutes} min without a prompt',
-          '5 to 10 min an hour of screen work (UK HSE)',
         ].join('\n'),
         level: load.signals.contains(LoadSignal.noBreak)
             ? LoadLevel.stretched
@@ -96,17 +164,50 @@ class DashboardFormatter {
       ),
       SignalRow(
         title: 'Sessions open',
+        signal: LoadSignal.manySessions,
+        scale: _scale(
+          value: load.openSessions.toDouble(),
+          thresholds: [(rules.maxOpenSessions.toDouble(), LoadLevel.stretched)],
+        ),
         value: '${load.openSessions}',
-        detail: [
-          'stretched above ${rules.maxOpenSessions}',
-          'working memory holds about 4 items (Cowan 2001)',
-        ].join('\n'),
+        detail: ['stretched above ${rules.maxOpenSessions}'].join('\n'),
         level: load.signals.contains(LoadSignal.manySessions)
             ? LoadLevel.stretched
             : LoadLevel.steady,
       ),
     ];
   }
+
+  /// Zones from 0, a new level at each threshold, with room past the last
+  /// one (and past the value, so the dot always fits).
+  SignalScale _scale({
+    required double value,
+    required List<(double, LoadLevel)> thresholds,
+  }) {
+    final last = thresholds.last.$1;
+    final max = [last * 1.5, value * 1.1].reduce((a, b) => a > b ? a : b);
+    var from = 0.0;
+    var level = LoadLevel.steady;
+    final zones = <ScaleZone>[];
+    for (final (at, next) in thresholds) {
+      zones.add(ScaleZone(from, at, level));
+      from = at;
+      level = next;
+    }
+    zones.add(ScaleZone(from, max, level));
+    return SignalScale(
+      value: value,
+      max: max,
+      zones: zones,
+      ticks: [for (final (at, _) in thresholds) ScaleTick(at, _number(at))],
+    );
+  }
+
+  double _breakMax(LoadSettingsEntity rules) => rules.breakMinutes * 3.0;
+
+  String _number(double value) => value == value.roundToDouble()
+      ? '${value.round()}'
+      : value.toStringAsFixed(1);
 
   String? excluded(LoadEntity? load) {
     if (load == null || load.excludedAgents.isEmpty) return null;

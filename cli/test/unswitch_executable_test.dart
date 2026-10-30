@@ -246,7 +246,7 @@ void main() {
           jsonDecode(first.stdout as String) as Map<String, Object?>;
       expect(warning.keys, ['systemMessage']);
       expect(warning['systemMessage'], startsWith('Unswitch: '));
-      expect(warning['systemMessage'], contains('Slower is fine'));
+      expect(warning['systemMessage'], contains('Pick one session'));
       expect(first.stdout, isNot(contains('Refactor')));
 
       final second = await prompt(environment);

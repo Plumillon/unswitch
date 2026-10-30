@@ -88,6 +88,15 @@ agent sessions or decisions per hour. Source: `LoadAssessor`, `LoadSettingsEntit
   Hagger et al. 2016, Vohs et al. 2021), response latency, self-reported fatigue.
 - A "break" is a gap without a typed prompt: reading an agent's output that long counts.
 
+**Reading the level (decided 2026-10-30).** The level names alone did not explain themselves, and
+a walkthrough is too many clicks. So the Now tab is read at a glance, and explains on click:
+- each signal is a scale with its zones (steady, stretched, overloaded colours), the person's own
+  thresholds marked, and a dot where they are now;
+- under the level, one plain sentence of what it means and, when not steady, the one thing to do
+  (`LoadGuideFormatter`). The menu, the notification and the chat warning end with the same action;
+- clicking a signal opens why it matters, with its study (Parnin and Rugaber 2011, UK HSE, Cowan
+  2001). No sentence goes beyond what its study says.
+
 **Chat warning.** Only when overloaded, only as the person submits a prompt (a breakpoint), at most
 once per 60 minutes (cooldown editable), and only in agents that can show a message to the person
 directly, never through the model:
@@ -258,7 +267,8 @@ Known measurement limits:
   research tool for measuring a baseline, not the product's face
 - The menu-bar app: calm glyph, live load, today's pace with its references (sections 2, 3, 3b)
 - macOS; Claude Code, Codex CLI and Cursor adapters; agent-agnostic core
-- First-run walkthrough (connect all, allow notifications, test warning), app icon, release script
+- First-run screen (one Set up click: connect all and allow notifications; optional test), app
+  icon, release script
   (Developer ID signing, notarization, DMG)
 
 ### Next, from the spec
