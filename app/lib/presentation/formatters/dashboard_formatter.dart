@@ -38,6 +38,9 @@ class SignalScale {
 /// One line of the load card: a signal, its value now, and its thresholds.
 class SignalRow {
   final String title;
+
+  /// What the signal counts, in plain words: always shown.
+  final String definition;
   final String value;
   final String detail;
 
@@ -51,6 +54,7 @@ class SignalRow {
 
   const SignalRow({
     required this.title,
+    required this.definition,
     required this.value,
     required this.detail,
     required this.signal,
@@ -94,7 +98,7 @@ class DashboardFormatter {
           'of activity so far: nothing is said before that.';
     }
     final seen = load.observed.inMinutes.clamp(0, rules.windowMinutes);
-    return 'Over the last $seen min (window: ${rules.windowMinutes} min).';
+    return 'Your attention load, from your prompts of the last $seen min.';
   }
 
   List<SignalRow> signals(LoadEntity load) {
@@ -105,6 +109,7 @@ class DashboardFormatter {
     return [
       SignalRow(
         title: 'Switches between sessions',
+        definition: 'A prompt sent in a different session than your last one.',
         signal: LoadSignal.fastSwitching,
         scale: _scale(
           value: perHour,
@@ -128,6 +133,9 @@ class DashboardFormatter {
       ),
       SignalRow(
         title: 'Breaks',
+        definition:
+            'Longest time without sending a prompt. '
+            '${rules.breakMinutes} min or more is a break.',
         signal: LoadSignal.noBreak,
         // Longer is calmer: the stretched zone is the short gaps, on the left.
         scale: SignalScale(
@@ -151,7 +159,7 @@ class DashboardFormatter {
             ),
           ],
         ),
-        value: gap == null ? 'not yet known' : 'longest gap ${_minutes(gap)}',
+        value: gap == null ? 'not yet known' : 'longest ${_minutes(gap)}',
         detail: [
           gap == null
               ? 'known after ${rules.windowMinutes} min of activity'
@@ -164,6 +172,7 @@ class DashboardFormatter {
       ),
       SignalRow(
         title: 'Sessions open',
+        definition: 'Agent sessions started and not closed yet.',
         signal: LoadSignal.manySessions,
         scale: _scale(
           value: load.openSessions.toDouble(),

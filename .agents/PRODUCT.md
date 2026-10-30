@@ -95,6 +95,9 @@ a walkthrough is too many clicks. So the Now tab is read at a glance, and explai
   thresholds marked, and a dot where they are now;
 - under the level, one plain sentence of what it means and, when not steady, the one thing to do
   (`LoadGuideFormatter`). The menu, the notification and the chat warning end with the same action;
+- every term is defined where it shows: a one-line definition under each signal (a switch is a
+  prompt in another session than the last one; a break is 5 min or more without a prompt; an open
+  session is started and not closed), and each level's meaning on hovering its name;
 - clicking a signal opens why it matters, with its study (Parnin and Rugaber 2011, UK HSE, Cowan
   2001). No sentence goes beyond what its study says.
 
@@ -268,8 +271,8 @@ Known measurement limits:
   research tool for measuring a baseline, not the product's face
 - The menu-bar app: calm glyph, live load, today's pace with its references (sections 2, 3, 3b)
 - macOS; Claude Code, Codex CLI and Cursor adapters; agent-agnostic core
-- First-run screen (one Set up click: connect all and allow notifications; optional test), app
-  icon, release script
+- First-run screen: one Set up click (connect all, allow notifications), then how to read it on an
+  example card (four short notes); optional test. App icon, release script
   (Developer ID signing, notarization, DMG)
 
 ### Next, from the spec

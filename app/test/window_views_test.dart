@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unswitch_app/core/di/presentation_providers.dart';
 import 'package:unswitch_app/core/di/use_case_providers.dart';
 import 'package:unswitch_app/presentation/notifiers/agents_notifier.dart';
+import 'package:unswitch_app/presentation/notifiers/attention_notifier.dart';
+import 'package:unswitch_app/presentation/notifiers/states/attention_state.dart';
 import 'package:unswitch_app/presentation/notifiers/states/agents_state.dart';
 import 'package:unswitch_app/presentation/notifications/system_notifications.dart';
 import 'package:unswitch_app/presentation/notifiers/welcome_notifier.dart';
@@ -41,6 +43,12 @@ class FakeAgents extends AgentsNotifier {
 
   @override
   Future<void> addFolder(String folder) async => added.add(folder);
+}
+
+/// Never reads the real data folder.
+class FakeAttention extends AttentionNotifier {
+  @override
+  AttentionState build() => AttentionState();
 }
 
 class FakeNotifications implements SystemNotifications {
@@ -90,6 +98,7 @@ void main() {
             GetWarningAgentsUseCase(logger, FakeCapabilities(), FakeReplies()),
           ),
           agentsNotifierProvider.overrideWith(() => agents),
+          attentionNotifierProvider.overrideWith(FakeAttention.new),
           systemNotificationsProvider.overrideWithValue(notifications),
           if (history != null)
             buildLoadHistoryUseCaseProvider.overrideWithValue(
@@ -207,7 +216,7 @@ void main() {
   testWidgets('welcome: one click sets up, the test is optional', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(560, 900);
+    tester.view.physicalSize = const Size(560, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(host(const WelcomeView()));
@@ -219,6 +228,9 @@ void main() {
     expect(agents.connectAllCalls, 1);
     expect(notifications.asked, 1);
     expect(find.byKey(const ValueKey('welcome-set-up')), findsNothing);
+    // Connected: the same screen now explains how to read Unswitch.
+    expect(find.text('How to read it'), findsOneWidget);
+    expect(find.text('Example'), findsOneWidget);
     expect(
       find.textContaining('Connected 1 of 2 configurations'),
       findsOneWidget,

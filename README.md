@@ -48,7 +48,8 @@ make release    # signed, notarized disk image: see Distribution
 Install `unswitch` first (`make install`), then:
 
 The easy way: open `Unswitch.app`. On a first launch it shows one **Set up** button: it connects every
-configuration it found and asks to send notifications. A test warning is optional.
+configuration it found and asks to send notifications. The same screen then explains how to read
+Unswitch on an example card. A test warning is optional.
 `UNSWITCH_OPEN=welcome` opens it again in development. The app carries its own `unswitch`
 (`Contents/Helpers/unswitch`) and points the hooks at it.
 

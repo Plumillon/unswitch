@@ -32,7 +32,10 @@ void main() {
 
   test('headline and subtitle', () {
     expect(format.headline(load()), 'Overloaded');
-    expect(format.subtitle(load()), 'Over the last 58 min (window: 60 min).');
+    expect(
+      format.subtitle(load()),
+      'Your attention load, from your prompts of the last 58 min.',
+    );
     final early = load(
       meaningful: false,
       observed: const Duration(minutes: 12),
@@ -55,7 +58,7 @@ void main() {
     expect(rows[0].detail, contains('one every 5 min'));
     expect(rows[0].detail, contains('stretched above 6, overloaded from 30'));
     expect(rows[0].level, LoadLevel.stretched);
-    expect(rows[1].value, 'longest gap 4 min');
+    expect(rows[1].value, 'longest 4 min');
     expect(rows[1].level, LoadLevel.stretched);
     expect(rows[2].value, '4');
     expect(rows[2].level, LoadLevel.steady);

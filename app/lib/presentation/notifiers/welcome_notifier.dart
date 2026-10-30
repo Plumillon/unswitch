@@ -18,9 +18,11 @@ class WelcomeNotifier extends Notifier<WelcomeState> {
 
   void start() => state = state.copyWith(showing: true);
 
-  /// Connects everything found, then asks macOS for notifications.
+  /// Connects everything found, then asks macOS for notifications. Its
+  /// answer can wait on the person: the explanation does not.
   Future<void> setUp() async {
     await ref.read(agentsNotifierProvider.notifier).connectAll();
+    state = state.copyWith(connected: true);
     await allowNotifications();
   }
 

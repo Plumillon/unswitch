@@ -10,7 +10,10 @@ import 'palette.dart';
 /// The live level: what it means, the one thing to do, and each signal as a
 /// scale, explained on click. In the Now tab and under the menu-bar glyph.
 class LoadCard extends ConsumerWidget {
-  const LoadCard({super.key});
+  /// Shown instead of the live load: the onboarding's example.
+  final LoadEntity? example;
+
+  const LoadCard({super.key, this.example});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,7 +21,7 @@ class LoadCard extends ConsumerWidget {
     final palette = UnswitchPalette.of(context);
     const format = DashboardFormatter();
     const guide = LoadGuideFormatter();
-    final load = attention.load;
+    final load = example ?? attention.load;
     final action = load == null ? null : guide.action(load);
     final excluded = format.excluded(load);
 
@@ -67,7 +70,7 @@ class LoadCard extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 14),
-          _Legend(palette: palette, format: format),
+          _Legend(palette: palette, format: format, rules: load.settings),
           const SizedBox(height: 4),
           for (final row in format.signals(load))
             _SignalTile(row: row, palette: palette, format: format),
@@ -123,7 +126,14 @@ class _Legend extends StatelessWidget {
   final UnswitchPalette palette;
   final DashboardFormatter format;
 
-  const _Legend({required this.palette, required this.format});
+  /// The person's thresholds, which the meanings quote.
+  final LoadSettingsEntity rules;
+
+  const _Legend({
+    required this.palette,
+    required this.format,
+    required this.rules,
+  });
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -142,9 +152,20 @@ class _Legend extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 5),
-            Text(
-              format.levelName(level),
-              style: TextStyle(color: palette.secondaryInk, fontSize: 11),
+            Tooltip(
+              message:
+                  '${format.levelName(level)}: '
+                  '${const LoadGuideFormatter().meaning(level, rules)}',
+              child: Text(
+                format.levelName(level),
+                style: TextStyle(
+                  color: palette.secondaryInk,
+                  fontSize: 11,
+                  decoration: TextDecoration.underline,
+                  decorationStyle: TextDecorationStyle.dotted,
+                  decorationColor: palette.mutedInk,
+                ),
+              ),
             ),
           ],
         ),
@@ -276,6 +297,10 @@ class _SignalTileState extends State<_SignalTile> {
                   color: palette.mutedInk,
                 ),
               ],
+            ),
+            Text(
+              row.definition,
+              style: TextStyle(color: palette.mutedInk, fontSize: 11),
             ),
             const SizedBox(height: 6),
             ScaleBar(scale: row.scale, palette: palette),
