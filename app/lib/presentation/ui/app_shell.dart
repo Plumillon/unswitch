@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../notifiers/app_tab_notifier.dart';
 import '../notifiers/welcome_notifier.dart';
+import '../notifiers/window_mode_notifier.dart';
+import 'glance_view.dart';
 import 'history_view.dart';
 import 'now_view.dart';
 import 'palette.dart';
@@ -29,12 +31,15 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tab = ref.watch(appTabNotifierProvider);
     final welcome = ref.watch(welcomeNotifierProvider).showing;
+    final glance = ref.watch(windowModeNotifierProvider) == WindowMode.glance;
     return MaterialApp(
       title: 'Unswitch',
       debugShowCheckedModeBanner: false,
       theme: _theme(UnswitchPalette.light, Brightness.light),
       darkTheme: _theme(UnswitchPalette.dark, Brightness.dark),
-      home: welcome
+      home: glance
+          ? const Scaffold(body: GlanceView())
+          : welcome
           ? const Scaffold(body: WelcomeView())
           : DefaultTabController(
               key: ValueKey(tab),

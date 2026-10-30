@@ -12,6 +12,8 @@ import 'presentation/notifiers/app_tab_notifier.dart';
 import 'presentation/notifiers/attention_notifier.dart';
 import 'presentation/notifiers/settings_notifier.dart';
 import 'presentation/notifiers/welcome_notifier.dart';
+import 'presentation/notifiers/window_mode_notifier.dart';
+import 'presentation/ui/glance_view.dart';
 import 'presentation/tray/tray_view.dart';
 import 'presentation/ui/app_shell.dart';
 import 'presentation/window/app_window.dart';
@@ -25,10 +27,23 @@ void main() {
   final container = ProviderContainer();
 
   const formatter = MenuFormatter();
-  final tray = TrayView.create();
+  void glance() {
+    container.read(windowModeNotifierProvider.notifier).show(WindowMode.glance);
+    const AppWindow().toggleGlance(GlanceView.size);
+  }
+
+  // The menu and the panel never show together.
+  void closeGlance() {
+    if (container.read(windowModeNotifierProvider) == WindowMode.glance) {
+      const AppWindow().hide();
+    }
+  }
+
+  final tray = TrayView.create(onClick: glance, onRightClick: closeGlance);
   if (tray != null) {
     void open(AppTab tab) {
       container.read(appTabNotifierProvider.notifier).show(tab);
+      container.read(windowModeNotifierProvider.notifier).show(WindowMode.full);
       const AppWindow().show();
     }
 
@@ -46,8 +61,8 @@ void main() {
       ),
       onAction: onAction,
     );
-    // Development: `UNSWITCH_OPEN=history`, `=settings` or `=welcome` opens the
-    // window at launch.
+    // Development: `UNSWITCH_OPEN=history`, `=settings`, `=welcome` or `=glance`
+    // opens the window at launch.
     switch (Platform.environment['UNSWITCH_OPEN']) {
       case 'now':
         open(AppTab.now);
@@ -55,6 +70,9 @@ void main() {
         open(AppTab.history);
       case 'settings':
         open(AppTab.settings);
+      case 'glance':
+        // After the glyph is placed in the menu bar.
+        Future.delayed(const Duration(seconds: 1), glance);
       case 'welcome':
         container.read(welcomeNotifierProvider.notifier).start();
         const AppWindow().show();

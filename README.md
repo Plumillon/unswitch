@@ -147,7 +147,9 @@ The rules and their sources are in [.agents/PRODUCT.md](.agents/PRODUCT.md), sec
 
 `make app`, then open `app/build/macos/Build/Products/Release/Unswitch.app` (or copy it to
 `/Applications`). It has no window and no Dock icon: only the glyph in the menu bar, ◯ when nothing
-is ready, ◉ when an agent finished or needs a decision. Click it for the menu. What it shows, and
+is ready, ◉ when an agent finished or needs a decision. Click it for the level at a glance (a
+small panel under the glyph that closes when you click elsewhere); right-click it for the menu.
+`UNSWITCH_OPEN=glance` opens the panel at launch in development. What it shows, and
 what it never shows, is in [.agents/PRODUCT.md](.agents/PRODUCT.md), sections 2 and 3.
 
 - It follows `events.jsonl` live: it reads new lines on every file event and every 2 seconds.

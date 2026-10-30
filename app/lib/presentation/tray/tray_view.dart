@@ -28,8 +28,12 @@ class TrayView {
     this._overloaded,
   );
 
-  /// Null when the system tray is not available.
-  static TrayView? create() {
+  /// Null when the system tray is not available. [onClick] runs on a left
+  /// click; a right click opens the menu, after [onRightClick].
+  static TrayView? create({
+    required void Function() onClick,
+    required void Function() onRightClick,
+  }) {
     final trayIcon = TrayIcon.create();
     final menu = Menu.create();
     if (trayIcon == null || menu == null) return null;
@@ -37,10 +41,13 @@ class TrayView {
       ..isIconTemplate = true
       ..iconSize = const native.Size(width: 18, height: 18)
       ..setTooltip('Unswitch')
-      ..setContextMenuTrigger(ContextMenuTrigger.clicked)
+      ..setContextMenuTrigger(ContextMenuTrigger.rightClicked)
       // The native side only handles clicks once a listener exists; the
       // trigger above then opens the menu by itself.
-      ..addListener((_) {});
+      ..addListener((event) {
+        if (event is TrayIconClickedEvent) onClick();
+        if (event is TrayIconRightClickedEvent) onRightClick();
+      });
     return TrayView._(
       trayIcon,
       menu,

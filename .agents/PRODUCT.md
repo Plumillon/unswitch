@@ -42,6 +42,7 @@ interruptions raise stress and frustration (Mark, Gudith, Klocke, CHI 2008; Iqba
 
 | Element | Rule | Source |
 |---|---|---|
+| Glyph click | The level at a glance (decided 2026-10-30): the Now tab's level card in a panel under the glyph, closed by clicking elsewhere or on the glyph again; links to Dashboard, History, Settings. Right-click opens the menu, and closes the panel | `GlanceView`, `LoadCard`, `MainFlutterWindow.swift` |
 | Menu-bar glyph | Three states: resting ◯, something ready ◉, overloaded ◈ (wins). Template image, so it follows the system tint. No number, no colour, no badge, no animation | `app/assets/tray/`, `MenuFormatter` |
 | Waiting sessions | **Never listed** (menu or dashboard), decided 2026-10-27: a list of what is ready invites switching, the opposite of the product. Only the glyph says something is ready | `MenuFormatter`, `NowView` |
 | Menu, pace section | Shown only in the menu. Before 30 min of activity: "Too early to tell". A figure that crosses a study reference comes with the study and a permission line ("Slower is fine: agents can wait") | `MenuFormatter._pace` |

@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unswitch_app/presentation/notifiers/attention_notifier.dart';
 import 'package:unswitch_app/presentation/notifiers/states/attention_state.dart';
 import 'package:unswitch_app/presentation/notifiers/today_notifier.dart';
+import 'package:flutter/services.dart';
+import 'package:unswitch_app/presentation/notifiers/app_tab_notifier.dart';
+import 'package:unswitch_app/presentation/notifiers/window_mode_notifier.dart';
+import 'package:unswitch_app/presentation/ui/glance_view.dart';
 import 'package:unswitch_app/presentation/ui/now_view.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
@@ -96,5 +100,43 @@ void main() {
     expect(find.textContaining('3f9a12'), findsNothing);
     expect(find.text('3 / 5'), findsOneWidget);
     expect(find.text('Decisions asked'), findsOneWidget);
+  });
+
+  testWidgets('the glance: the level card, and links to the full window', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('unswitch/window'), (
+          call,
+        ) async {
+          if (call.method != 'fitGlance') calls.add(call.method);
+          return null;
+        });
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final container = ProviderContainer(
+      overrides: [attentionNotifierProvider.overrideWith(_Attention.new)],
+    );
+    addTearDown(container.dispose);
+    container.read(windowModeNotifierProvider.notifier).show(WindowMode.glance);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: Scaffold(body: GlanceView())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Pick one session. The others can wait 10 minutes.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('glance-history')));
+    await tester.pumpAndSettle();
+    expect(container.read(windowModeNotifierProvider), WindowMode.full);
+    expect(container.read(appTabNotifierProvider), AppTab.history);
+    expect(calls, ['show']);
   });
 }
