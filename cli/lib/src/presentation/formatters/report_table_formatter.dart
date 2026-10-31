@@ -6,6 +6,7 @@ class ReportTableFormatter {
   static const List<String> _headers = [
     'Day',
     'Active',
+    'Prompts',
     'Switches/h',
     'Latency p50',
     'Latency p90',
@@ -27,6 +28,7 @@ class ReportTableFormatter {
       rows.add([
         day,
         report.activeAgents.isEmpty ? _blank : _duration(report.activeTime),
+        _cell(report.prompts, (v) => '$v'),
         ..._metrics(
           report.switchesPerHour,
           report.responseLatency,
@@ -41,6 +43,7 @@ class ReportTableFormatter {
           'switches/h': report.switchesPerHour,
           'latency': report.responseLatency,
           'sessions': report.concurrentSessions,
+          'prompts': report.prompts,
           'decisions': report.decisions,
           'finished': report.finished,
         }),
@@ -50,6 +53,7 @@ class ReportTableFormatter {
         rows.add([
           '  ${agent.agent}',
           '',
+          _cell(agent.prompts, (v) => '$v'),
           ..._metrics(
             agent.switchesPerHour,
             agent.responseLatency,

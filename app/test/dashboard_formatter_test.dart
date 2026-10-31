@@ -86,6 +86,7 @@ void main() {
       concurrentSessions: const MetricResultEntity.complete(
         ConcurrencyEntity(max: 3, average: 2.8),
       ),
+      prompts: const MetricResultEntity.complete(12),
       decisions: const MetricResultEntity.complete(4),
       finished: const MetricResultEntity.complete(11),
       fatigue: null,
@@ -94,6 +95,7 @@ void main() {
     final figures = {for (final f in format.today(report, null)) f.label: f};
     expect(figures['Active']!.value, '2 h 10');
     expect(figures['Switches an hour']!.note, 'Without cursor');
+    expect(figures['Prompts sent']!.value, '12');
     expect(figures['Decisions asked']!.value, '4');
     expect(figures['Finished turns']!.value, '11');
     expect(figures['Response time, median']!.value, '26 s');

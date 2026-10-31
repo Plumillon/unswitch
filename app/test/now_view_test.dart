@@ -56,6 +56,7 @@ class _Today extends TodayNotifier {
     concurrentSessions: const MetricResultEntity.complete(
       ConcurrencyEntity(max: 3, average: 2),
     ),
+    prompts: const MetricResultEntity.complete(12),
     decisions: const MetricResultEntity.complete(2),
     finished: const MetricResultEntity.complete(7),
     fatigue: 3,

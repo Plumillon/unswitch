@@ -231,6 +231,11 @@ class DashboardFormatter {
     return [
       TodayFigure(value: _format.duration(report.activeTime), label: 'Active'),
       TodayFigure(
+        value: '${report.prompts.value ?? '-'}',
+        label: 'Prompts sent',
+        note: _partial(report.prompts),
+      ),
+      TodayFigure(
         value: report.switchesPerHour.value == null
             ? '-'
             : report.switchesPerHour.value!.toStringAsFixed(1),

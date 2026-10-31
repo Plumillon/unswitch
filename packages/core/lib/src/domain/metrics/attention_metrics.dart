@@ -17,6 +17,9 @@ class AttentionMetrics {
     all: {EventType.sessionStart, EventType.sessionEnd},
   );
 
+  static const promptsRequirement = MetricRequirement(
+    all: {EventType.humanInput},
+  );
   static const decisionsRequirement = MetricRequirement(
     all: {EventType.agentNeedsInput},
   );
@@ -26,8 +29,9 @@ class AttentionMetrics {
 
   const AttentionMetrics();
 
-  /// How many times an agent asked for a decision (`agent.needs_input`) or
-  /// finished its turn (`agent.done`), depending on [type].
+  /// How many prompts the person typed (`human.input`), times an agent asked
+  /// for a decision (`agent.needs_input`) or finished its turn
+  /// (`agent.done`), depending on [type].
   int countOf(Iterable<AgentEventEntity> events, EventType type) =>
       events.where((e) => e.type == type).length;
 

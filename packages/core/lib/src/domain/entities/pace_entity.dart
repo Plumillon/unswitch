@@ -25,6 +25,9 @@ class PaceEntity {
   /// Sessions started and not ended, and not silent for long.
   final int openSessions;
 
+  /// Prompts typed today. Shown plainly, like decisions.
+  final MetricResultEntity<int> prompts;
+
   /// Times an agent asked for a decision today. Shown plainly: no study gives
   /// this count a reference point.
   final MetricResultEntity<int> decisions;
@@ -33,6 +36,7 @@ class PaceEntity {
     required this.activeTime,
     required this.switchesPerHour,
     required this.openSessions,
+    required this.prompts,
     required this.decisions,
   });
 

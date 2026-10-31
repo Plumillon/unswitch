@@ -66,6 +66,7 @@ void main() {
     );
     expect(pace.activeTime, const Duration(hours: 1));
     expect(pace.switchingFasterThanResuming, isFalse);
+    expect(pace.prompts.value, 3);
     expect(pace.decisions.value, 2);
     await paces.cancel();
   });

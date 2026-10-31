@@ -42,6 +42,12 @@ class DailyReportBuilder {
       capabilities,
       AttentionMetrics.latencyRequirement,
     );
+    final prompts = _period(
+      events,
+      activeAgents,
+      capabilities,
+      AttentionMetrics.promptsRequirement,
+    );
     final decisions = _period(
       events,
       activeAgents,
@@ -101,6 +107,9 @@ class DailyReportBuilder {
       concurrentSessions: concurrency.result(
         _metrics.concurrency(concurrencySpans),
       ),
+      prompts: prompts.result(
+        _metrics.countOf(prompts.events, EventType.humanInput),
+      ),
       decisions: decisions.result(
         _metrics.countOf(decisions.events, EventType.agentNeedsInput),
       ),
@@ -129,6 +138,13 @@ class DailyReportBuilder {
               agent,
               () => _metrics.concurrency(
                 concurrencySpans.where((s) => s.agent == agent),
+              ),
+            ),
+            prompts: prompts.forAgent(
+              agent,
+              () => _metrics.countOf(
+                prompts.eventsOf(agent),
+                EventType.humanInput,
               ),
             ),
             decisions: decisions.forAgent(

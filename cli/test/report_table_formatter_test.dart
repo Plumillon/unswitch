@@ -23,6 +23,7 @@ void main() {
       concurrentSessions: const MetricResultEntity.complete(
         ConcurrencyEntity(max: 3, average: 2.25),
       ),
+      prompts: const MetricResultEntity.complete(37),
       decisions: const MetricResultEntity(
         value: 4,
         quality: DataQuality.partial,
@@ -42,6 +43,8 @@ void main() {
     expect(table, contains('42s'));
     expect(table, contains('2.3'));
     expect(table, contains('2026-10-20 switches/h: without agent-b'));
+    expect(table, contains('Prompts'));
+    expect(table, contains('37'));
     expect(table, contains('Decisions'));
     expect(table, contains('4*'));
     expect(table, contains('11'));

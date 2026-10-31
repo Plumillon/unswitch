@@ -23,6 +23,7 @@ PaceEntity pace({
   activeTime: Duration(minutes: minutes),
   switchesPerHour: MetricResultEntity.complete(perHour),
   openSessions: open,
+  prompts: const MetricResultEntity.complete(12),
   decisions: MetricResultEntity.complete(decisions),
 );
 
@@ -74,6 +75,7 @@ void main() {
       [
         'Your pace today',
         '3 switches an hour, about one every 20 min',
+        '12 prompts sent today',
         '4 decisions asked today',
         '2 sessions open',
       ],
@@ -133,6 +135,7 @@ void main() {
           activeTime: const Duration(minutes: 10),
           switchesPerHour: const MetricResultEntity.complete(0),
           openSessions: 1,
+          prompts: const MetricResultEntity.complete(12),
           decisions: const MetricResultEntity(
             value: 2,
             quality: DataQuality.partial,

@@ -79,6 +79,7 @@ void main() {
         activeTime: Duration(hours: 1),
         switchesPerHour: MetricResultEntity.complete(2),
         openSessions: 1,
+        prompts: MetricResultEntity.complete(12),
         decisions: MetricResultEntity.complete(0),
       );
       queueUseCase.controller.add(queue);

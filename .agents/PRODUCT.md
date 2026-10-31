@@ -46,6 +46,7 @@ interruptions raise stress and frustration (Mark, Gudith, Klocke, CHI 2008; Iqba
 | Menu-bar glyph | Three states: resting ◯, something ready ◉, overloaded ◈ (wins). Template image, so it follows the system tint. No number, no colour, no badge, no animation | `app/assets/tray/`, `MenuFormatter` |
 | Waiting sessions | **Never listed** (menu or dashboard), decided 2026-10-27: a list of what is ready invites switching, the opposite of the product. Only the glyph says something is ready | `MenuFormatter`, `NowView` |
 | Menu, pace section | Shown only in the menu. Before 30 min of activity: "Too early to tell". A figure that crosses a study reference comes with the study and a permission line ("Slower is fine: agents can wait") | `MenuFormatter._pace` |
+| Prompts sent today | A plain count in the pace section ("12 prompts sent today"), in Today and in `unswitch report`, with no study reference: the person asked for it (2026-10-31). Only prompts the person typed: an agent's own turns (Claude Code `source` other than `user`, Codex subagents) are not counted | `MenuFormatter._prompts`, `DailyReportBuilder` |
 | Decisions asked today | A plain count in the pace section ("4 decisions asked today"), with no study reference. The one figure shown without one: the person chose it (2026-10-26), knowing no study gives it a reference point | `MenuFormatter._decisions` |
 | Never | Pop-ups, sounds, live counters, timers, streaks, scores, red. The only messages are the overload warning in the chat and its system notification (section 3b), at most once an hour | review checklist |
 
@@ -60,6 +61,7 @@ Source: `PaceEntity` and `PaceReference` in `packages/core/lib/src/domain/entiti
 |---|---|---|---|
 | Switches per hour, today | "7 switches an hour, about one every 8 min" | Programmers took 10 to 15 min to resume an interrupted task (Parnin and Rugaber, Software Quality Journal, 2011). Flagged when the average time between switches is under 10 min (the lower bound, so it errs towards not flagging) | Our inference: switching faster than that leaves each task less time than resuming takes. The study did not measure AI agents |
 | Sessions open now | "4 sessions open" | 3 concurrent sessions was the most common setup among 14 developers (Long et al., ParallelPilot, 2026). Mentioned when more than 3 are open | What is usual, not what is healthy: no study we know of sets a safe number |
+| Prompts sent today | "12 prompts sent today" | None | A count of `human.input`, shown plainly by choice (section 2) |
 | Decisions asked today | "4 decisions asked today" | None | A count of `agent.needs_input`, shown plainly by choice (section 2) |
 
 A session is **open** from its first event until `session.end`, unless silent for 12 hours (its

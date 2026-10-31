@@ -93,6 +93,18 @@ void main() {
       },
     );
 
+    test('prompts: only agents that report them, the others named', () async {
+      final report = await reportOf(mixed, adapters);
+      final byAgent = {for (final b in report.byAgent) b.agent: b};
+
+      // agent-a typed 4 prompts; agent-b reports no human.input.
+      expect(report.prompts.value, 4);
+      expect(report.prompts.quality, DataQuality.partial);
+      expect(report.prompts.excludedAgents, ['agent-b']);
+      expect(byAgent['agent-a']!.prompts.value, 4);
+      expect(byAgent['agent-b']!.prompts.value, isNull);
+    });
+
     test('per-agent breakdown leaves the lacking agent blank', () async {
       final report = await reportOf(mixed, adapters);
       final byAgent = {for (final b in report.byAgent) b.agent: b};

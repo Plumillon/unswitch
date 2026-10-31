@@ -5,6 +5,7 @@ class AgentBreakdownEntity {
   final MetricResultEntity<double> switchesPerHour;
   final MetricResultEntity<LatencyEntity> responseLatency;
   final MetricResultEntity<ConcurrencyEntity> concurrentSessions;
+  final MetricResultEntity<int> prompts;
   final MetricResultEntity<int> decisions;
   final MetricResultEntity<int> finished;
 
@@ -13,6 +14,7 @@ class AgentBreakdownEntity {
     required this.switchesPerHour,
     required this.responseLatency,
     required this.concurrentSessions,
+    required this.prompts,
     required this.decisions,
     required this.finished,
   });
@@ -26,6 +28,9 @@ class DailyReportEntity {
   final MetricResultEntity<double> switchesPerHour;
   final MetricResultEntity<LatencyEntity> responseLatency;
   final MetricResultEntity<ConcurrencyEntity> concurrentSessions;
+
+  /// Prompts the person typed (`human.input`): never the agents' own turns.
+  final MetricResultEntity<int> prompts;
 
   /// Times an agent asked for a decision (`agent.needs_input`).
   final MetricResultEntity<int> decisions;
@@ -42,6 +47,7 @@ class DailyReportEntity {
     required this.switchesPerHour,
     required this.responseLatency,
     required this.concurrentSessions,
+    required this.prompts,
     required this.decisions,
     required this.finished,
     required this.fatigue,

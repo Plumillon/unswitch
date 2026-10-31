@@ -125,6 +125,7 @@ class MenuFormatter {
     return [
       const MenuLine('Your pace today'),
       ..._switches(pace),
+      ?_prompts(pace.prompts),
       ?_decisions(pace.decisions),
       MenuLine(
         pace.openSessions == 1
@@ -170,6 +171,21 @@ class MenuFormatter {
   MenuLine? _action(LoadEntity load) {
     final action = const LoadGuideFormatter().action(load);
     return action == null ? null : MenuLine(action);
+  }
+
+  /// A plain count, like decisions: no study gives it a reference.
+  MenuLine? _prompts(MetricResultEntity<int> prompts) {
+    final count = prompts.value;
+    if (count == null) return null;
+    final without = prompts.excludedAgents.isEmpty
+        ? ''
+        : ' (without ${prompts.excludedAgents.join(', ')})';
+    final label = switch (count) {
+      0 => 'No prompts sent today',
+      1 => '1 prompt sent today',
+      _ => '$count prompts sent today',
+    };
+    return MenuLine('$label$without');
   }
 
   /// A plain count, by the person's choice: no study gives it a reference.

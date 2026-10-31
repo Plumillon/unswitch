@@ -49,6 +49,7 @@ class WatchTodayPaceUseCase extends StreamUseCase<Duration, PaceEntity> {
         activeTime: report.activeTime,
         switchesPerHour: report.switchesPerHour,
         openSessions: sessions.openSessionsAt(now.toUtc()),
+        prompts: report.prompts,
         decisions: report.decisions,
       );
     }

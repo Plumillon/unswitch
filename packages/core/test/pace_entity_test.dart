@@ -6,6 +6,7 @@ PaceEntity pace({required int minutes, double? perHour, int open = 1}) =>
       activeTime: Duration(minutes: minutes),
       switchesPerHour: MetricResultEntity.complete(perHour),
       openSessions: open,
+      prompts: const MetricResultEntity.complete(12),
       decisions: const MetricResultEntity.complete(0),
     );
 
