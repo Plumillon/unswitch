@@ -20,6 +20,9 @@ class TodayNotifier extends Notifier<DailyReportEntity?> {
     return null;
   }
 
+  /// Rebuilds now, after the person recorded something.
+  Future<void> refresh() => _refresh(force: true);
+
   Future<void> _refresh({bool force = false}) async {
     final now = DateTime.now();
     final last = _lastBuilt;

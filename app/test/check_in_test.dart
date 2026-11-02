@@ -1,0 +1,97 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:unswitch_app/core/di/use_case_providers.dart';
+import 'package:unswitch_app/presentation/notifiers/check_in_notifier.dart';
+import 'package:unswitch_app/presentation/notifiers/today_notifier.dart';
+import 'package:unswitch_app/presentation/ui/check_in_card.dart';
+import 'package:unswitch_core/unswitch_core.dart';
+
+import 'support/fakes.dart';
+
+const MetricResultEntity<int> _none = MetricResultEntity.complete(0);
+
+DailyReportEntity report({List<String> agents = const ['a'], int? fatigue}) =>
+    DailyReportEntity(
+      day: DateTime(2026, 11, 2),
+      activeAgents: agents,
+      activeTime: const Duration(hours: 5),
+      switchesPerHour: const MetricResultEntity.complete(4),
+      responseLatency: const MetricResultEntity.complete(null),
+      concurrentSessions: const MetricResultEntity.complete(null),
+      prompts: _none,
+      decisions: _none,
+      finished: _none,
+      fatigue: fatigue,
+      byAgent: const [],
+    );
+
+/// Never touches the real data folder.
+class _Fatigue implements FatigueRepository {
+  final List<FatigueEntryEntity> entries = [];
+
+  @override
+  Future<void> append(FatigueEntryEntity entry) async => entries.add(entry);
+
+  @override
+  Future<List<FatigueEntryEntity>> readAll() async => entries;
+}
+
+class _Today extends TodayNotifier {
+  final _Fatigue fatigue;
+  _Today(this.fatigue);
+
+  @override
+  DailyReportEntity? build() => report();
+
+  @override
+  Future<void> refresh() async =>
+      state = report(fatigue: fatigue.entries.lastOrNull?.score);
+}
+
+void main() {
+  final evening = DateTime(2026, 11, 2, 18);
+
+  test('offered once a day, at its end, while active and unanswered', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final checkIn = container.read(checkInNotifierProvider.notifier);
+
+    expect(checkIn.isOffered(report(), evening), isTrue);
+    expect(checkIn.isOffered(report(), DateTime(2026, 11, 2, 16, 59)), isFalse);
+    expect(checkIn.isOffered(report(fatigue: 3), evening), isFalse);
+    expect(checkIn.isOffered(report(agents: const []), evening), isFalse);
+    expect(checkIn.isOffered(null, evening), isFalse);
+
+    checkIn.notNow(evening);
+    expect(checkIn.isOffered(report(), evening), isFalse);
+    // The next day, it is offered again.
+    expect(checkIn.isOffered(report(), DateTime(2026, 11, 3, 18)), isTrue);
+  });
+
+  testWidgets('one click records the score, then the card goes', (
+    tester,
+  ) async {
+    final fatigue = _Fatigue();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayNotifierProvider.overrideWith(() => _Today(fatigue)),
+          recordFatigueUseCaseProvider.overrideWithValue(
+            RecordFatigueUseCase(SilentLogger(), fatigue, FixedTestClock()),
+          ),
+        ],
+        child: MaterialApp(
+          home: Scaffold(body: CheckInCard(now: () => evening)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('How tired do you feel right now?'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('check-in-3')));
+    await tester.pumpAndSettle();
+    expect(fatigue.entries.single.score, 3);
+    expect(find.byKey(const ValueKey('check-in')), findsNothing);
+  });
+}

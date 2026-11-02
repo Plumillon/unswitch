@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../formatters/dashboard_formatter.dart';
 import '../notifiers/attention_notifier.dart';
 import '../notifiers/today_notifier.dart';
+import 'check_in_card.dart';
 import 'load_card.dart';
 import 'palette.dart';
 
@@ -28,6 +29,7 @@ class NowView extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        const CheckInCard(),
         const LoadCard(),
         const SizedBox(height: 16),
         Text('Today', style: ink(15, weight: FontWeight.w600)),

@@ -5,7 +5,8 @@ import 'package:unswitch_core/data.dart';
 
 import '../../data/data_sources/login_item_data_source.dart';
 
-/// The app only reads the data folder; `unswitch` is its only writer.
+/// `unswitch` is the only writer of `events.jsonl`; the app writes only the
+/// person's own inputs (settings, the test warning, fatigue scores).
 final fileDataSourceProvider = Provider<FileDataSource>(
   (ref) => FileDataSource(FileDataSource.defaultFolder(Platform.environment)),
 );

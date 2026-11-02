@@ -164,7 +164,7 @@ what it never shows, is in [.agents/PRODUCT.md](.agents/PRODUCT.md), sections 2 
 
 ```bash
 unswitch ingest <agent> <native-event>   # payload on stdin; used by hooks, silent, always exits 0
-unswitch fatigue <1-5>                   # end-of-day fatigue
+unswitch fatigue <1-5>                   # end-of-day fatigue (the app also asks, from 17:00)
 unswitch load                            # the live load indicator: steady, stretched, overloaded
 unswitch report [--days N] [--by-agent]  # daily table, default 7 days
 ```

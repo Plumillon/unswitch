@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../notifiers/app_tab_notifier.dart';
 import '../notifiers/window_mode_notifier.dart';
 import '../window/app_window.dart';
+import 'check_in_card.dart';
 import 'load_card.dart';
 import 'palette.dart';
 
@@ -52,7 +53,7 @@ class _GlanceViewState extends ConsumerState<GlanceView> {
           const SizedBox(height: 24),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 12),
-            child: LoadCard(),
+            child: Column(children: [CheckInCard(), LoadCard()]),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),

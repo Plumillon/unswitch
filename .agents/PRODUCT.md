@@ -246,7 +246,7 @@ Source: `AttentionMetrics`, `SessionSpan`, `BuildDailyReportsUseCase`.
 | **Concurrent sessions** | Sessions open in the same fixed 10-minute window: max, and average over windows with at least one open session. Open has the same meaning as in the menu (section 3): until `session.end`, or 12 hours after the last event, never later than now. A session opened on an earlier day counts, clipped to the day | `session.start` and `session.end` |
 | **Decisions** | Count of `agent.needs_input`: the agent was blocked on the person (permission, question, MCP input request) | `agent.needs_input` |
 | **Finished** | Count of `agent.done`: the agent finished its turn | `agent.done` |
-| **Fatigue** | The day's last `unswitch fatigue` score, blank if none | (none) |
+| **Fatigue** | The day's last score, from the app's check-in or `unswitch fatigue`, blank if none | (none) |
 
 Definitions the brief left open, decided here:
 - **Active time is not open time.** For active time, a session spans from its first to its last
@@ -278,10 +278,16 @@ Known measurement limits:
 - First-run screen: one Set up click (connect all, allow notifications), then how to read it on an
   example card (four short notes); optional test. App icon, release script
   (Developer ID signing, notarization, DMG)
+- End-of-day check-in in the app (decided 2026-11-02): "How tired do you feel right now?", 1 (fresh)
+  to 5 (exhausted), at the top of the panel and the Now tab, once a day from 17:00 (a convention,
+  not a study figure) once the person was active, until answered or "Not now". Self-report stays
+  the source: Unswitch cannot infer fatigue from prompt timing, and keystroke data is ruled out
+  (privacy). Known limit: self-reports can miss fatigue (Purto et al., Frontiers in
+  Neuroergonomics, 2024: Samn-Perelli and a reaction-time test did not correlate, r = -0.03)
 
 ### Next, from the spec
-Resume note (one line typed by the person when leaving a task), focus blocks, an end-of-day
-check-in in the app (fatigue 1 to 5) instead of the CLI.
+Resume note (one line typed by the person when leaving a task), focus blocks. Later: use behaviour
+to choose when to ask about fatigue, and compare the answers with the person's own patterns.
 
 ### Later
 Windows (`%USERPROFILE%\.unswitch\`, never under AppData), more adapters, an MCP server.

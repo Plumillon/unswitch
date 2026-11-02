@@ -280,9 +280,7 @@ class DashboardFormatter {
       TodayFigure(
         value: report.fatigue == null ? '-' : '${report.fatigue} / 5',
         label: 'Fatigue',
-        note: report.fatigue == null
-            ? 'record it with: unswitch fatigue 1-5'
-            : null,
+        note: report.fatigue == null ? 'asked once a day, from 17:00' : null,
       ),
     ];
   }
