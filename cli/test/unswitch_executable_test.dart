@@ -129,6 +129,52 @@ void main() {
     expect((report.stdout as String).trim().split('\n').last, endsWith('3'));
   });
 
+  test('fatigue for a forgotten day; never a day to come', () async {
+    final environment = {'UNSWITCH_HOME': '${work.path}/h5'};
+    final today = DateTime.now();
+    String date(DateTime d) =>
+        '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}';
+    final yesterday = date(DateTime(today.year, today.month, today.day - 1));
+    final tomorrow = date(DateTime(today.year, today.month, today.day + 1));
+
+    final past = await run([
+      'fatigue',
+      '2',
+      '--day',
+      yesterday,
+    ], environment: environment);
+    expect(past.exitCode, 0);
+    expect(past.stdout, contains('recorded for $yesterday'));
+    expect(
+      (await run([
+        'fatigue',
+        '2',
+        '--day',
+        tomorrow,
+      ], environment: environment)).exitCode,
+      64,
+    );
+    expect(
+      (await run([
+        'fatigue',
+        '2',
+        '--day',
+        'yesterday',
+      ], environment: environment)).exitCode,
+      64,
+    );
+
+    final report = await run([
+      'report',
+      '--days',
+      '2',
+    ], environment: environment);
+    final row = (report.stdout as String)
+        .split('\n')
+        .firstWhere((l) => l.startsWith(yesterday));
+    expect(row.trim(), endsWith('2'));
+  });
+
   test(
     'a permission answer is recorded once, not once per tool call',
     () async {

@@ -183,10 +183,14 @@ class DailyReportBuilder {
   }
 
   /// The day's last recorded score.
+  /// The day's last recorded score, in the order recorded: a correction
+  /// (even for a past day) wins over what was there.
   int? _fatigueOf(DateTime day, List<FatigueEntryEntity> entries) {
-    final ofDay = entries.where((e) => dayOf(e.timestamp) == day).toList()
-      ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
-    return ofDay.isEmpty ? null : ofDay.last.score;
+    int? score;
+    for (final entry in entries) {
+      if (dayOf(entry.timestamp) == day) score = entry.score;
+    }
+    return score;
   }
 }
 

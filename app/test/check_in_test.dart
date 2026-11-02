@@ -5,6 +5,7 @@ import 'package:unswitch_app/core/di/use_case_providers.dart';
 import 'package:unswitch_app/presentation/notifiers/check_in_notifier.dart';
 import 'package:unswitch_app/presentation/notifiers/today_notifier.dart';
 import 'package:unswitch_app/presentation/ui/check_in_card.dart';
+import 'package:unswitch_app/presentation/ui/fatigue_dialog.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
 import 'support/fakes.dart';
@@ -93,5 +94,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(fatigue.entries.single.score, 3);
     expect(find.byKey(const ValueKey('check-in')), findsNothing);
+  });
+
+  testWidgets('a forgotten day can be recorded, and corrected', (tester) async {
+    final fatigue = _Fatigue();
+    final clock = FixedTestClock();
+    tester.view.physicalSize = const Size(900, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayNotifierProvider.overrideWith(() => _Today(fatigue)),
+          recordFatigueUseCaseProvider.overrideWithValue(
+            RecordFatigueUseCase(SilentLogger(), fatigue, clock),
+          ),
+          getDailyFatigueUseCaseProvider.overrideWithValue(
+            GetDailyFatigueUseCase(SilentLogger(), fatigue, clock),
+          ),
+        ],
+        child: const MaterialApp(home: Scaffold(body: FatigueDialog())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Yesterday'), findsOneWidget);
+
+    // Yesterday: 2, then corrected to 4.
+    await tester.tap(find.byKey(const ValueKey('fatigue-1-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('fatigue-1-4')));
+    await tester.pumpAndSettle();
+
+    final today = DailyReportBuilder.dayOf(clock.now());
+    final yesterday = DateTime(today.year, today.month, today.day - 1);
+    expect(
+      fatigue.entries.map(
+        (e) => (DailyReportBuilder.dayOf(e.timestamp), e.score),
+      ),
+      [(yesterday, 2), (yesterday, 4)],
+    );
+    expect(
+      await GetDailyFatigueUseCase(
+        SilentLogger(),
+        fatigue,
+        clock,
+      ).call(param: 2),
+      [(today, null), (yesterday, 4)],
+    );
   });
 }

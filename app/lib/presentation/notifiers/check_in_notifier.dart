@@ -32,7 +32,9 @@ class CheckInNotifier extends Notifier<DateTime?> {
   /// False when the score could not be recorded.
   Future<bool> record(int score) async {
     try {
-      await ref.read(recordFatigueUseCaseProvider).execute(param: score);
+      await ref
+          .read(recordFatigueUseCaseProvider)
+          .execute(param: RecordFatigueInput(score));
     } catch (_) {
       return false;
     }

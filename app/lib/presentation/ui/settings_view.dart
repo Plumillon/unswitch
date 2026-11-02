@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
+import '../notifiers/fatigue_notifier.dart';
 import '../notifiers/settings_notifier.dart';
 import 'agents_section.dart';
+import 'fatigue_dialog.dart';
 import 'palette.dart';
 
 /// The person's rules, each with the study that suggested its default.
@@ -219,6 +221,17 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               });
             },
             child: const Text('Send a test warning to my next prompt'),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            key: const ValueKey('record-fatigue'),
+            onPressed: () {
+              ref.read(fatigueNotifierProvider.notifier).load();
+              FatigueDialog.show(context);
+            },
+            child: const Text('Record fatigue, today or a past day…'),
           ),
         ),
         for (final MapEntry(key: agent, value: canWarn)

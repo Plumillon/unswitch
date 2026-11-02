@@ -246,7 +246,7 @@ Source: `AttentionMetrics`, `SessionSpan`, `BuildDailyReportsUseCase`.
 | **Concurrent sessions** | Sessions open in the same fixed 10-minute window: max, and average over windows with at least one open session. Open has the same meaning as in the menu (section 3): until `session.end`, or 12 hours after the last event, never later than now. A session opened on an earlier day counts, clipped to the day | `session.start` and `session.end` |
 | **Decisions** | Count of `agent.needs_input`: the agent was blocked on the person (permission, question, MCP input request) | `agent.needs_input` |
 | **Finished** | Count of `agent.done`: the agent finished its turn | `agent.done` |
-| **Fatigue** | The day's last score, from the app's check-in or `unswitch fatigue`, blank if none | (none) |
+| **Fatigue** | The day's last recorded score (check-in, the Fatigue tile, Settings, or `unswitch fatigue`), blank if none | (none) |
 
 Definitions the brief left open, decided here:
 - **Active time is not open time.** For active time, a session spans from its first to its last
@@ -284,6 +284,9 @@ Known measurement limits:
   the source: Unswitch cannot infer fatigue from prompt timing, and keystroke data is ruled out
   (privacy). Known limit: self-reports can miss fatigue (Purto et al., Frontiers in
   Neuroergonomics, 2024: Samn-Perelli and a reaction-time test did not correlate, r = -0.03)
+- Fatigue by hand, any time (decided 2026-11-02): the Fatigue tile in Today and Settings open the
+  last 7 days, one click per score; `unswitch fatigue 3 --day 2026-10-30`. A day's score is its last
+  one recorded; a past day is stored at its last second; days to come are refused
 
 ### Next, from the spec
 Resume note (one line typed by the person when leaving a task), focus blocks. Later: use behaviour

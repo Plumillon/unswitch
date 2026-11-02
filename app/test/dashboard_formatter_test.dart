@@ -104,7 +104,8 @@ void main() {
       '90% within 2 min, 12 answers',
     );
     expect(figures['Sessions at once, max']!.note, 'average 2.8');
-    expect(figures['Fatigue']!.note, 'asked once a day, from 17:00');
+    expect(figures['Fatigue']!.note, 'click to record, any day');
+    expect(figures['Fatigue']!.editable, isTrue);
   });
 
   test('the pace between switches shows seconds under 2 minutes', () {

@@ -69,7 +69,15 @@ class TodayFigure {
   final String label;
   final String? note;
 
-  const TodayFigure({required this.value, required this.label, this.note});
+  /// The person can set it by clicking (fatigue).
+  final bool editable;
+
+  const TodayFigure({
+    required this.value,
+    required this.label,
+    this.note,
+    this.editable = false,
+  });
 }
 
 /// The words of the Now tab: the menu's figures, with their thresholds and
@@ -280,7 +288,10 @@ class DashboardFormatter {
       TodayFigure(
         value: report.fatigue == null ? '-' : '${report.fatigue} / 5',
         label: 'Fatigue',
-        note: report.fatigue == null ? 'asked once a day, from 17:00' : null,
+        note: report.fatigue == null
+            ? 'click to record, any day'
+            : 'click to change, any day',
+        editable: true,
       ),
     ];
   }

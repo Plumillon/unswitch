@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../formatters/dashboard_formatter.dart';
 import '../notifiers/attention_notifier.dart';
 import '../notifiers/today_notifier.dart';
+import '../notifiers/fatigue_notifier.dart';
 import 'check_in_card.dart';
+import 'fatigue_dialog.dart';
 import 'load_card.dart';
 import 'palette.dart';
 
@@ -45,34 +47,43 @@ class NowView extends ConsumerWidget {
             runSpacing: 12,
             children: [
               for (final figure in figures)
-                Container(
-                  width: 146,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: palette.gridline),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        figure.value,
-                        style: ink(20, weight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        figure.label,
-                        style: ink(12, color: palette.secondaryInk),
-                      ),
-                      if (figure.note != null) ...[
-                        const SizedBox(height: 4),
+                _FigureTile(
+                  figure: figure,
+                  onTap: figure.editable
+                      ? () {
+                          ref.read(fatigueNotifierProvider.notifier).load();
+                          FatigueDialog.show(context);
+                        }
+                      : null,
+                  child: Container(
+                    width: 146,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: palette.gridline),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          figure.note!,
-                          style: ink(11, color: palette.mutedInk),
+                          figure.value,
+                          style: ink(20, weight: FontWeight.w600),
                         ),
+                        const SizedBox(height: 2),
+                        Text(
+                          figure.label,
+                          style: ink(12, color: palette.secondaryInk),
+                        ),
+                        if (figure.note != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            figure.note!,
+                            style: ink(11, color: palette.mutedInk),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
             ],
@@ -80,4 +91,27 @@ class NowView extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// A Today figure; a settable one (fatigue) is clickable.
+class _FigureTile extends StatelessWidget {
+  final TodayFigure figure;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  const _FigureTile({
+    required this.figure,
+    required this.onTap,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) => onTap == null
+      ? child
+      : InkWell(
+          key: ValueKey('figure-${figure.label}'),
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          child: child,
+        );
 }
