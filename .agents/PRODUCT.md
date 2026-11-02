@@ -100,6 +100,8 @@ a walkthrough is too many clicks. So the Now tab is read at a glance, and explai
 - every term is defined where it shows: a one-line definition under each signal (a switch is a
   prompt in another session than the last one; a break is 5 min or more without a prompt; an open
   session is started and not closed), and each level's meaning on hovering its name;
+- prompts per hour sit under the scales as a plain figure (decided 2026-11-02): no scale, no
+  level, no signal, since no study gives a threshold;
 - clicking a signal opens why it matters, with its study (Parnin and Rugaber 2011, UK HSE, Cowan
   2001). No sentence goes beyond what its study says.
 

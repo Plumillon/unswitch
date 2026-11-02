@@ -51,6 +51,21 @@ void main() {
     expect(load.switchesPerHour, closeTo(4, 0.01));
   });
 
+  test('prompts per hour: typed prompts only, never a signal', () {
+    // 5 prompts in one session over 60 minutes, then an agent's turns.
+    final load = assess([
+      ...prompts(span: 60, every: 15, sessions: 1),
+      at(10, EventType.agentDone, 's0'),
+      at(5, EventType.agentWorking, 's0'),
+      // An agent that cannot report prompts is not counted.
+      at(30, EventType.humanInput, 'x', agent: 'agent-b'),
+    ]);
+    expect(load.prompts, 5);
+    expect(load.promptsPerHour, closeTo(5, 0.01));
+    expect(load.switches, 0);
+    expect(load.level, LoadLevel.steady);
+  });
+
   test('stretched: a switch every 8 minutes, with breaks', () {
     final load = assess(prompts(span: 56, every: 8));
     expect(load.signals, {LoadSignal.fastSwitching});

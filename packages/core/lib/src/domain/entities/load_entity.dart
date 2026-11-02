@@ -16,6 +16,11 @@ class LoadEntity {
   final Duration observed;
   final int switches;
   final double switchesPerHour;
+
+  /// Prompts the person typed over the window, and their rate. A plain
+  /// figure: no study gives it a threshold, so no signal comes from it.
+  final int prompts;
+  final double promptsPerHour;
   final int openSessions;
 
   /// The longest gap between the person's prompts over the window; null until
@@ -37,6 +42,8 @@ class LoadEntity {
     required this.switches,
     required this.switchesPerHour,
     required this.openSessions,
+    this.prompts = 0,
+    this.promptsPerHour = 0,
     this.longestGap,
     this.excludedAgents = const [],
   });

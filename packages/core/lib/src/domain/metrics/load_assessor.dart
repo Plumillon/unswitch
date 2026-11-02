@@ -69,6 +69,8 @@ class LoadAssessor {
         .fold<int>(0, (sum, count) => sum + count);
     final minutes = observed.inSeconds / Duration.secondsPerMinute;
     final perHour = minutes <= 0 ? 0.0 : switches * 60 / minutes;
+    final prompts = inputs.where((e) => e.type == EventType.humanInput).length;
+    final promptsPerHour = minutes <= 0 ? 0.0 : prompts * 60 / minutes;
 
     final meaningful =
         observed >= Duration(minutes: settings.minimumActiveMinutes);
@@ -81,6 +83,8 @@ class LoadAssessor {
         observed: observed,
         switches: switches,
         switchesPerHour: perHour,
+        prompts: prompts,
+        promptsPerHour: promptsPerHour,
         openSessions: openSessions,
         excludedAgents: excluded,
       );
@@ -114,6 +118,8 @@ class LoadAssessor {
       observed: observed,
       switches: switches,
       switchesPerHour: perHour,
+      prompts: prompts,
+      promptsPerHour: promptsPerHour,
       openSessions: openSessions,
       longestGap: longestGap,
       excludedAgents: excluded,

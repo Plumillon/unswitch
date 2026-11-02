@@ -85,6 +85,9 @@ void main() {
     // The headline and the legend.
     expect(find.text('Overloaded'), findsNWidgets(2));
     expect(find.text('36.0 an hour'), findsOneWidget);
+    // Prompts per hour: a plain figure, no scale.
+    expect(find.byKey(const ValueKey('load-prompts')), findsOneWidget);
+    expect(find.text('Prompts'), findsOneWidget);
     expect(
       find.text('Pick one session. The others can wait 10 minutes.'),
       findsOneWidget,

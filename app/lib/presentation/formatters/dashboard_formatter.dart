@@ -218,10 +218,19 @@ class DashboardFormatter {
       ? '${value.round()}'
       : value.toStringAsFixed(1);
 
+  /// The prompt rate: a plain figure, with no scale since no study gives it
+  /// a threshold.
+  ({String value, String detail}) prompts(LoadEntity load) => (
+    value: '${load.promptsPerHour.toStringAsFixed(1)} an hour',
+    detail:
+        '${load.prompts} typed in the last ${load.observed.inMinutes} min, '
+        'all agents. No threshold: no study gives one.',
+  );
+
   String? excluded(LoadEntity? load) {
     if (load == null || load.excludedAgents.isEmpty) return null;
-    return 'Switches counted without ${load.excludedAgents.join(', ')}: '
-        'they cannot report your prompts.';
+    return 'Switches and prompts counted without '
+        '${load.excludedAgents.join(', ')}: they cannot report your prompts.';
   }
 
   List<TodayFigure> today(DailyReportEntity? report, PaceEntity? pace) {

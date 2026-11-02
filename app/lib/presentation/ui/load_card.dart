@@ -74,6 +74,7 @@ class LoadCard extends ConsumerWidget {
           const SizedBox(height: 4),
           for (final row in format.signals(load))
             _SignalTile(row: row, palette: palette, format: format),
+          _PromptsRow(figure: format.prompts(load), palette: palette),
         ],
         if (excluded != null)
           Text(excluded, style: ink(11, color: palette.mutedInk)),
@@ -117,6 +118,49 @@ class _LevelMark extends StatelessWidget {
     style: TextStyle(
       fontSize: 22,
       color: level == null ? palette.mutedInk : palette.levels[level],
+    ),
+  );
+}
+
+/// Prompts per hour: shown as is, without a scale or a level.
+class _PromptsRow extends StatelessWidget {
+  final ({String value, String detail}) figure;
+  final UnswitchPalette palette;
+
+  const _PromptsRow({required this.figure, required this.palette});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: const ValueKey('load-prompts'),
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Prompts',
+                style: TextStyle(color: palette.ink, fontSize: 13),
+              ),
+            ),
+            Text(
+              figure.value,
+              style: TextStyle(
+                color: palette.ink,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            // Lines up with the signals' info icons.
+            const SizedBox(width: 21),
+          ],
+        ),
+        Text(
+          figure.detail,
+          style: TextStyle(color: palette.mutedInk, fontSize: 11),
+        ),
+      ],
     ),
   );
 }
