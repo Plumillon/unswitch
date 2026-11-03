@@ -37,6 +37,20 @@ notarize() {
 make app
 mkdir -p "$out"
 
+# Every binary must run on the macOS the app declares, or an older Mac
+# gets a vague launch failure (error -10810) instead of a clear message.
+declared="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Contents/Info.plist")"
+for binary in "$app/Contents/MacOS/Unswitch" "$app/Contents/Helpers/unswitch" \
+  "$app"/Contents/Frameworks/*.framework/Versions/A/*; do
+  [ -f "$binary" ] && [ -x "$binary" ] || continue
+  needed="$(otool -arch arm64 -l "$binary" | awk '/LC_BUILD_VERSION/{f=1} f&&/minos/{print $2; exit}')"
+  [ -z "$needed" ] && continue
+  if [ "$(printf '%s\n%s\n' "$declared" "$needed" | sort -V | tail -1)" != "$declared" ]; then
+    echo "$binary needs macOS $needed, but the app declares $declared" >&2
+    exit 1
+  fi
+done
+
 # Inside out: nested code first, the app last. No --deep (Apple advises
 # signing each piece).
 sign --entitlements tool/helper.entitlements "$app/Contents/Helpers/unswitch"

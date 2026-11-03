@@ -22,7 +22,7 @@ Product rules: [.agents/PRODUCT.md](.agents/PRODUCT.md). Architecture:
 
 ## Requirements
 
-- macOS
+- macOS 14 or later to run the app (the bundled `unswitch` needs it); building needs a current Xcode
 - Flutter 3.47 or later (ships Dart 3.13), Xcode for the app
 - At least one supported agent: Claude Code, the Codex CLI (a version with hooks: the Homebrew
   0.46.0 has none) or Cursor
