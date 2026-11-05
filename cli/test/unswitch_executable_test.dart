@@ -460,4 +460,55 @@ void main() {
       expect(prompts(), hasLength(40));
     });
   });
+
+  test('diagnose: hooks and transcript structure, never any text', () async {
+    final home = Directory('${work.path}/diag')..createSync(recursive: true);
+    final env = {'UNSWITCH_HOME': '${home.path}/data'};
+    final jsonl = File('${home.path}/rollout.jsonl');
+    final text = File('${home.path}/chat.txt');
+    expect((await run(['diagnose', 'start'], environment: env)).exitCode, 0);
+    final now = DateTime.now().toUtc().add(const Duration(seconds: 1));
+    jsonl.writeAsStringSync(
+      '${jsonEncode({
+        'timestamp': now.toIso8601String(),
+        'type': 'event_msg',
+        'payload': {'type': 'user_message', 'kind': 'plain', 'message': 'SECRET one'},
+      })}\n',
+    );
+    text.writeAsStringSync('user: SECRET two\nassistant: SECRET three\n');
+    for (final (agent, path) in [
+      ('codex', jsonl.path),
+      ('cursor', text.path),
+    ]) {
+      final payload = File('${home.path}/$agent.json')
+        ..writeAsStringSync(
+          jsonEncode({
+            'session_id': 'abc123',
+            'turn_id': 'turn_1',
+            'hook_event_name': 'UserPromptSubmit',
+            'transcript_path': path,
+            'prompt': 'SECRET four',
+            'loop_count': 1,
+          }),
+        );
+      await run(
+        ['ingest', agent, 'UserPromptSubmit'],
+        stdinFile: payload.path,
+        environment: env,
+      );
+    }
+    final report =
+        (await run(['diagnose', 'report'], environment: env)).stdout as String;
+    expect(report, contains('HOOK codex UserPromptSubmit'));
+    expect(report, contains('"turn_id":"turn_1"'));
+    expect(report, contains('"loop_count":1'));
+    expect(report, contains('payload.type=user_message'));
+    expect(report, contains('payload.kind=plain'));
+    expect(report, contains('text tag=user'));
+    expect(report, contains('text tag=assistant'));
+    expect(report, isNot(contains('SECRET')));
+
+    expect((await run(['diagnose', 'stop'], environment: env)).exitCode, 0);
+    expect(Directory('${home.path}/data/diagnose').existsSync(), isFalse);
+  });
 }

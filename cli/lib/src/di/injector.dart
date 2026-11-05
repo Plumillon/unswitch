@@ -6,6 +6,7 @@ import 'package:unswitch_core/data.dart';
 
 import '../presentation/loggers.dart';
 import '../presentation/system_clock.dart';
+import '../data/diagnostics_data_source.dart';
 
 /// Composition root: the only place that knows every layer.
 class Injector {
@@ -25,25 +26,32 @@ class Injector {
   FatigueRepository _fatigueRepository() =>
       FatigueRepositoryImpl(_fileDataSource, const FatigueEntryMapper());
 
-  RecordAgentSignalUseCase recordAgentSignalUseCase() =>
-      RecordAgentSignalUseCase(
-        _logger,
-        AgentSignalRepositoryImpl(
-          StdinDataSource(),
-          TranscriptDataSource(
-            FileDataSource.defaultFolder(Platform.environment),
-          ),
-          adapters,
-          const AgentSignalMapper(),
-          Platform.environment,
-        ),
-        _eventRepository(),
-        PendingDecisionRepositoryImpl(
-          _fileDataSource,
-          const PendingDecisionMapper(),
-        ),
-        _clock,
-      );
+  late final DiagnosticsDataSource diagnostics = DiagnosticsDataSource(
+    FileDataSource.defaultFolder(Platform.environment),
+  );
+
+  /// [agent] and [nativeEvent]: noted while `unswitch diagnose` is on.
+  RecordAgentSignalUseCase recordAgentSignalUseCase([
+    String agent = '',
+    String nativeEvent = '',
+  ]) => RecordAgentSignalUseCase(
+    _logger,
+    AgentSignalRepositoryImpl(
+      diagnostics.isOn
+          ? DiagnosingStdinDataSource(diagnostics, agent, nativeEvent)
+          : StdinDataSource(),
+      TranscriptDataSource(FileDataSource.defaultFolder(Platform.environment)),
+      adapters,
+      const AgentSignalMapper(),
+      Platform.environment,
+    ),
+    _eventRepository(),
+    PendingDecisionRepositoryImpl(
+      _fileDataSource,
+      const PendingDecisionMapper(),
+    ),
+    _clock,
+  );
 
   RecordFatigueUseCase recordFatigueUseCase() =>
       RecordFatigueUseCase(_logger, _fatigueRepository(), _clock);

@@ -106,6 +106,23 @@ which is why Unswitch no longer ships one.
 - Cursor also runs Claude Code's hooks; the Claude Code adapter ignores those calls, so a Cursor
   session is counted once.
 
+### Testing Codex and Cursor prompt counting
+
+Claude Code's prompts are counted from its transcript, which says who sent each message. Codex and
+Cursor still count from their prompt hook, which may also fire for turns the agent starts on its
+own (Cursor: a `stop` hook's `followup_message` is "automatically submitted as the next user
+message") or miss messages sent during a turn. To find out, a tester runs:
+
+```bash
+unswitch diagnose start    # notes how the agent reports prompts, never any text
+# in the agent: send a prompt, send one while it works, let something run in the background
+unswitch diagnose report   # prints hook calls and transcript structure; send this
+unswitch diagnose stop     # turns it off and deletes what it noted
+```
+
+The report holds times, event names, IDs, field names and short labels (`user_message`,
+`human`…), never the prompt, a message or a tool's content.
+
 ### How the hooks run (Claude Code)
 
 | Hook | Mode | Why |

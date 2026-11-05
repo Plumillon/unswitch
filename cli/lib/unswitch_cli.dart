@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'src/presentation/commands/connection_commands.dart';
+import 'src/presentation/commands/diagnose_command.dart';
 import 'src/presentation/commands/fatigue_command.dart';
 import 'src/presentation/commands/ingest_command.dart';
 import 'src/presentation/commands/load_command.dart';
@@ -18,6 +19,7 @@ Usage: unswitch <command>
   load                            The live load indicator (steady, stretched, overloaded).
   test-warning                    Show a test warning on your next prompt.
   report [--days N] [--by-agent]  Daily metrics.
+  diagnose start|report|stop      For testers: how an agent reports prompts (no text).
 ''';
 
 Future<int> runCli(List<String> arguments) async {
@@ -40,6 +42,8 @@ Future<int> runCli(List<String> arguments) async {
       return LoadCommand().run(rest);
     case 'report':
       return ReportCommand().run(rest);
+    case 'diagnose':
+      return DiagnoseCommand().run(rest);
     case '--help' || '-h' || 'help':
       stdout.write(usage);
       return 0;

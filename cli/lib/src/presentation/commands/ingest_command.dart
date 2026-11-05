@@ -28,12 +28,14 @@ class IngestCommand {
     if (arguments.length < 2) return;
     try {
       final injector = Injector(logger: SilentLogger());
-      final event = await injector.recordAgentSignalUseCase().execute(
-        param: RecordAgentSignalInput(
-          agent: arguments[0],
-          nativeEvent: arguments[1],
-        ),
-      );
+      final event = await injector
+          .recordAgentSignalUseCase(arguments[0], arguments[1])
+          .execute(
+            param: RecordAgentSignalInput(
+              agent: arguments[0],
+              nativeEvent: arguments[1],
+            ),
+          );
       // A prompt is a breakpoint: the only moment a warning may be shown.
       if (event?.type != EventType.humanInput) return;
       if (await injector.takeTestWarningUseCase().execute(
