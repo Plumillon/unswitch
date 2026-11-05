@@ -114,14 +114,17 @@ class ClaudeCodeAdapter implements AgentAdapter {
   /// Claude Code labels each message in its transcript with who sent it
   /// (`origin.kind`: `human`, or `task-notification`, `peer`… for turns it
   /// starts itself; checked 2026-11-05, Claude Code 2.1). Typed, queued and
-  /// Remote Control messages are all `human`. Older lines without `origin`
-  /// fall back to `promptSource`. Undocumented format: a line it cannot read
-  /// is not counted. Decodes the line (it holds the message) but keeps only
-  /// who, when, and which session.
+  /// Remote Control messages are all `human`. A message slipped into a
+  /// running turn is a `queued_command` attachment, labelled the same way.
+  /// Older lines without `origin` fall back to `promptSource`. Undocumented
+  /// format: a line it cannot read is not counted. Decodes the line (it holds
+  /// the message) but keeps only who, when, and which session.
   @override
   NativeSignalDto? mapTranscriptLine(String line) {
     final json = _decode(line);
-    if (json == null || json['type'] != 'user') return null;
+    if (json == null) return null;
+    if (json['type'] == 'attachment') return _queuedDuringTurn(json);
+    if (json['type'] != 'user') return null;
     if (json['isMeta'] == true ||
         json['isSidechain'] == true ||
         json['isCompactSummary'] == true) {
@@ -133,12 +136,30 @@ class ClaudeCodeAdapter implements AgentAdapter {
         : _personSources.contains(json['promptSource']);
     if (!byPerson) return null;
 
-    final sessionId = json['sessionId'];
-    final timestamp = DateTime.tryParse('${json['timestamp']}');
+    return _prompt(json['sessionId'], json['timestamp'], json['cwd']);
+  }
+
+  NativeSignalDto? _queuedDuringTurn(Map<String, Object?> json) {
+    final attachment = json['attachment'];
+    if (json['isSidechain'] == true ||
+        attachment is! Map ||
+        attachment['type'] != 'queued_command') {
+      return null;
+    }
+    final origin = attachment['origin'];
+    if (origin is! Map || origin['kind'] != 'human') return null;
+    return _prompt(
+      json['sessionId'],
+      attachment['timestamp'] ?? json['timestamp'],
+      json['cwd'],
+    );
+  }
+
+  NativeSignalDto? _prompt(Object? sessionId, Object? time, Object? cwd) {
+    final timestamp = DateTime.tryParse('$time');
     if (sessionId is! String || sessionId.isEmpty || timestamp == null) {
       return null;
     }
-    final cwd = json['cwd'];
     return NativeSignalDto(
       type: EventType.humanInput,
       agent: agent,

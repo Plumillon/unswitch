@@ -57,6 +57,7 @@ void main() {
         '2026-11-05T08:50:42.677Z',
         '2026-11-05T08:48:44.868Z',
         '2026-10-01T10:00:00.000Z', // an older line, without origin
+        '2026-11-05T09:13:16.544Z', // slipped into a running turn
       ]);
       for (final prompt in prompts) {
         expect(prompt.type, EventType.humanInput);
@@ -69,7 +70,9 @@ void main() {
       // Task notification, another session, a tool result, /clear, a
       // summary, the assistant's reply, a broken line.
       expect(mapped().sublist(2, 8), everyElement(isNull));
-      expect(mapped().last, isNull);
+      // A task notification slipped into a turn, another attachment, a
+      // broken line.
+      expect(mapped().sublist(mapped().length - 3), everyElement(isNull));
     });
 
     test('never carries the message', () {

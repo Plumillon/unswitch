@@ -7,4 +7,7 @@
 {"type":"user","isCompactSummary":true,"sessionId":"abc123","timestamp":"2026-11-05T08:01:00.000Z","message":{"role":"user","content":"Summary of the conversation"}}
 {"type":"assistant","sessionId":"abc123","timestamp":"2026-11-05T08:50:50.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Done"}]}}
 {"type":"user","promptSource":"typed","sessionId":"abc123","timestamp":"2026-10-01T10:00:00.000Z","message":{"role":"user","content":"An older line without origin"}}
+{"type":"attachment","attachment":{"type":"queued_command","prompt":"Sent while a turn ran","commandMode":"prompt","origin":{"kind":"human"},"timestamp":"2026-11-05T09:13:16.544Z","source_uuid":"u1"},"isSidechain":false,"sessionId":"abc123","timestamp":"2026-11-05T09:13:16.544Z","cwd":"/Users/me/secret-project"}
+{"type":"attachment","attachment":{"type":"queued_command","prompt":"<task-notification>done</task-notification>","commandMode":"task-notification","origin":{"kind":"task-notification","producer":"session-task"},"timestamp":"2026-11-05T09:14:00.000Z"},"sessionId":"abc123","timestamp":"2026-11-05T09:14:00.000Z"}
+{"type":"attachment","attachment":{"type":"hook_success"},"sessionId":"abc123","timestamp":"2026-11-05T09:14:01.000Z"}
 not json at all

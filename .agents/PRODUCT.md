@@ -171,7 +171,7 @@ refused. "Restore study defaults" resets them.
 |---|---|---|
 | `session.start` | Agent session began | `SessionStart` (every `source`: startup, resume, clear, compact, fork) |
 | `session.end` | Agent session ended | `SessionEnd` |
-| `human.input` | The person sent a prompt to this session, typed, queued during a turn or from Remote Control | A transcript line labelled `origin.kind` = `human`, at that line's time, read when any hook of the session runs (adapter 0.2.0, 2026-11-05) |
+| `human.input` | The person sent a prompt to this session, typed, queued during a turn or from Remote Control | A transcript line labelled `origin.kind` = `human`, or a `queued_command` attachment so labelled (a message slipped into a running turn), at its own time, read when any hook of the session runs (adapter 0.2.0, 2026-11-05; replayed on 840 transcripts: 4,272 of 4,272 human messages counted, 0 of 2,460 automatic ones) |
 | `agent.needs_input` | Agent waits for a decision or permission | `Notification` with `notification_type` in `permission_prompt`, `elicitation_dialog`, `elicitation_url_dialog`, `agent_needs_input` |
 | `agent.done` | Agent finished its turn | `Stop` |
 | `agent.working` | Agent works again after asking for a decision: the person answered outside a typed prompt | `PostToolUse` or `PostToolUseFailure`, recorded only when a decision was pending in that session |
