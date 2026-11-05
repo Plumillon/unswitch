@@ -27,10 +27,24 @@ void main() {
   final container = ProviderContainer();
 
   const formatter = MenuFormatter();
+
+  /// The full window: the onboarding while setup is not done, else [tab].
+  void showWindow([AppTab tab = AppTab.now]) {
+    if (!container.read(welcomeNotifierProvider).showing) {
+      container.read(appTabNotifierProvider.notifier).show(tab);
+    }
+    container.read(windowModeNotifierProvider.notifier).show(WindowMode.full);
+    const AppWindow().show();
+  }
+
   void glance() {
+    // During onboarding the glyph brings the onboarding back, not the panel.
+    if (container.read(welcomeNotifierProvider).showing) return showWindow();
     container.read(windowModeNotifierProvider.notifier).show(WindowMode.glance);
     const AppWindow().toggleGlance(GlanceView.size);
   }
+
+  const AppWindow().onReopen(showWindow);
 
   // The menu and the panel never show together.
   void closeGlance() {
@@ -41,11 +55,7 @@ void main() {
 
   final tray = TrayView.create(onClick: glance, onRightClick: closeGlance);
   if (tray != null) {
-    void open(AppTab tab) {
-      container.read(appTabNotifierProvider.notifier).show(tab);
-      container.read(windowModeNotifierProvider.notifier).show(WindowMode.full);
-      const AppWindow().show();
-    }
+    void open(AppTab tab) => showWindow(tab);
 
     void onAction(MenuAction action) => switch (action) {
       MenuAction.toggleLaunchAtLogin =>

@@ -111,6 +111,29 @@ void main() {
     expect(jsonDecode(config().readAsStringSync()), {'theme': 'dark'});
   });
 
+  test('setup is needed until something is connected or recorded', () async {
+    final events = EventRepositoryImpl(
+      FileDataSource(Directory('${home.path}/.unswitch')),
+      const AgentEventMapper(),
+    );
+    NeedsSetupUseCase needsSetup() =>
+        NeedsSetupUseCase(SilentLogger(), repository, events);
+
+    // No agent found yet: the onboarding still opens, and says so.
+    expect(await needsSetup().call(param: null), isTrue);
+
+    config()
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{}');
+    expect(await needsSetup().call(param: null), isTrue);
+
+    await ConnectAgentsUseCase(
+      SilentLogger(),
+      repository,
+    ).call(param: const ConnectAgentsInput(ingestCommand: '/bin/unswitch'));
+    expect(await needsSetup().call(param: null), isFalse);
+  });
+
   test('an unreadable configuration is left untouched', () async {
     config()
       ..createSync(recursive: true)

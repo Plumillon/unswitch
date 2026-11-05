@@ -116,9 +116,10 @@ class NeedsSetupUseCase extends FutureUseCase<void, bool> {
 
   @override
   Future<bool> call({required void param}) async {
+    // Also with no agent found yet: the onboarding says so, rather than
+    // the app showing nothing at all on its first launch.
     final connections = _agentConnectionRepository.readAll();
-    return connections.isNotEmpty &&
-        !connections.any((c) => c.connected) &&
+    return !connections.any((c) => c.connected) &&
         !await _eventRepository.hasAny();
   }
 }

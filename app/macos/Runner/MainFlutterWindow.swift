@@ -8,9 +8,20 @@ class MainFlutterWindow: NSWindow {
   /// When the panel last closed by losing focus: a click on the glyph
   /// closes it that way first, and must not reopen it.
   private var glanceHiddenAt = Date.distantPast
+  private var windowChannel: FlutterMethodChannel?
+
+  /// Opening the app again while it runs: no Dock icon and no app switcher
+  /// for a menu-bar app, so this is how its window comes back. Dart decides
+  /// which content (the onboarding, or the dashboard).
+  func reopened() {
+    windowChannel?.invokeMethod("reopened", arguments: nil)
+  }
 
   /// The full window: title bar, traffic lights, its usual size, centred.
   private func showFull() {
+    // While the window is open, a Dock icon and a place in the app switcher,
+    // so it can be found again behind other windows.
+    NSApp.setActivationPolicy(.regular)
     isGlance = false
     level = .normal
     titlebarAppearsTransparent = false
@@ -34,6 +45,7 @@ class MainFlutterWindow: NSWindow {
     }
     if Date().timeIntervalSince(glanceHiddenAt) < 0.3 { return }
     isGlance = true
+    NSApp.setActivationPolicy(.accessory)
     level = .popUpMenu
     titlebarAppearsTransparent = true
     titleVisibility = .hidden
@@ -73,6 +85,7 @@ class MainFlutterWindow: NSWindow {
     let channel = FlutterMethodChannel(
       name: "unswitch/window",
       binaryMessenger: flutterViewController.engine.binaryMessenger)
+    windowChannel = channel
     channel.setMethodCallHandler { [weak self] call, result in
       guard let window = self else { return result(nil) }
       switch call.method {
@@ -97,11 +110,17 @@ class MainFlutterWindow: NSWindow {
         result(nil)
       case "hide":
         window.orderOut(nil)
+        NSApp.setActivationPolicy(.accessory)
         result(nil)
       default:
         result(FlutterMethodNotImplemented)
       }
     }
+
+    // Closed: back to a menu-bar app only.
+    NotificationCenter.default.addObserver(
+      forName: NSWindow.willCloseNotification, object: self, queue: .main
+    ) { _ in NSApp.setActivationPolicy(.accessory) }
 
     // Like a popover: the panel closes as soon as focus goes elsewhere.
     NotificationCenter.default.addObserver(

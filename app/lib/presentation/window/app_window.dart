@@ -19,5 +19,11 @@ class AppWindow {
   Future<void> fitGlance(double height) =>
       _channel.invokeMethod<void>('fitGlance', {'height': height});
 
+  /// [handler] runs when the person opens the app again while it runs.
+  void onReopen(void Function() handler) =>
+      _channel.setMethodCallHandler((call) async {
+        if (call.method == 'reopened') handler();
+      });
+
   Future<void> hide() => _channel.invokeMethod<void>('hide');
 }
