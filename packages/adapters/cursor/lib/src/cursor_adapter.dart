@@ -79,4 +79,14 @@ class CursorAdapter implements AgentAdapter {
   /// blocked: Unswitch never blocks a prompt.
   @override
   String? warningOutput(String message) => null;
+
+  /// Prompts counted from hooks: `beforeSubmitPrompt` is documented as the person submitting a prompt.
+  @override
+  String? transcriptOf({
+    required String payload,
+    Map<String, String> environment = const {},
+  }) => null;
+
+  @override
+  NativeSignalDto? mapTranscriptLine(String line) => null;
 }

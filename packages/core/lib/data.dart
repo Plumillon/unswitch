@@ -17,6 +17,7 @@ export 'src/data/data_sources/mappers/test_warning_mapper.dart';
 export 'src/data/data_sources/mappers/warning_time_mapper.dart';
 export 'src/data/data_sources/stdin_data_source.dart';
 export 'src/data/data_sources/stdout_data_source.dart';
+export 'src/data/data_sources/transcript_data_source.dart';
 export 'src/data/repositories/agent_capabilities_repository_impl.dart';
 export 'src/data/repositories/agent_reply_repository_impl.dart';
 export 'src/data/repositories/agent_connection_repository_impl.dart';

@@ -171,7 +171,7 @@ refused. "Restore study defaults" resets them.
 |---|---|---|
 | `session.start` | Agent session began | `SessionStart` (every `source`: startup, resume, clear, compact, fork) |
 | `session.end` | Agent session ended | `SessionEnd` |
-| `human.input` | The person acted on this session | `UserPromptSubmit` with `source` = `user` (or no `source`, older versions) |
+| `human.input` | The person sent a prompt to this session, typed, queued during a turn or from Remote Control | A transcript line labelled `origin.kind` = `human`, at that line's time, read when any hook of the session runs (adapter 0.2.0, 2026-11-05) |
 | `agent.needs_input` | Agent waits for a decision or permission | `Notification` with `notification_type` in `permission_prompt`, `elicitation_dialog`, `elicitation_url_dialog`, `agent_needs_input` |
 | `agent.done` | Agent finished its turn | `Stop` |
 | `agent.working` | Agent works again after asking for a decision: the person answered outside a typed prompt | `PostToolUse` or `PostToolUseFailure`, recorded only when a decision was pending in that session |
@@ -179,8 +179,15 @@ refused. "Restore study defaults" resets them.
 Source: `packages/adapters/claude_code/lib/src/claude_code_adapter.dart`.
 
 Deliberately not mapped, for Claude Code:
-- `UserPromptSubmit` with `source` `subagent_resume`, `background_resume` or `auto_turn`: Claude
-  Code started the turn, the person did not act.
+- `UserPromptSubmit` itself: it fires for turns Claude Code starts on its own (task
+  notifications, `/loop`, messages from other sessions) with nothing to tell them from the
+  person's, and not for messages queued during a turn (checked 2026-11-05). It is only the moment
+  a warning may be shown; it is never stored. Known limit: a warning can therefore show at the
+  start of an automatic turn.
+- Transcript lines labelled `task-notification`, `peer` or anything but `human`, tool results,
+  meta lines and summaries.
+- History before an upgrade: a transcript is read from where it stood when Unswitch first saw it;
+  prompts recorded by adapter 0.1.0 (from the hook) include automatic turns.
 - `Notification` `idle_prompt`: a reminder of a wait `Stop` already recorded; counting it would
   double the latency samples.
 - Other notification types (`auth_success`, `agent_completed`, `quota_*`, …): no decision pending.
@@ -199,8 +206,13 @@ One record per line in `events.jsonl` (source: `AgentEventMapper`):
 
 ## 6. Privacy rules
 
-- **Never store** prompt text, transcript content, assistant messages, notification messages, tool
-  inputs or outputs, file paths or code. Adapters do not even read those fields.
+- **Never store or send** prompt text, transcript content, assistant messages, notification
+  messages, tool inputs or outputs, file paths or code. Adapters do not even read those fields,
+  with one exception (decided 2026-11-05): for Claude Code, each new transcript line is decoded in
+  memory to read who sent it (`origin.kind`), when and in which session. Its hooks cannot tell the
+  person's prompts from turns Claude Code starts itself, and miss messages queued during a turn
+  (checked 2026-11-05: in one session, 72 of 78 automatic turns had been counted as prompts). The
+  onboarding says so: "it never stores or sends your prompts: it only checks who sent each one".
 - The working directory is hashed before it leaves the data layer.
 - **Everything stays on the machine.** No network calls, no accounts, no telemetry.
 - Known limit: an unsalted hash of a common path can be guessed by hashing candidate paths. It

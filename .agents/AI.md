@@ -65,8 +65,10 @@ Dependency direction: `presentation → domain ← data`, and `adapter → core`
   sources. What an agent cannot do is declared as a missing capability, never silently skipped.
 - **Only adapters know about agents.** No agent name, event name or payload field appears in
   `packages/core` (check: `grep -rni claude packages/core` returns nothing).
-- **Privacy is a hard rule**: never read or store prompt text, transcript content, file paths or
+- **Privacy is a hard rule**: never store or send prompt text, transcript content, file paths or
   code. Adapters read only the fields they need; working directories are hashed before storage.
+  The one read of a message: a Claude Code transcript line, in memory, for who sent it, when and
+  in which session (PRODUCT.md, section 6).
 - **`unswitch ingest` prints nothing and always exits 0.** Claude Code adds plain stdout from
   `SessionStart` and `UserPromptSubmit` hooks to the model's context, and a failing hook must
   never affect a session.

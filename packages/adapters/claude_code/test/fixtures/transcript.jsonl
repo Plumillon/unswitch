@@ -1,0 +1,10 @@
+{"type":"user","origin":{"kind":"human"},"promptSource":"typed","promptId":"0b970432","sessionId":"abc123","timestamp":"2026-11-05T08:50:42.677Z","cwd":"/Users/me/secret-project","message":{"role":"user","content":"Rotate the key sk_live_123"}}
+{"type":"user","origin":{"kind":"human"},"promptSource":"queued","promptId":"c6cc2d12","sessionId":"abc123","timestamp":"2026-11-05T08:48:44.868Z","cwd":"/Users/me/secret-project","message":{"role":"user","content":"Sent from Remote Control while a turn ran"}}
+{"type":"user","origin":{"kind":"task-notification","producer":"session-task"},"promptSource":"system","promptId":"d2590e37","sessionId":"abc123","timestamp":"2026-11-05T08:48:16.193Z","cwd":"/Users/me/secret-project","message":{"role":"user","content":"<task-notification>done</task-notification>"}}
+{"type":"user","origin":{"kind":"peer","from":"a487358fbd64d513b"},"promptSource":"system","sessionId":"abc123","timestamp":"2026-11-05T08:30:00.000Z","message":{"role":"user","content":"A message from another session"}}
+{"type":"user","promptId":"9564f23d","sessionId":"abc123","timestamp":"2026-11-05T08:46:14.746Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"ok"}]}}
+{"type":"user","isMeta":true,"origin":{"kind":"human"},"sessionId":"abc123","timestamp":"2026-11-05T08:00:00.000Z","message":{"role":"user","content":"<command-name>/clear</command-name>"}}
+{"type":"user","isCompactSummary":true,"sessionId":"abc123","timestamp":"2026-11-05T08:01:00.000Z","message":{"role":"user","content":"Summary of the conversation"}}
+{"type":"assistant","sessionId":"abc123","timestamp":"2026-11-05T08:50:50.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Done"}]}}
+{"type":"user","promptSource":"typed","sessionId":"abc123","timestamp":"2026-10-01T10:00:00.000Z","message":{"role":"user","content":"An older line without origin"}}
+not json at all

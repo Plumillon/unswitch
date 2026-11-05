@@ -19,7 +19,7 @@ All code in this project must respect SOLID principles:
 ### Liskov Substitution Principle (LSP)
 - Subtypes must be substitutable for their base types
 - Every `AgentAdapter` must honour the same contract: return null for events with no canonical
-  meaning, never throw on a malformed payload, never read private content
+  meaning, never throw on a malformed payload, never let private content out of the adapter
 
 ### Interface Segregation Principle (ISP)
 - Many client-specific interfaces are better than one general-purpose interface
@@ -102,8 +102,11 @@ Only adapters know about specific agents.
   tests or fixtures). Core tests use fake agents (`agent-a`, `agent-b`)
 - ✅ An adapter implements `AgentAdapter` (`packages/core/lib/src/core/adapters/agent_adapter.dart`):
   it declares its **capabilities** and maps one native event to a `NativeSignalDto`, or to null
-- ✅ An adapter reads only the fields it needs. It never reads prompt text, messages, transcripts,
-  file paths other than the working directory (which core hashes), or code
+- ✅ An adapter reads only the fields it needs. It never reads prompt text, messages, file paths
+  other than the working directory (which core hashes), or code. One exception, decided
+  2026-11-05: `mapTranscriptLine` decodes a transcript line in memory to read who sent it, when
+  and in which session, because only the transcript tells the person's prompts from the agent's
+  own turns (Claude Code). Nothing else of the line leaves the adapter
 - ✅ An adapter never throws on a malformed payload: it returns null
 - ✅ An adapter says how its agent shows the person a message from a hook
   (`warningOutput`), or returns null when it has no such way. The wording is never its job:

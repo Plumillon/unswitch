@@ -66,6 +66,22 @@ void main() {
     expect(load.level, LoadLevel.steady);
   });
 
+  test('a pause runs from the last prompt, whatever the agents do', () {
+    // Prompts every 3 minutes for 45 minutes, then the person leaves:
+    // the agent keeps working and finishing, nobody types for 15 minutes.
+    final load = assess([
+      ...prompts(span: 60, every: 3).where(
+        (e) => now.difference(e.timestamp) >= const Duration(minutes: 15),
+      ),
+      at(14, EventType.agentWorking, 's0'),
+      at(10, EventType.agentDone, 's0'),
+      at(6, EventType.agentWorking, 's1'),
+      at(2, EventType.agentDone, 's1'),
+    ]);
+    expect(load.longestGap, const Duration(minutes: 15));
+    expect(load.signals, isNot(contains(LoadSignal.noBreak)));
+  });
+
   test('stretched: a switch every 8 minutes, with breaks', () {
     final load = assess(prompts(span: 56, every: 8));
     expect(load.signals, {LoadSignal.fastSwitching});

@@ -51,7 +51,7 @@ void main() {
   test('ingest appends a canonical record and prints nothing', () async {
     final home = Directory('${work.path}/home1');
     final result = await run(
-      ['ingest', 'claude-code', 'UserPromptSubmit'],
+      ['ingest', 'claude-code', 'Stop'],
       stdinFile: '$fixtures/user_prompt_submit.json',
       environment: {'UNSWITCH_HOME': home.path},
     );
@@ -60,7 +60,7 @@ void main() {
     expect(result.stdout, isEmpty);
     expect(result.stderr, isEmpty);
     final record = File('${home.path}/events.jsonl').readAsStringSync();
-    expect(record, contains('"event":"human.input"'));
+    expect(record, contains('"event":"agent.done"'));
     expect(record, contains('"session_key":"claude-code:abc123"'));
     for (final secret in [
       'Refactor',
@@ -381,5 +381,83 @@ void main() {
     final log = File('${work.path}/h12/warnings.jsonl').readAsLinesSync();
     expect(log.single, contains('"kind":"test"'));
     expect(log.single, contains('"session_key":"claude-code:abc123"'));
+  });
+
+  group('Claude Code prompts come from the transcript', () {
+    late Directory home;
+    late File transcript;
+    late File payload;
+    setUp(() {
+      home = Directory(
+        '${work.path}/t-${DateTime.now().microsecondsSinceEpoch}',
+      )..createSync(recursive: true);
+      transcript = File('${home.path}/session.jsonl')..writeAsStringSync('');
+      payload = File('${home.path}/payload.json')
+        ..writeAsStringSync(
+          jsonEncode({
+            'session_id': 'abc123',
+            'cwd': '/w',
+            'transcript_path': transcript.path,
+          }),
+        );
+    });
+
+    Future<ProcessResult> hook(String event) => run(
+      ['ingest', 'claude-code', event],
+      stdinFile: payload.path,
+      environment: {'UNSWITCH_HOME': '${home.path}/data'},
+    );
+
+    String line(String kind, String time) =>
+        '${jsonEncode({
+          'type': 'user',
+          'origin': {'kind': kind},
+          'sessionId': 'abc123',
+          'timestamp': time,
+          'message': {'role': 'user', 'content': 'secret text'},
+        })}\n';
+
+    List<String> prompts() {
+      final file = File('${home.path}/data/events.jsonl');
+      if (!file.existsSync()) return const [];
+      return file
+          .readAsLinesSync()
+          .where((l) => l.contains('human.input'))
+          .toList();
+    }
+
+    test('only the person\'s messages, at their own time', () async {
+      await hook('SessionStart');
+      transcript.writeAsStringSync(
+        line('human', '2026-11-05T08:50:42.677Z') +
+            line('task-notification', '2026-11-05T08:51:00.000Z') +
+            line('peer', '2026-11-05T08:52:00.000Z') +
+            line('human', '2026-11-05T08:53:10.000Z'),
+        mode: FileMode.append,
+      );
+      // The prompt hook itself stores nothing.
+      await hook('UserPromptSubmit');
+      await hook('Stop');
+      expect(prompts(), hasLength(2));
+      expect(prompts().first, contains('"ts":"2026-11-05T08:50:42.677Z"'));
+      expect(prompts().last, contains('"ts":"2026-11-05T08:53:10.000Z"'));
+      expect(
+        File('${home.path}/data/events.jsonl').readAsStringSync(),
+        isNot(contains('secret')),
+      );
+    });
+
+    test('hooks running at once never count a line twice', () async {
+      await hook('SessionStart');
+      transcript.writeAsStringSync(
+        [
+          for (var i = 0; i < 40; i++)
+            line('human', '2026-11-05T09:00:${'$i'.padLeft(2, '0')}.000Z'),
+        ].join(),
+        mode: FileMode.append,
+      );
+      await Future.wait([for (var i = 0; i < 6; i++) hook('PostToolUse')]);
+      expect(prompts(), hasLength(40));
+    });
   });
 }

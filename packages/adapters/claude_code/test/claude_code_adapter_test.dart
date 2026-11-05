@@ -34,8 +34,68 @@ void main() {
     });
   });
 
-  test('ignores prompts Claude Code started itself', () {
-    expect(map('UserPromptSubmit', 'user_prompt_submit_auto_turn'), isNull);
+  test('a prompt submission is a moment for a warning, never counted', () {
+    // The hook fires the same way for the person and for turns Claude Code
+    // starts itself: neither is stored, the transcript says who sent it.
+    for (final name in ['user_prompt_submit', 'user_prompt_submit_auto_turn']) {
+      final signal = map('UserPromptSubmit', name)!;
+      expect(signal.type, EventType.humanInput);
+      expect(signal.recorded, isFalse);
+    }
+    expect(map('Stop', 'stop')!.recorded, isTrue);
+  });
+
+  group('the transcript says who sent each message', () {
+    final lines = File('test/fixtures/transcript.jsonl').readAsLinesSync();
+    List<NativeSignalDto?> mapped() => [
+      for (final line in lines) adapter.mapTranscriptLine(line),
+    ];
+
+    test('only the person\'s messages: typed, queued or remote', () {
+      final prompts = mapped().nonNulls.toList();
+      expect(prompts.map((p) => p.timestamp!.toUtc().toIso8601String()), [
+        '2026-11-05T08:50:42.677Z',
+        '2026-11-05T08:48:44.868Z',
+        '2026-10-01T10:00:00.000Z', // an older line, without origin
+      ]);
+      for (final prompt in prompts) {
+        expect(prompt.type, EventType.humanInput);
+        expect(prompt.nativeSessionId, 'abc123');
+        expect(prompt.recorded, isTrue);
+      }
+    });
+
+    test('never automatic turns, results, meta lines or replies', () {
+      // Task notification, another session, a tool result, /clear, a
+      // summary, the assistant's reply, a broken line.
+      expect(mapped().sublist(2, 8), everyElement(isNull));
+      expect(mapped().last, isNull);
+    });
+
+    test('never carries the message', () {
+      final prompt = adapter.mapTranscriptLine(lines.first)!;
+      expect(prompt.workingDirectory, '/Users/me/secret-project');
+      expect(
+        [prompt.agent, prompt.nativeSessionId, prompt.adapterVersion].join(),
+        isNot(contains('sk_live')),
+      );
+    });
+
+    test('where the transcript is, never for another agent\'s hooks', () {
+      final payload = fixture('user_prompt_submit');
+      expect(
+        adapter.transcriptOf(payload: payload),
+        '/Users/me/.claude/projects/p/abc123.jsonl',
+      );
+      expect(
+        adapter.transcriptOf(
+          payload: payload,
+          environment: const {'CURSOR_VERSION': '2.4'},
+        ),
+        isNull,
+      );
+      expect(adapter.transcriptOf(payload: 'nope'), isNull);
+    });
   });
 
   test('ignores idle reminders', () {

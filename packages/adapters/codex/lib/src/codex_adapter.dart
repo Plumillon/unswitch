@@ -73,4 +73,14 @@ class CodexAdapter implements AgentAdapter {
   @override
   String? warningOutput(String message) =>
       jsonEncode({'systemMessage': message});
+
+  /// Prompts counted from hooks: Codex marks subagent turns with `agent_id`, which [map] leaves out.
+  @override
+  String? transcriptOf({
+    required String payload,
+    Map<String, String> environment = const {},
+  }) => null;
+
+  @override
+  NativeSignalDto? mapTranscriptLine(String line) => null;
 }

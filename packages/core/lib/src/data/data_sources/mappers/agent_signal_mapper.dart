@@ -22,6 +22,8 @@ class AgentSignalMapper
     nativeSessionId: from.nativeSessionId,
     project: _projectKey(from.workingDirectory),
     adapterVersion: from.adapterVersion,
+    timestamp: from.timestamp,
+    recorded: from.recorded,
   );
 
   String _projectKey(String? workingDirectory) {

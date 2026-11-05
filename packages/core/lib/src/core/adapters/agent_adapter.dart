@@ -9,8 +9,7 @@ abstract class AgentAdapter {
   AgentCapabilitiesEntity get capabilities;
 
   /// Translates one native event. Returns null when it has no canonical
-  /// meaning. Must read only the fields it needs: never prompt text,
-  /// transcript content or code.
+  /// meaning. Must read only the fields it needs: never prompt text or code.
   ///
   /// [environment] is the hook process's environment: some agents run other
   /// agents' hooks, and only the environment tells them apart.
@@ -19,6 +18,20 @@ abstract class AgentAdapter {
     required String payload,
     Map<String, String> environment = const {},
   });
+
+  /// The transcript the session of this [payload] writes, when this agent's
+  /// prompts are counted from it rather than from its hooks (its hooks cannot
+  /// tell the person's prompts from the agent's own turns); null otherwise.
+  String? transcriptOf({
+    required String payload,
+    Map<String, String> environment = const {},
+  });
+
+  /// One transcript line as a prompt the person sent, with the line's own
+  /// time; null for every other line. May decode the line, which holds the
+  /// message, but must read only who sent it, when, and in which session:
+  /// nothing else leaves this method.
+  NativeSignalDto? mapTranscriptLine(String line);
 
   /// What the hook prints so that [agent] shows [message] to the person
   /// directly, without the model; null when this agent has no such way.

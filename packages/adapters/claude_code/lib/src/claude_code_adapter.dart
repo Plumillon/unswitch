@@ -3,12 +3,15 @@ import 'dart:convert';
 import 'package:unswitch_core/adapter.dart';
 
 /// Maps Claude Code hook payloads (https://code.claude.com/docs/en/hooks) to
-/// canonical events. Reads only `session_id`, `cwd`, `source` and
-/// `notification_type`: never the prompt, the message, the tool input or
-/// output, or the transcript.
+/// canonical events, reading only `session_id`, `cwd`, `notification_type`
+/// and `transcript_path`: never the prompt, the tool input or output. The
+/// person's prompts are counted from the transcript, which alone says who
+/// sent each message ([mapTranscriptLine]); nothing of a message is kept.
 class ClaudeCodeAdapter implements AgentAdapter {
   static const String agent = 'claude-code';
-  static const String version = '0.1.0';
+
+  /// 0.2.0: prompts counted from the transcript (2026-11-05).
+  static const String version = '0.2.0';
 
   /// Notification types where Claude waits on a person's decision. `idle_prompt`
   /// is left out: it repeats a wait that `Stop` already recorded.
@@ -70,8 +73,11 @@ class ClaudeCodeAdapter implements AgentAdapter {
     final type = switch (eventName) {
       'SessionStart' => EventType.sessionStart,
       'SessionEnd' => EventType.sessionEnd,
-      'UserPromptSubmit' when _isTypedByPerson(json['source']) =>
-        EventType.humanInput,
+      // Fires for the person's prompts and for turns Claude Code starts on
+      // its own, with nothing to tell them apart, and not for messages queued
+      // during a turn: the moment a warning may show, never counted. The
+      // prompts are counted from the transcript.
+      'UserPromptSubmit' => EventType.humanInput,
       'Notification'
           when _needsInputNotifications.contains(json['notification_type']) =>
         EventType.agentNeedsInput,
@@ -89,7 +95,73 @@ class ClaudeCodeAdapter implements AgentAdapter {
       adapterVersion: version,
       nativeSessionId: sessionId,
       workingDirectory: cwd is String ? cwd : null,
+      recorded: type != EventType.humanInput,
     );
+  }
+
+  @override
+  String? transcriptOf({
+    required String payload,
+    Map<String, String> environment = const {},
+  }) {
+    if (_otherAgentsEnvironment.any(environment.containsKey)) return null;
+    final json = _decode(payload);
+    if (json == null || json.containsKey('cursor_version')) return null;
+    final path = json['transcript_path'];
+    return path is String && path.isNotEmpty ? path : null;
+  }
+
+  /// Claude Code labels each message in its transcript with who sent it
+  /// (`origin.kind`: `human`, or `task-notification`, `peer`… for turns it
+  /// starts itself; checked 2026-11-05, Claude Code 2.1). Typed, queued and
+  /// Remote Control messages are all `human`. Older lines without `origin`
+  /// fall back to `promptSource`. Undocumented format: a line it cannot read
+  /// is not counted. Decodes the line (it holds the message) but keeps only
+  /// who, when, and which session.
+  @override
+  NativeSignalDto? mapTranscriptLine(String line) {
+    final json = _decode(line);
+    if (json == null || json['type'] != 'user') return null;
+    if (json['isMeta'] == true ||
+        json['isSidechain'] == true ||
+        json['isCompactSummary'] == true) {
+      return null;
+    }
+    final origin = json['origin'];
+    final byPerson = origin is Map
+        ? origin['kind'] == 'human'
+        : _personSources.contains(json['promptSource']);
+    if (!byPerson) return null;
+
+    final sessionId = json['sessionId'];
+    final timestamp = DateTime.tryParse('${json['timestamp']}');
+    if (sessionId is! String || sessionId.isEmpty || timestamp == null) {
+      return null;
+    }
+    final cwd = json['cwd'];
+    return NativeSignalDto(
+      type: EventType.humanInput,
+      agent: agent,
+      adapterVersion: version,
+      nativeSessionId: sessionId,
+      workingDirectory: cwd is String ? cwd : null,
+      timestamp: timestamp,
+    );
+  }
+
+  static const Set<String> _personSources = {
+    'typed',
+    'queued',
+    'suggestion_accepted',
+  };
+
+  Map<String, Object?>? _decode(String text) {
+    try {
+      final json = jsonDecode(text);
+      return json is Map<String, Object?> ? json : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   /// `systemMessage`: "Warning message shown to the user", not to the model
@@ -98,9 +170,4 @@ class ClaudeCodeAdapter implements AgentAdapter {
   @override
   String? warningOutput(String message) =>
       jsonEncode({'systemMessage': message});
-
-  /// Prompts also fire for turns Claude Code starts itself (`subagent_resume`,
-  /// `background_resume`, `auto_turn`). Versions without `source` only fired
-  /// for typed prompts.
-  bool _isTypedByPerson(Object? source) => source == null || source == 'user';
 }

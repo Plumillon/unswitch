@@ -1,5 +1,6 @@
 import '../clock.dart';
 import '../entities/agent_event_entity.dart';
+import '../entities/agent_signal_entity.dart';
 import '../entities/event_type.dart';
 import '../repositories/agent_signal_repository.dart';
 import '../repositories/event_repository.dart';
@@ -17,9 +18,12 @@ class RecordAgentSignalInput {
 }
 
 /// Translates what an agent just reported and appends it as one canonical
-/// event. Returns null when the native event has no canonical meaning, or for
-/// `agent.working` when no decision was pending: an agent works constantly,
-/// only the first work after a decision says something.
+/// event, after the prompts its transcript shows since the last read (each at
+/// its own time). Returns the hook's event: null when it has no canonical
+/// meaning, or for `agent.working` when no decision was pending (an agent
+/// works constantly, only the first work after a decision says something).
+/// A prompt submission whose sender is not known yet is returned but not
+/// stored: it is only the moment a warning may be shown.
 class RecordAgentSignalUseCase
     extends FutureUseCase<RecordAgentSignalInput, AgentEventEntity?> {
   final AgentSignalRepository _agentSignalRepository;
@@ -39,15 +43,34 @@ class RecordAgentSignalUseCase
   Future<AgentEventEntity?> call({
     required RecordAgentSignalInput param,
   }) async {
-    final signal = await _agentSignalRepository.readSignal(
+    final signals = await _agentSignalRepository.readSignals(
       agent: param.agent,
       nativeEvent: param.nativeEvent,
     );
+    for (final prompt in signals.fromTranscript) {
+      await _record(prompt);
+    }
+    final signal = signals.hook;
     if (signal == null) return null;
+    return _record(signal);
+  }
+
+  Future<AgentEventEntity?> _record(AgentSignalEntity signal) async {
     final sessionKey = AgentEventEntity.sessionKeyOf(
       agent: signal.agent,
       nativeSessionId: signal.nativeSessionId,
     );
+
+    if (!signal.recorded) {
+      return AgentEventEntity(
+        timestamp: _clock.now().toUtc(),
+        type: signal.type,
+        agent: signal.agent,
+        sessionKey: sessionKey,
+        project: signal.project,
+        adapterVersion: signal.adapterVersion,
+      );
+    }
 
     switch (signal.type) {
       case EventType.agentNeedsInput:
@@ -62,7 +85,7 @@ class RecordAgentSignalUseCase
     }
 
     final event = AgentEventEntity(
-      timestamp: _clock.now().toUtc(),
+      timestamp: (signal.timestamp ?? _clock.now()).toUtc(),
       type: signal.type,
       agent: signal.agent,
       sessionKey: sessionKey,

@@ -110,7 +110,14 @@ which is why Unswitch no longer ships one.
 
 | Hook | Mode | Why |
 |---|---|---|
-| `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PostToolUse`, `PostToolUseFailure` | `async: true` | Claude Code does not wait for them, so they can never delay a session. `PostToolUse` fires on every tool call; it writes only after a pending decision (see PRODUCT.md) |
+| `SessionStart`, `Notification`, `Stop`, `PostToolUse`, `PostToolUseFailure` | `async: true` | Claude Code does not wait for them, so they can never delay a session. `PostToolUse` fires on every tool call; it writes only after a pending decision (see PRODUCT.md) |
+| `UserPromptSubmit` | waited for, 5 s timeout | Its output may carry a warning. It stores nothing: prompts are counted from the transcript (below) |
+
+**Prompts come from the transcript.** Claude Code's prompt hook also fires for turns it starts on
+its own and skips messages queued during a turn, so every hook of a session reads the transcript
+lines added since the last read (`~/.unswitch/transcript-cursors.json`) and counts only those
+Claude Code labels as sent by the person. Each line is decoded in memory; only who, when and which
+session are kept.
 | `SessionEnd` | synchronous, 2 s timeout | Not made async, so the record is written before Claude Code exits |
 
 `unswitch ingest` exits 0 and prints nothing on every error: Claude Code adds plain stdout from

@@ -42,7 +42,8 @@ class WelcomeView extends ConsumerWidget {
         Text(
           'Unswitch notices when you switch between agents faster than you '
           'can get back into a task, and tells you, calmly. Nothing leaves '
-          'this Mac, and it never reads your prompts.',
+          'this Mac, and it never stores or sends your prompts: it only checks '
+          'who sent each one, you or an agent.',
           style: secondary,
         ),
         const SizedBox(height: 24),

@@ -16,10 +16,12 @@ void main() {
     final files = FileDataSource(root ?? folder);
     return RecordAgentSignalUseCase(
       SilentLogger(),
-      AgentSignalRepositoryImpl(FakeStdinDataSource(payload), [
-        FullAdapter(),
-        TurnOnlyAdapter(),
-      ], const AgentSignalMapper()),
+      AgentSignalRepositoryImpl(
+        FakeStdinDataSource(payload),
+        TranscriptDataSource(root ?? folder),
+        [FullAdapter(), TurnOnlyAdapter()],
+        const AgentSignalMapper(),
+      ),
       EventRepositoryImpl(files, const AgentEventMapper()),
       PendingDecisionRepositoryImpl(files, const PendingDecisionMapper()),
       FixedClock(DateTime.utc(2026, 10, 20, 10, 0, 0, 123, 456)),
@@ -112,5 +114,65 @@ void main() {
     final lines = File('${folder.path}/events.jsonl').readAsLinesSync();
     expect(lines.where((l) => l.contains('"agent.working"')), hasLength(1));
     expect(Directory('${folder.path}/pending').listSync(), isEmpty);
+  });
+
+  group('prompts from a transcript', () {
+    late File transcript;
+    setUp(() => transcript = File('${folder.path}/transcript.jsonl'));
+
+    Future<AgentEventEntity?> hook(String payload) =>
+        useCaseFor('$payload|${transcript.path}').call(
+          param: const RecordAgentSignalInput(
+            agent: 'agent-a',
+            nativeEvent: 'x',
+          ),
+        );
+
+    List<String> events() {
+      final file = File('${folder.path}/events.jsonl');
+      return file.existsSync() ? file.readAsLinesSync() : const [];
+    }
+
+    test('only lines from the person count, at their own time', () async {
+      transcript.writeAsStringSync('person|s1|2026-10-20T08:00:00Z\n');
+      // First sight: the history is not counted.
+      await hook('sessionStart|s1|/w');
+      expect(events().where((l) => l.contains('human.input')), isEmpty);
+
+      transcript.writeAsStringSync(
+        'person|s1|2026-10-20T09:58:00Z\n'
+        'automatic|s1|2026-10-20T09:59:00Z\n'
+        'person|s1|2026-10-20T09:59:30Z\n'
+        'person|s1|2026-10-20T09:59:59', // still being written
+        mode: FileMode.append,
+      );
+      final submitted = await hook('submitted|s1|/w');
+      // The submission itself is returned (a warning may show) but not stored.
+      expect(submitted!.type, EventType.humanInput);
+      final prompts = events().where((l) => l.contains('human.input')).toList();
+      expect(prompts, hasLength(2));
+      expect(prompts[0], contains('"ts":"2026-10-20T09:58:00.000Z"'));
+      expect(prompts[1], contains('"ts":"2026-10-20T09:59:30.000Z"'));
+
+      // The unfinished line counts once complete, and nothing twice.
+      transcript.writeAsStringSync('Z\n', mode: FileMode.append);
+      await hook('agentDone|s1|/w');
+      await hook('agentDone|s1|/w');
+      expect(events().where((l) => l.contains('human.input')), hasLength(3));
+    });
+
+    test('many hooks in a row: each line counts once', () async {
+      transcript.writeAsStringSync('');
+      await hook('sessionStart|s1|/w');
+      transcript.writeAsStringSync(
+        [
+          for (var i = 0; i < 50; i++)
+            'person|s1|2026-10-20T09:00:${'$i'.padLeft(2, '0')}Z\n',
+        ].join(),
+        mode: FileMode.append,
+      );
+      await Future.wait([for (var i = 0; i < 8; i++) hook('agentDone|s1|/w')]);
+      expect(events().where((l) => l.contains('human.input')), hasLength(50));
+    });
   });
 }

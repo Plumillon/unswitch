@@ -9,11 +9,21 @@ class NativeSignalDto {
   final String nativeSessionId;
   final String? workingDirectory;
 
+  /// When it happened, if the source says (a transcript line); null for now.
+  final DateTime? timestamp;
+
+  /// False for a prompt submission whose sender is not known yet: it marks
+  /// the moment a warning may be shown, and is not stored. The prompt itself
+  /// is counted from the agent's transcript, which says who sent it.
+  final bool recorded;
+
   const NativeSignalDto({
     required this.type,
     required this.agent,
     required this.adapterVersion,
     required this.nativeSessionId,
     required this.workingDirectory,
+    this.timestamp,
+    this.recorded = true,
   });
 }

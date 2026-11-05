@@ -30,9 +30,35 @@ class FakeStdinDataSource implements StdinDataSource {
 }
 
 /// An agent that reports every canonical event, payload is `event|session|cwd`.
+/// Payload `type|session|cwd[|transcript]`; type `submitted` is a prompt
+/// submission not stored. Transcript lines `who|session|iso time`: only
+/// `person` lines are prompts.
 class FullAdapter implements AgentAdapter {
   @override
   String? warningOutput(String message) => 'WARN:$message';
+
+  @override
+  String? transcriptOf({
+    required String payload,
+    Map<String, String> environment = const {},
+  }) {
+    final parts = payload.split('|');
+    return parts.length > 3 ? parts[3] : null;
+  }
+
+  @override
+  NativeSignalDto? mapTranscriptLine(String line) {
+    final parts = line.split('|');
+    if (parts.length != 3 || parts[0] != 'person') return null;
+    return NativeSignalDto(
+      type: EventType.humanInput,
+      agent: 'agent-a',
+      adapterVersion: '1.0.0',
+      nativeSessionId: parts[1],
+      workingDirectory: null,
+      timestamp: DateTime.parse(parts[2]),
+    );
+  }
 
   @override
   AgentCapabilitiesEntity get capabilities => AgentCapabilitiesEntity(
@@ -48,12 +74,16 @@ class FullAdapter implements AgentAdapter {
     Map<String, String> environment = const {},
   }) {
     final parts = payload.split('|');
+    final submitted = parts[0] == 'submitted';
     return NativeSignalDto(
-      type: EventType.values.byName(parts[0]),
+      type: submitted
+          ? EventType.humanInput
+          : EventType.values.byName(parts[0]),
       agent: 'agent-a',
       adapterVersion: '1.0.0',
       nativeSessionId: parts[1],
       workingDirectory: parts[2],
+      recorded: !submitted,
     );
   }
 }
@@ -62,6 +92,15 @@ class FullAdapter implements AgentAdapter {
 class TurnOnlyAdapter implements AgentAdapter {
   @override
   String? warningOutput(String message) => null;
+
+  @override
+  String? transcriptOf({
+    required String payload,
+    Map<String, String> environment = const {},
+  }) => null;
+
+  @override
+  NativeSignalDto? mapTranscriptLine(String line) => null;
 
   @override
   AgentCapabilitiesEntity get capabilities => const AgentCapabilitiesEntity(

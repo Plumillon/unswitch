@@ -30,6 +30,9 @@ class Injector {
         _logger,
         AgentSignalRepositoryImpl(
           StdinDataSource(),
+          TranscriptDataSource(
+            FileDataSource.defaultFolder(Platform.environment),
+          ),
           adapters,
           const AgentSignalMapper(),
           Platform.environment,
