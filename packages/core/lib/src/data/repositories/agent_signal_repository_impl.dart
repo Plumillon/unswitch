@@ -12,6 +12,7 @@ class AgentSignalRepositoryImpl implements AgentSignalRepository {
   final List<AgentAdapter> _adapters;
   final AgentSignalMapper _agentSignalMapper;
   final Map<String, String> _environment;
+  TranscriptRead? _read;
 
   AgentSignalRepositoryImpl(
     this._stdinDataSource,
@@ -39,9 +40,11 @@ class AgentSignalRepositoryImpl implements AgentSignalRepository {
       payload: payload,
       environment: _environment,
     );
-    final lines = transcript == null
-        ? const <String>[]
-        : _transcriptDataSource?.readNewLines(transcript) ?? const <String>[];
+    final read = transcript == null
+        ? null
+        : await _transcriptDataSource?.readNewLines(transcript);
+    _read = read;
+    final lines = read?.lines ?? const <String>[];
     return (
       hook: hook == null ? null : _agentSignalMapper.mapFrom(hook),
       fromTranscript: [
@@ -50,5 +53,17 @@ class AgentSignalRepositoryImpl implements AgentSignalRepository {
             _agentSignalMapper.mapFrom(signal),
       ],
     );
+  }
+
+  @override
+  Future<void> commitTranscript() async {
+    _read?.commit();
+    _read = null;
+  }
+
+  @override
+  Future<void> releaseTranscript() async {
+    _read?.release();
+    _read = null;
   }
 }

@@ -47,8 +47,14 @@ class RecordAgentSignalUseCase
       agent: param.agent,
       nativeEvent: param.nativeEvent,
     );
-    for (final prompt in signals.fromTranscript) {
-      await _record(prompt);
+    try {
+      for (final prompt in signals.fromTranscript) {
+        await _record(prompt);
+      }
+      await _agentSignalRepository.commitTranscript();
+    } catch (_) {
+      await _agentSignalRepository.releaseTranscript();
+      rethrow;
     }
     final signal = signals.hook;
     if (signal == null) return null;
