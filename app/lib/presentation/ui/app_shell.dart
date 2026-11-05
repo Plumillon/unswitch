@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../notifiers/app_tab_notifier.dart';
 import '../notifiers/welcome_notifier.dart';
 import '../notifiers/window_mode_notifier.dart';
+import 'feedback_view.dart';
 import 'glance_view.dart';
 import 'history_view.dart';
 import 'now_view.dart';
@@ -53,11 +54,17 @@ class AppShell extends ConsumerWidget {
                       Tab(text: 'Now'),
                       Tab(text: 'History'),
                       Tab(text: 'Settings'),
+                      Tab(text: 'Feedback'),
                     ],
                   ),
                 ),
                 body: const TabBarView(
-                  children: [NowView(), HistoryView(), SettingsView()],
+                  children: [
+                    NowView(),
+                    HistoryView(),
+                    SettingsView(),
+                    FeedbackView(),
+                  ],
                 ),
               ),
             ),

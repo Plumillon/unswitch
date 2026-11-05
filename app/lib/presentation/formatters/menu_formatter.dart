@@ -10,6 +10,7 @@ enum MenuAction {
   openDashboard,
   openHistory,
   openSettings,
+  openFeedback,
 }
 
 /// The menu-bar glyph: nothing ready, something ready, or overloaded (which
@@ -116,6 +117,10 @@ class MenuFormatter {
         const MenuLine.action('Dashboard…', action: MenuAction.openDashboard),
         const MenuLine.action('History…', action: MenuAction.openHistory),
         const MenuLine.action('Settings…', action: MenuAction.openSettings),
+        const MenuLine.action(
+          'Send feedback…',
+          action: MenuAction.openFeedback,
+        ),
       ],
     );
   }

@@ -181,3 +181,25 @@ final watchShownWarningsUseCaseProvider = Provider<WatchShownWarningsUseCase>(
     ref.watch(warningRepositoryProvider),
   ),
 );
+
+final getPromptNotingUseCaseProvider = Provider<GetPromptNotingUseCase>(
+  (ref) => GetPromptNotingUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(feedbackRepositoryProvider),
+  ),
+);
+
+final setPromptNotingUseCaseProvider = Provider<SetPromptNotingUseCase>(
+  (ref) => SetPromptNotingUseCase(
+    ref.watch(loggerProvider),
+    ref.watch(feedbackRepositoryProvider),
+  ),
+);
+
+final createFeedbackReportUseCaseProvider =
+    Provider<CreateFeedbackReportUseCase>(
+      (ref) => CreateFeedbackReportUseCase(
+        ref.watch(loggerProvider),
+        ref.watch(feedbackRepositoryProvider),
+      ),
+    );

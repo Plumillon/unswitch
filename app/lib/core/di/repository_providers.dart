@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:unswitch_core/data.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
+import '../../data/repositories/feedback_repository_impl.dart';
 import '../../data/repositories/login_item_repository_impl.dart';
+import 'clock_providers.dart';
 import 'data_source_providers.dart';
 import 'mapper_providers.dart';
 
@@ -60,5 +62,12 @@ final warningRepositoryProvider = Provider<WarningRepository>(
   (ref) => WarningRepositoryImpl(
     ref.watch(fileDataSourceProvider),
     ref.watch(warningTimeMapperProvider),
+  ),
+);
+
+final feedbackRepositoryProvider = Provider<FeedbackRepository>(
+  (ref) => FeedbackRepositoryImpl(
+    ref.watch(systemDataSourceProvider),
+    ref.watch(clockProvider),
   ),
 );

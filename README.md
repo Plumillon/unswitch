@@ -123,6 +123,12 @@ unswitch diagnose stop     # turns it off and deletes what it noted
 The report holds times, event names, IDs, field names and short labels (`user_message`,
 `human`…), never the prompt, a message or a tool's content.
 
+In the app, **Send feedback…** (menu, panel, or the Feedback tab) does the same without a
+terminal: the person writes a few words, can turn on "Note how my agents report prompts", and
+clicks **Create report file**. The file lands on the Desktop and is shown in Finder: their words,
+app and macOS versions, connected agents, the last 7 days' figures, and the diagnosis if it was
+on. They send it however they like; nothing is sent by the app.
+
 ### How the hooks run (Claude Code)
 
 | Hook | Mode | Why |

@@ -63,6 +63,7 @@ class _GlanceViewState extends ConsumerState<GlanceView> {
                   ('Dashboard', AppTab.now),
                   ('History', AppTab.history),
                   ('Settings', AppTab.settings),
+                  ('Feedback', AppTab.feedback),
                 ])
                   TextButton(
                     key: ValueKey('glance-${tab.name}'),

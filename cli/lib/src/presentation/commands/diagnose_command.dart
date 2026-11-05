@@ -6,8 +6,9 @@ import '../../di/injector.dart';
 /// prompts are not yet counted from its transcript. No message text.
 class DiagnoseCommand {
   static const String _usage =
-      'Usage: unswitch diagnose start|report|stop\n'
+      'Usage: unswitch diagnose start|status|report|stop\n'
       '  start   note how your agents report prompts (no message text)\n'
+      '  status  on or off\n'
       '  report  print what was noted, to send to the developer\n'
       '  stop    turn it off and delete what was noted\n';
 
@@ -21,6 +22,9 @@ class DiagnoseCommand {
           'working, and let it run something in the background. Then run: '
           'unswitch diagnose report',
         );
+        return 0;
+      case 'status':
+        stdout.writeln(diagnostics.isOn ? 'on' : 'off');
         return 0;
       case 'report':
         stdout.write(diagnostics.report());

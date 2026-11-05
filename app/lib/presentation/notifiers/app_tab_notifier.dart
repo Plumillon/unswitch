@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum AppTab { now, history, settings }
+enum AppTab { now, history, settings, feedback }
 
 final appTabNotifierProvider = NotifierProvider<AppTabNotifier, AppTab>(
   AppTabNotifier.new,

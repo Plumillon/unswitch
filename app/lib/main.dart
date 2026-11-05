@@ -63,6 +63,7 @@ void main() {
       MenuAction.openDashboard => open(AppTab.now),
       MenuAction.openHistory => open(AppTab.history),
       MenuAction.openSettings => open(AppTab.settings),
+      MenuAction.openFeedback => open(AppTab.feedback),
     };
     void render() => tray.render(
       formatter.format(
@@ -80,6 +81,8 @@ void main() {
         open(AppTab.history);
       case 'settings':
         open(AppTab.settings);
+      case 'feedback':
+        open(AppTab.feedback);
       case 'glance':
         // After the glyph is placed in the menu bar.
         Future.delayed(const Duration(seconds: 1), glance);
