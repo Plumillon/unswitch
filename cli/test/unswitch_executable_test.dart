@@ -468,12 +468,21 @@ void main() {
     final text = File('${home.path}/chat.txt');
     expect((await run(['diagnose', 'start'], environment: env)).exitCode, 0);
     final now = DateTime.now().toUtc().add(const Duration(seconds: 1));
+    String reply(int second) =>
+        '${jsonEncode({
+          'timestamp': now.add(Duration(seconds: second)).toIso8601String(),
+          'type': 'response_item',
+          'payload': {'type': 'message', 'role': 'assistant', 'content': 'SECRET'},
+        })}\n';
     jsonl.writeAsStringSync(
       '${jsonEncode({
         'timestamp': now.toIso8601String(),
         'type': 'event_msg',
         'payload': {'type': 'user_message', 'kind': 'plain', 'message': 'SECRET one'},
-      })}\n',
+      })}\n'
+      '${reply(1)}${reply(2)}${reply(3)}'
+      '${jsonEncode({'type': 'session_meta_like', 'id': 'x'})}\n'
+      '${jsonEncode({'type': 'session_meta_like', 'id': 'y'})}\n',
     );
     text.writeAsStringSync('user: SECRET two\nassistant: SECRET three\n');
     for (final (agent, path) in [
@@ -505,6 +514,10 @@ void main() {
     expect(report, contains('payload.type=user_message'));
     expect(report, contains('payload.kind=plain'));
     expect(report, contains('text tag=user'));
+    // Identical lines in a row are one entry; untimed lines are counted.
+    expect(report, contains('payload.role=assistant'));
+    expect(report, contains('×3'));
+    expect(report, contains('2 × codex abc123: type=session_meta_like'));
     expect(report, contains('text tag=assistant'));
     expect(report, isNot(contains('SECRET')));
 

@@ -112,17 +112,17 @@ class DiagnosticsDataSource {
         ));
       }
     }
-    final untimed = <String>[];
+    // Lines without a time cannot be placed in the period: counted by kind.
+    final untimed = <String, int>{};
     for (final MapEntry(key: session, value: path)
         in _readTranscripts().entries) {
       final file = File(path);
       if (!file.existsSync()) continue;
-      var number = 0;
       for (final line in file.readAsLinesSync()) {
-        number++;
         final (time, shape) = _shape(line);
         if (time == null) {
-          untimed.add('$session line $number: $shape');
+          final kind = '$session: $shape';
+          untimed[kind] = (untimed[kind] ?? 0) + 1;
         } else if (!time.isBefore(since)) {
           rows.add((time, 'LINE $session: $shape'));
         }
@@ -132,14 +132,26 @@ class DiagnosticsDataSource {
     final out = StringBuffer()
       ..writeln('unswitch diagnose report (no message text)')
       ..writeln('since ${since.toIso8601String()}');
-    for (final (time, text) in rows) {
-      out.writeln('${time?.toUtc().toIso8601String() ?? '-'}  $text');
+    String at(DateTime? time) => time?.toUtc().toIso8601String() ?? '-';
+    // Identical lines in a row are one entry: first and last time, ×count.
+    for (var i = 0; i < rows.length;) {
+      var j = i + 1;
+      while (j < rows.length && rows[j].$2 == rows[i].$2) {
+        j++;
+      }
+      final count = j - i;
+      out.writeln(
+        count == 1
+            ? '${at(rows[i].$1)}  ${rows[i].$2}'
+            : '${at(rows[i].$1)} to ${at(rows[j - 1].$1)}  ${rows[i].$2} ×$count',
+      );
+      i = j;
     }
     if (untimed.isNotEmpty) {
-      out.writeln('Transcript lines without a time (last 200):');
-      untimed
-          .skip(untimed.length > 200 ? untimed.length - 200 : 0)
-          .forEach(out.writeln);
+      out.writeln('Transcript lines without a time, by kind (whole file):');
+      for (final MapEntry(key: kind, value: count) in untimed.entries) {
+        out.writeln('$count × $kind');
+      }
     }
     return out.toString();
   }
@@ -150,12 +162,9 @@ class DiagnosticsDataSource {
     try {
       json = jsonDecode(line);
     } on FormatException {
-      // Plain text: only a leading `name:` tag, if any, and the length.
+      // Plain text: only a leading `name:` tag, if any.
       final tag = RegExp(r'^\s*([A-Za-z_]{1,20}):').firstMatch(line)?.group(1);
-      return (
-        null,
-        'text${tag == null ? '' : ' tag=$tag'} length=${line.length}',
-      );
+      return (null, 'text${tag == null ? '' : ' tag=$tag'}');
     }
     if (json is! Map<String, Object?>) return (null, 'not an object');
     final labels = <String>[];
