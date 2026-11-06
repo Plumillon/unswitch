@@ -1,9 +1,13 @@
+/// The first-run steps, in order.
+enum WelcomeStep { welcome, connect, notifications, howToRead, ready }
+
 class WelcomeState {
   /// Shown on first launch, instead of the tabs, until the person is done.
   final bool showing;
 
-  /// Set up was clicked and connecting is done: the explanation shows,
-  /// whether or not macOS has answered about notifications yet.
+  final WelcomeStep step;
+
+  /// Connecting is done, whatever it found.
   final bool connected;
 
   /// Null until asked: macOS answers once, later asks return that answer.
@@ -14,6 +18,7 @@ class WelcomeState {
 
   const WelcomeState({
     this.showing = false,
+    this.step = WelcomeStep.welcome,
     this.connected = false,
     this.notificationsAllowed,
     this.testSent,
@@ -21,11 +26,13 @@ class WelcomeState {
 
   WelcomeState copyWith({
     bool? showing,
+    WelcomeStep? step,
     bool? connected,
     bool? notificationsAllowed,
     bool? testSent,
   }) => WelcomeState(
     showing: showing ?? this.showing,
+    step: step ?? this.step,
     connected: connected ?? this.connected,
     notificationsAllowed: notificationsAllowed ?? this.notificationsAllowed,
     testSent: testSent ?? this.testSent,

@@ -213,40 +213,77 @@ void main() {
     expect(find.textContaining('Test ready for 10 min'), findsOneWidget);
   });
 
-  testWidgets('welcome: one click sets up, the test is optional', (
+  testWidgets('welcome: one step at a time, ending on the last choices', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(560, 2000);
+    tester.view.physicalSize = const Size(560, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(host(const WelcomeView()));
     await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(WelcomeView)),
+    );
+    container.read(welcomeNotifierProvider.notifier).start();
+    await tester.pumpAndSettle();
     expect(find.text('Skip'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('welcome-set-up')));
+    await tester.tap(find.byKey(const ValueKey('welcome-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('welcome-connect')));
     await tester.pumpAndSettle();
     expect(agents.connectAllCalls, 1);
-    expect(notifications.asked, 1);
-    expect(find.byKey(const ValueKey('welcome-set-up')), findsNothing);
-    // Connected: the same screen now explains how to read Unswitch.
-    expect(find.text('How to read it'), findsOneWidget);
-    expect(find.text('Example'), findsOneWidget);
     expect(
       find.textContaining('Connected 1 of 2 configurations'),
       findsOneWidget,
     );
+
+    await tester.tap(find.byKey(const ValueKey('welcome-next')));
+    await tester.pumpAndSettle();
+    expect(notifications.asked, 0);
+    await tester.tap(find.byKey(const ValueKey('welcome-allow')));
+    await tester.pumpAndSettle();
+    expect(notifications.asked, 1);
+    // Allowed: straight on to how to read it.
+    expect(find.text('How to read it'), findsOneWidget);
+    expect(find.text('Example'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('welcome-back')));
+    await tester.pumpAndSettle();
+    expect(find.text('Allow notifications'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('welcome-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('welcome-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('You are set'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('welcome-test')));
     await tester.pumpAndSettle();
     expect(await warnings.readTest(), isNotNull);
     expect(find.textContaining('Test ready'), findsOneWidget);
 
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(WelcomeView)),
-    );
-    container.read(welcomeNotifierProvider.notifier).start();
+    await tester.tap(find.byKey(const ValueKey('welcome-fatigue')));
+    await tester.pumpAndSettle();
+    expect(settings.saved.fatigueCheckIn, isFalse);
+
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(container.read(welcomeNotifierProvider).showing, isFalse);
+  });
+
+  testWidgets('settings: the daily fatigue question can be turned off', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host(const SettingsView()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('fatigue-check-in')));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(settings.saved.fatigueCheckIn, isFalse);
   });
 }

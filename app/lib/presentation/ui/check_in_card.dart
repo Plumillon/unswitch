@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:unswitch_core/unswitch_core.dart';
 
 import '../notifiers/check_in_notifier.dart';
+import '../notifiers/settings_notifier.dart';
 import '../notifiers/today_notifier.dart';
 import 'palette.dart';
 
@@ -17,10 +18,15 @@ class CheckInCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayNotifierProvider);
+    final enabled = ref.watch(
+      settingsNotifierProvider.select((s) => s.load?.fatigueCheckIn ?? false),
+    );
     ref.watch(checkInNotifierProvider);
     final checkIn = ref.read(checkInNotifierProvider.notifier);
     final now = this.now();
-    if (!checkIn.isOffered(today, now)) return const SizedBox.shrink();
+    if (!checkIn.isOffered(today, now, enabled: enabled)) {
+      return const SizedBox.shrink();
+    }
 
     final palette = UnswitchPalette.of(context);
     final muted = TextStyle(color: palette.mutedInk, fontSize: 11);

@@ -287,12 +287,15 @@ Known measurement limits:
   research tool for measuring a baseline, not the product's face
 - The menu-bar app: calm glyph, live load, today's pace with its references (sections 2, 3, 3b)
 - macOS; Claude Code, Codex CLI and Cursor adapters; agent-agnostic core
-- First-run screen: one Set up click (connect all, allow notifications), then how to read it on an
-  example card (four short notes); optional test. App icon, release script
+- First-run walkthrough (redone 2026-11-06), one step at a time with Back: welcome and the privacy
+  promise; connect the agents found; allow notifications (or not now); how to read it on an example
+  card (four short notes); last choices (the daily fatigue question, open at login, an optional
+  test warning). App icon, release script
   (Developer ID signing, notarization, DMG)
 - End-of-day check-in in the app (decided 2026-11-02): "How tired do you feel right now?", 1 (fresh)
   to 5 (exhausted), at the top of the panel and the Now tab, once a day from 17:00 (a convention,
-  not a study figure) once the person was active, until answered or "Not now". Self-report stays
+  not a study figure) once the person was active, until answered or "Not now". The person can turn
+  it off (Settings, or the walkthrough's last step: `fatigue_check_in` in `settings.json`). Self-report stays
   the source: Unswitch cannot infer fatigue from prompt timing, and keystroke data is ruled out
   (privacy). Known limit: self-reports can miss fatigue (Purto et al., Frontiers in
   Neuroergonomics, 2024: Samn-Perelli and a reaction-time test did not correlate, r = -0.03)

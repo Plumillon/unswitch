@@ -9,23 +9,33 @@ final welcomeNotifierProvider = NotifierProvider<WelcomeNotifier, WelcomeState>(
   WelcomeNotifier.new,
 );
 
-/// The first-run screen: one click connects every agent and asks for
-/// notifications; a test warning is optional. Connecting goes through the
-/// agents notifier.
+/// The first-run walkthrough, one step at a time: welcome, connect the
+/// agents, allow notifications, how to read it, last choices. Connecting
+/// goes through the agents notifier.
 class WelcomeNotifier extends Notifier<WelcomeState> {
   @override
   WelcomeState build() => const WelcomeState();
 
-  void start() => state = state.copyWith(showing: true);
+  void start() => state = const WelcomeState(showing: true);
 
-  /// Connects everything found, then asks macOS for notifications. Its
-  /// answer can wait on the person: the explanation does not.
-  Future<void> setUp() async {
-    await ref.read(agentsNotifierProvider.notifier).connectAll();
-    state = state.copyWith(connected: true);
-    await allowNotifications();
+  void next() {
+    final steps = WelcomeStep.values;
+    final i = steps.indexOf(state.step);
+    if (i < steps.length - 1) state = state.copyWith(step: steps[i + 1]);
   }
 
+  void back() {
+    final i = WelcomeStep.values.indexOf(state.step);
+    if (i > 0) state = state.copyWith(step: WelcomeStep.values[i - 1]);
+  }
+
+  Future<void> connect() async {
+    await ref.read(agentsNotifierProvider.notifier).connectAll();
+    state = state.copyWith(connected: true);
+  }
+
+  /// Asks macOS, then moves on when it said yes; on a no, the step stays to
+  /// say where to turn them on.
   Future<void> allowNotifications() async {
     bool allowed;
     try {
@@ -34,6 +44,7 @@ class WelcomeNotifier extends Notifier<WelcomeState> {
       allowed = false;
     }
     state = state.copyWith(notificationsAllowed: allowed);
+    if (allowed) next();
   }
 
   Future<void> sendTest() async {

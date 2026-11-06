@@ -223,6 +223,15 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             child: const Text('Send a test warning to my next prompt'),
           ),
         ),
+        SwitchListTile(
+          key: const ValueKey('fatigue-check-in'),
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Ask how tired I feel'),
+          subtitle: const Text('Once a day, from 17:00. Only on this Mac.'),
+          value: draft.fatigueCheckIn,
+          onChanged: (on) =>
+              setState(() => _draft = draft.copyWith(fatigueCheckIn: on)),
+        ),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(

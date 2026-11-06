@@ -37,6 +37,9 @@ class LoadSettingsEntity {
   /// Agents the person turned chat warnings off for.
   final Set<String> warningsDisabledFor;
 
+  /// Ask once a day how tired the person feels.
+  final bool fatigueCheckIn;
+
   const LoadSettingsEntity({
     this.windowMinutes = 60,
     this.minimumActiveMinutes = 20,
@@ -48,6 +51,7 @@ class LoadSettingsEntity {
     this.systemNotifications = true,
     this.warningCooldownMinutes = 60,
     this.warningsDisabledFor = const {},
+    this.fatigueCheckIn = true,
   });
 
   /// The values a person can always return to.
@@ -77,6 +81,7 @@ class LoadSettingsEntity {
     bool? systemNotifications,
     int? warningCooldownMinutes,
     Set<String>? warningsDisabledFor,
+    bool? fatigueCheckIn,
   }) => LoadSettingsEntity(
     windowMinutes: windowMinutes ?? this.windowMinutes,
     minimumActiveMinutes: minimumActiveMinutes ?? this.minimumActiveMinutes,
@@ -91,6 +96,7 @@ class LoadSettingsEntity {
     warningCooldownMinutes:
         warningCooldownMinutes ?? this.warningCooldownMinutes,
     warningsDisabledFor: warningsDisabledFor ?? this.warningsDisabledFor,
+    fatigueCheckIn: fatigueCheckIn ?? this.fatigueCheckIn,
   );
 
   @override
@@ -106,7 +112,8 @@ class LoadSettingsEntity {
       other.systemNotifications == systemNotifications &&
       other.warningCooldownMinutes == warningCooldownMinutes &&
       other.warningsDisabledFor.length == warningsDisabledFor.length &&
-      other.warningsDisabledFor.containsAll(warningsDisabledFor);
+      other.warningsDisabledFor.containsAll(warningsDisabledFor) &&
+      other.fatigueCheckIn == fatigueCheckIn;
 
   @override
   int get hashCode => Object.hash(
@@ -120,5 +127,6 @@ class LoadSettingsEntity {
     systemNotifications,
     warningCooldownMinutes,
     Object.hashAllUnordered(warningsDisabledFor),
+    fatigueCheckIn,
   );
 }

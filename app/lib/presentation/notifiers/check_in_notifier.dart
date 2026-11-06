@@ -19,8 +19,14 @@ class CheckInNotifier extends Notifier<DateTime?> {
   DateTime? build() => null;
 
   /// Asked once a day: after [fromHour], once the person was active today,
-  /// until they answer or say not now.
-  bool isOffered(DailyReportEntity? today, DateTime now) =>
+  /// until they answer or say not now. Never when [enabled] is false: the
+  /// person turned the question off.
+  bool isOffered(
+    DailyReportEntity? today,
+    DateTime now, {
+    required bool enabled,
+  }) =>
+      enabled &&
       today != null &&
       today.activeAgents.isNotEmpty &&
       today.fatigue == null &&

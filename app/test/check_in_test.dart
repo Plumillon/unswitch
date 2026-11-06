@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unswitch_app/core/di/use_case_providers.dart';
 import 'package:unswitch_app/presentation/notifiers/check_in_notifier.dart';
+import 'package:unswitch_app/presentation/notifiers/settings_notifier.dart';
+import 'package:unswitch_app/presentation/notifiers/states/settings_state.dart';
 import 'package:unswitch_app/presentation/notifiers/today_notifier.dart';
 import 'package:unswitch_app/presentation/ui/check_in_card.dart';
 import 'package:unswitch_app/presentation/ui/fatigue_dialog.dart';
@@ -38,6 +40,13 @@ class _Fatigue implements FatigueRepository {
   Future<List<FatigueEntryEntity>> readAll() async => entries;
 }
 
+/// Settings already read, without touching the real data folder.
+class _Settings extends SettingsNotifier {
+  @override
+  SettingsState build() =>
+      const SettingsState(load: LoadSettingsEntity.studyDefaults);
+}
+
 class _Today extends TodayNotifier {
   final _Fatigue fatigue;
   _Today(this.fatigue);
@@ -58,16 +67,36 @@ void main() {
     addTearDown(container.dispose);
     final checkIn = container.read(checkInNotifierProvider.notifier);
 
-    expect(checkIn.isOffered(report(), evening), isTrue);
-    expect(checkIn.isOffered(report(), DateTime(2026, 11, 2, 16, 59)), isFalse);
-    expect(checkIn.isOffered(report(fatigue: 3), evening), isFalse);
-    expect(checkIn.isOffered(report(agents: const []), evening), isFalse);
-    expect(checkIn.isOffered(null, evening), isFalse);
+    expect(checkIn.isOffered(report(), evening, enabled: true), isTrue);
+    expect(
+      checkIn.isOffered(report(), DateTime(2026, 11, 2, 16, 59), enabled: true),
+      isFalse,
+    );
+    expect(
+      checkIn.isOffered(report(fatigue: 3), evening, enabled: true),
+      isFalse,
+    );
+    expect(
+      checkIn.isOffered(report(agents: const []), evening, enabled: true),
+      isFalse,
+    );
+    expect(checkIn.isOffered(null, evening, enabled: true), isFalse);
 
     checkIn.notNow(evening);
-    expect(checkIn.isOffered(report(), evening), isFalse);
+    expect(checkIn.isOffered(report(), evening, enabled: true), isFalse);
     // The next day, it is offered again.
-    expect(checkIn.isOffered(report(), DateTime(2026, 11, 3, 18)), isTrue);
+    expect(
+      checkIn.isOffered(report(), DateTime(2026, 11, 3, 18), enabled: true),
+      isTrue,
+    );
+  });
+
+  test('never offered once the person turned it off', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final checkIn = container.read(checkInNotifierProvider.notifier);
+
+    expect(checkIn.isOffered(report(), evening, enabled: false), isFalse);
   });
 
   testWidgets('one click records the score, then the card goes', (
@@ -78,6 +107,7 @@ void main() {
       ProviderScope(
         overrides: [
           todayNotifierProvider.overrideWith(() => _Today(fatigue)),
+          settingsNotifierProvider.overrideWith(_Settings.new),
           recordFatigueUseCaseProvider.overrideWithValue(
             RecordFatigueUseCase(SilentLogger(), fatigue, FixedTestClock()),
           ),

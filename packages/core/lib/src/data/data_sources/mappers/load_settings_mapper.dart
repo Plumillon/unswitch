@@ -58,6 +58,9 @@ class LoadSettingsMapper implements Mapper<String, LoadSettingsEntity> {
                 if (agent is String) agent,
             }
           : d.warningsDisabledFor,
+      fatigueCheckIn: json['fatigue_check_in'] is bool
+          ? json['fatigue_check_in'] as bool
+          : d.fatigueCheckIn,
     );
   }
 
@@ -75,6 +78,7 @@ class LoadSettingsMapper implements Mapper<String, LoadSettingsEntity> {
       'system_notifications': to.systemNotifications,
       'warning_cooldown_minutes': to.warningCooldownMinutes,
       'warnings_disabled_for': to.warningsDisabledFor.toList()..sort(),
+      'fatigue_check_in': to.fatigueCheckIn,
     };
     return '${const JsonEncoder.withIndent('  ').convert(json)}\n';
   }

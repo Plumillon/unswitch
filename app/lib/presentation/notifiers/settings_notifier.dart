@@ -51,6 +51,14 @@ class SettingsNotifier extends Notifier<SettingsState> {
     }
   }
 
+  /// Turns the daily fatigue question on or off, saved at once. False when
+  /// it could not be saved.
+  Future<bool> setFatigueCheckIn(bool on) async {
+    final load = state.load;
+    if (load == null) return false;
+    return saveLoadSettings(load.copyWith(fatigueCheckIn: on));
+  }
+
   /// Returns false, and changes nothing, when [settings] are not valid.
   Future<bool> saveLoadSettings(LoadSettingsEntity settings) async {
     try {
