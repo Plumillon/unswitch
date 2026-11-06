@@ -19,6 +19,11 @@ class AppWindow {
   Future<void> fitGlance(double height) =>
       _channel.invokeMethod<void>('fitGlance', {'height': height});
 
+  /// Gives the full window a content [height], its top edge staying where it
+  /// is, within the screen.
+  Future<void> fitFull(double height) =>
+      _channel.invokeMethod<void>('fitFull', {'height': height});
+
   /// [handler] runs when the person opens the app again while it runs.
   void onReopen(void Function() handler) =>
       _channel.setMethodCallHandler((call) async {

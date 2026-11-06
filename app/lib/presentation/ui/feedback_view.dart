@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../notifiers/feedback_notifier.dart';
+import 'fitted_page.dart';
 import 'palette.dart';
 import 'settings_view.dart';
 
@@ -35,8 +36,7 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
     );
     final saved = state.savedPath;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(36, 24, 36, 28),
+    return FittedPage(
       children: [
         Text(
           'Unswitch makes a file. You send it to whoever gave you the app.',

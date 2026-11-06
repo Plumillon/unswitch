@@ -8,6 +8,7 @@ import '../notifiers/agents_notifier.dart';
 import '../notifiers/settings_notifier.dart';
 import '../notifiers/states/welcome_state.dart';
 import '../notifiers/welcome_notifier.dart';
+import 'fitted_page.dart';
 import 'level_view.dart';
 import 'palette.dart';
 import 'settings_view.dart';
@@ -31,15 +32,20 @@ class WelcomeView extends ConsumerWidget {
           child: _StepDots(step: step, palette: palette),
         ),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(36, 24, 36, 12),
-            children: switch (step) {
-              WelcomeStep.welcome => _welcome(palette),
-              WelcomeStep.connect => _connect(ref, palette),
-              WelcomeStep.notifications => _notifications(welcome, palette),
-              WelcomeStep.howToRead => _howToRead(palette),
-              WelcomeStep.ready => _ready(ref, welcome, palette),
-            },
+          // The step dots above (31) and the buttons below (68).
+          child: FitChrome(
+            height: 99,
+            child: FittedPage(
+              key: ValueKey(step),
+              padding: const EdgeInsets.fromLTRB(36, 24, 36, 28),
+              children: switch (step) {
+                WelcomeStep.welcome => _welcome(palette),
+                WelcomeStep.connect => _connect(ref, palette),
+                WelcomeStep.notifications => _notifications(welcome, palette),
+                WelcomeStep.howToRead => _howToRead(palette),
+                WelcomeStep.ready => _ready(ref, welcome, palette),
+              },
+            ),
           ),
         ),
         Padding(

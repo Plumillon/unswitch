@@ -5,6 +5,7 @@ import '../notifiers/app_tab_notifier.dart';
 import '../notifiers/welcome_notifier.dart';
 import '../notifiers/window_mode_notifier.dart';
 import 'feedback_view.dart';
+import 'fitted_page.dart';
 import 'glance_view.dart';
 import 'history_view.dart';
 import 'now_view.dart';
@@ -61,12 +62,16 @@ class _Window extends ConsumerWidget {
       children: [
         _TopBar(tab: tab),
         Expanded(
-          child: switch (tab) {
-            AppTab.now => const NowView(),
-            AppTab.history => const HistoryView(),
-            AppTab.settings => const SettingsView(),
-            AppTab.feedback => const FeedbackView(),
-          },
+          // The top bar's height: each page fits the window to itself.
+          child: FitChrome(
+            height: 50,
+            child: switch (tab) {
+              AppTab.now => const NowView(),
+              AppTab.history => const HistoryView(),
+              AppTab.settings => const SettingsView(),
+              AppTab.feedback => const FeedbackView(),
+            },
+          ),
         ),
       ],
     );

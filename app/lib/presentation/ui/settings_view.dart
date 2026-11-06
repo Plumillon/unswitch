@@ -9,6 +9,7 @@ import '../notifiers/fatigue_notifier.dart';
 import '../notifiers/settings_notifier.dart';
 import 'agents_section.dart';
 import 'fatigue_dialog.dart';
+import 'fitted_page.dart';
 import 'palette.dart';
 
 enum _Page { main, agents, advanced, why }
@@ -542,7 +543,7 @@ class _Scroll extends StatelessWidget {
   const _Scroll({required this.children});
 
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) => FittedPage(
     padding: const EdgeInsets.fromLTRB(36, 20, 36, 28),
     children: children,
   );

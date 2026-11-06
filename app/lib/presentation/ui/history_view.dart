@@ -9,6 +9,7 @@ import '../notifiers/fatigue_notifier.dart';
 import '../notifiers/history_notifier.dart';
 import 'app_shell.dart';
 import 'fatigue_dialog.dart';
+import 'fitted_page.dart';
 import 'palette.dart';
 
 /// Looking back: time overloaded, and each day split into calm, busy and
@@ -43,7 +44,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
     const format = DurationFormatter();
     final history = state.history;
 
-    return ListView(
+    return FittedPage(
       padding: const EdgeInsets.fromLTRB(36, 20, 36, 24),
       children: [
         Row(

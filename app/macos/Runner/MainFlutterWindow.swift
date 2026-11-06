@@ -31,7 +31,8 @@ class MainFlutterWindow: NSWindow {
     }
     styleMask.insert(.resizable)
     styleMask.remove(.fullSizeContentView)
-    setContentSize(NSSize(width: 560, height: 800))
+    // A first size; the page then fits the window to its content.
+    setContentSize(NSSize(width: 560, height: 640))
     center()
     NSApp.activate(ignoringOtherApps: true)
     makeKeyAndOrderFront(nil)
@@ -102,6 +103,19 @@ class MainFlutterWindow: NSWindow {
         window.setFrame(
           NSRect(x: window.frame.minX, y: top - fitted, width: window.frame.width, height: fitted),
           display: true)
+        result(nil)
+      case "fitFull":
+        guard !window.isGlance, let height = (call.arguments as? [String: Double])?["height"]
+        else { return result(nil) }
+        // Keeps the top edge where it is; never taller than the screen.
+        let top = window.frame.maxY
+        let visible = (window.screen ?? NSScreen.main)?.visibleFrame ?? .zero
+        var content = window.contentRect(forFrameRect: window.frame)
+        content.size.height = CGFloat(height)
+        var fitted = window.frameRect(forContentRect: content)
+        fitted.size.height = min(fitted.height, top - visible.minY - 8)
+        fitted.origin.y = top - fitted.height
+        window.setFrame(fitted, display: true, animate: window.isVisible)
         result(nil)
       case "toggleGlance":
         let args = call.arguments as? [String: Double] ?? [:]
