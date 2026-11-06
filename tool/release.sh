@@ -67,13 +67,7 @@ if [ -n "$profile" ]; then
   rm "$out/Unswitch.zip"
 fi
 
-staging="$out/dmg"
-rm -rf "$staging" "$dmg"
-mkdir -p "$staging"
-cp -R "$app" "$staging/"
-ln -s /Applications "$staging/Applications"
-hdiutil create -volname Unswitch -srcfolder "$staging" -ov -format UDZO "$dmg"
-rm -rf "$staging"
+tool/make_dmg.sh "$app" "$dmg"
 if [ "$identity" != "-" ]; then
   codesign --force --timestamp --sign "$identity" "$dmg"
 fi
