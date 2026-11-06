@@ -1,7 +1,7 @@
 name: unswitch_app
 description: Unswitch menu-bar app. Read-only consumer of the event file.
 publish_to: 'none'
-version: 0.1.3+4
+version: 0.1.4+5
 resolution: workspace
 
 environment:
