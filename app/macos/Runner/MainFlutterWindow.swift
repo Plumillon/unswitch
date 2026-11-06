@@ -8,6 +8,9 @@ class MainFlutterWindow: NSWindow {
   /// When the panel last closed by losing focus: a click on the glyph
   /// closes it that way first, and must not reopen it.
   private var glanceHiddenAt = Date.distantPast
+  /// The panel's height as Dart last fitted it: Dart only sends a new one
+  /// when its content changes, so a reopened panel must start from it.
+  private var glanceHeight: CGFloat?
   private var windowChannel: FlutterMethodChannel?
 
   /// Opening the app again while it runs: no Dock icon and no app switcher
@@ -55,7 +58,7 @@ class MainFlutterWindow: NSWindow {
     }
     styleMask.remove(.resizable)
     styleMask.insert(.fullSizeContentView)
-    setContentSize(NSSize(width: width, height: height))
+    setContentSize(NSSize(width: width, height: glanceHeight ?? height))
     // The status item lives in this app's own NSStatusBarWindow.
     // Not placed yet right after launch (an empty frame): top right then.
     let glyph = NSApp.windows.first {
@@ -94,8 +97,11 @@ class MainFlutterWindow: NSWindow {
         window.showFull()
         result(nil)
       case "fitGlance":
-        guard window.isGlance, let height = (call.arguments as? [String: Double])?["height"]
+        guard let height = (call.arguments as? [String: Double])?["height"]
         else { return result(nil) }
+        // Kept even before the panel is shown, which then opens at it.
+        window.glanceHeight = CGFloat(height)
+        guard window.isGlance else { return result(nil) }
         // Keeps the top edge where it is (under the glyph), within the screen.
         let top = window.frame.maxY
         let floor = (window.screen ?? NSScreen.main)?.visibleFrame.minY ?? 0
