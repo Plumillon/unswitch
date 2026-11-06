@@ -42,8 +42,8 @@ interruptions raise stress and frustration (Mark, Gudith, Klocke, CHI 2008; Iqba
 
 | Element | Rule | Source |
 |---|---|---|
-| Glyph click | The level at a glance (decided 2026-10-30): the Now tab's level card in a panel under the glyph, closed by clicking elsewhere or on the glyph again; links to Dashboard, History, Settings. Right-click opens the menu, and closes the panel | `GlanceView`, `LoadCard`, `MainFlutterWindow.swift` |
-| Menu-bar glyph | Three states: resting ◯, something ready ◉, overloaded ◈ (wins). Template image, so it follows the system tint. No number, no colour, no badge, no animation | `app/assets/tray/`, `MenuFormatter` |
+| Glyph click | The level at a glance (redesigned 2026-11-06): the level view (gauge, word, one action, three figures) in a panel under the glyph, the evening fatigue question on top, ⋯ for Open Unswitch, Record fatigue, Settings, Send feedback, Quit. Closed by clicking elsewhere or on the glyph again. Right-click opens the menu, and closes the panel | `GlanceView`, `LevelView`, `MainFlutterWindow.swift` |
+| Menu-bar glyph | The gauge (redesigned 2026-11-06): its needle on calm, busy or overloaded, the overloaded end of the arc bold, no needle while too early. Template image, so it follows the system tint. No number, no colour, no badge, no animation | `app/assets/tray/`, `tool/make_tray_icons.swift`, `MenuFormatter` |
 | Waiting sessions | **Never listed** (menu or dashboard), decided 2026-10-27: a list of what is ready invites switching, the opposite of the product. Only the glyph says something is ready | `MenuFormatter`, `NowView` |
 | Menu, pace section | Shown only in the menu. Before 30 min of activity: "Too early to tell". A figure that crosses a study reference comes with the study and a permission line ("Slower is fine: agents can wait") | `MenuFormatter._pace` |
 | Prompts sent today | A plain count in the pace section ("12 prompts sent today"), in Today and in `unswitch report`, with no study reference: the person asked for it (2026-10-31). Only prompts the person typed: an agent's own turns (Claude Code `source` other than `user`, Codex subagents) are not counted | `MenuFormatter._prompts`, `DailyReportBuilder` |
@@ -59,7 +59,7 @@ Source: `PaceEntity` and `PaceReference` in `packages/core/lib/src/domain/entiti
 
 | Indicator | Shown as | Reference | What the reference is, and is not |
 |---|---|---|---|
-| Switches per hour, today | "7 switches an hour, about one every 8 min" | Programmers took 10 to 15 min to resume an interrupted task (Parnin and Rugaber, Software Quality Journal, 2011). Flagged when the average time between switches is under 10 min (the lower bound, so it errs towards not flagging) | Our inference: switching faster than that leaves each task less time than resuming takes. The study did not measure AI agents |
+| Switches per hour, today | "7 switches an hour, about one every 8 min" | After an email or chat alert, people took 11 to 17 min on average to get back to where they were, with a wide spread (Iqbal and Horvitz, CHI 2007). Flagged when the average time between switches is under 10 min (below both averages, so it errs towards not flagging) | Our inference: switching faster than that leaves each task less time than resuming takes. The study did not measure AI agents. Corrected 2026-11-06: this row cited Parnin and Rugaber 2011 for "10 to 15 min", which that paper does not say (it found only 1 in 10 programming sessions resumed within a minute) |
 | Sessions open now | "4 sessions open" | 3 concurrent sessions was the most common setup among 14 developers (Long et al., ParallelPilot, 2026). Mentioned when more than 3 are open | What is usual, not what is healthy: no study we know of sets a safe number |
 | Prompts sent today | "12 prompts sent today" | None | A count of `human.input`, shown plainly by choice (section 2) |
 | Decisions asked today | "4 decisions asked today" | None | A count of `agent.needs_input`, shown plainly by choice (section 2) |
@@ -75,35 +75,42 @@ agent sessions or decisions per hour. Source: `LoadAssessor`, `LoadSettingsEntit
 
 | Level | Rule (defaults, all editable in Settings) |
 |---|---|
-| Steady | none of the below |
-| Stretched | more than 6 switches an hour; or no 5-minute gap between prompts over the whole 60-min window; or more than 4 sessions open |
+| Steady (shown "Calm") | none of the below |
+| Stretched (shown "Busy") | more than 6 switches an hour; or no 5-minute gap between prompts over the whole 60-min window; or more than 4 sessions open |
 | Overloaded | 30 or more switches an hour; or two stretched signals at once |
 
 - Measured over the last 60 minutes, and only after 20 minutes of activity (before that: steady,
   "too early").
-- References: resuming a task takes 10 to 15 min (Parnin and Rugaber 2011,
-  doi:10.1007/s11219-010-9104-9; Iqbal and Horvitz 2007, doi:10.1145/1240624.1240730); an
-  interruption every 2 min raised stress within 20 min (Mark, Gudith, Klocke 2008,
-  doi:10.1145/1357054.1357072); 5 to 10 min of break per hour of screen work (UK HSE) and
-  micro-breaks reduce fatigue, d ≈ 0.35 (Albulescu et al. 2022, doi:10.1371/journal.pone.0272460);
-  working memory holds about 4 items (Cowan 2001, doi:10.1017/S0140525X01003922).
+- References, each checked against its source on 2026-11-06: after an email or chat alert,
+  getting back to where one was took 11 to 17 min on average (Iqbal and Horvitz 2007,
+  doi:10.1145/1240624.1240730); only 1 in 10 programming sessions resumed within a minute of an
+  interruption (Parnin and Rugaber 2011, doi:10.1007/s11219-010-9104-9); after only 20 min of work
+  interrupted every 2 min, people reported more stress, frustration and workload (Mark, Gudith,
+  Klocke 2008, doi:10.1145/1357054.1357072; measured once, not a rising curve); HSE advises short,
+  frequent breaks, "for example 5 to 10 minutes every hour", and says there is no legal rule
+  (hse.gov.uk/msd/dse/work-routine.htm); micro-breaks slightly reduce fatigue, d = .35 (Albulescu
+  et al. 2022, doi:10.1371/journal.pone.0272460); short-term memory holds about 4 chunks, 3 to 5
+  (Cowan 2001, doi:10.1017/S0140525X01003922).
 - Left out of the level: decisions per hour (decision fatigue failed two large replications:
   Hagger et al. 2016, Vohs et al. 2021), response latency, self-reported fatigue.
 - A "break" is a gap without a typed prompt: reading an agent's output that long counts.
 
-**Reading the level (decided 2026-10-30).** The level names alone did not explain themselves, and
-a walkthrough is too many clicks. So the Now tab is read at a glance, and explains on click:
-- each signal is a scale with its zones (steady, stretched, overloaded colours), the person's own
-  thresholds marked, and a dot where they are now;
-- under the level, one plain sentence of what it means and, when not steady, the one thing to do
-  (`LoadGuideFormatter`). The menu, the notification and the chat warning end with the same action;
-- every term is defined where it shows: a one-line definition under each signal (a switch is a
-  prompt in another session than the last one; a break is 5 min or more without a prompt; an open
-  session is started and not closed), and each level's meaning on hovering its name;
-- prompts per hour sit under the scales as a plain figure (decided 2026-11-02): no scale, no
-  level, no signal, since no study gives a threshold;
-- clicking a signal opens why it matters, with its study (Parnin and Rugaber 2011, UK HSE, Cowan
-  2001). No sentence goes beyond what its study says.
+**Reading the level (redesigned 2026-11-06, design round 6 "E1a").** Friends found the first
+screens noisy. Now one view, in the panel under the glyph and larger in the window's Last hour
+tab (`LevelView`, `LevelFormatter`):
+- a gauge in three zones, calm to overloaded, its needle on the level; no needle and every zone
+  faint while it is too early ("Ready in 12′");
+- the level as one word: Calm, Busy, Overloaded (the domain keeps steady, stretched, overloaded);
+- one thing to do, always: "Nothing to do. Keep going.", "Finish one thing first.", "Stop for 5′,
+  then pick one.";
+- three figures, each with a meter that marks its limits and a hint, "▲ a lot" or "✓ ok" (symbol
+  and word, never colour alone): switches an hour, the pause, sessions open. The pause shows the
+  one going on now (time since the last typed prompt, `LoadEntity.sinceLastPrompt`), emphasised,
+  with the longest of the window beside it; its meter and hint judge the longest, since that is
+  what the rule uses. Minutes are written ′ where room is short; Settings say "minutes", History
+  "h" and "min".
+- The studies are not on this view: Settings › Advanced › Why these numbers holds them, worded
+  as their sources say.
 
 **Chat warning.** Only when overloaded, only as the person submits a prompt (a breakpoint), at most
 once per 60 minutes (cooldown editable), and only in agents that can show a message to the person
@@ -130,25 +137,30 @@ Wording: what was seen, what the studies say, then "Slower is fine: agents can w
 presentation layer (`LoadFormatter`); each adapter only wraps it in its agent's output format
 (`AgentAdapter.warningOutput`).
 
-**Menu bar.** A third glyph ◈ when overloaded (decided), which wins over ◉ "something ready". The
-menu shows "Load: …" with its reasons, then the pace section.
+**Menu bar.** The glyph is the gauge, small and monochrome (a template image): its needle on
+calm, busy or overloaded, the overloaded end of the arc bold, no needle while too early. It moves,
+never counts. A left click opens the panel (the level view, the evening fatigue question, ⋯ for
+the rest); a right click opens a menu of ways in only (Open, History, Settings, Send feedback,
+Open at login, Quit), no figures.
 
-**Dashboard (window, Now tab).** The menu's figures, live, with more detail: the level and, for
-each signal, its value now, the thresholds and the study behind them; today's report (active
-time, switches an hour, decisions, finished turns, response time median and 90th percentile,
-sessions at once, fatigue), partial figures named. Opened from "Dashboard…" in the menu.
+**Window.** Last hour and History side by side, Settings behind the gear, Send feedback from
+Settings or the panel's ⋯. Today's detailed report left the window in the redesign (noise); the
+`unswitch report` command keeps it.
 
 **History (window, History tab).** A deliberate exception to "no charts": it looks back, never
 live, and answers one question, how much time was spent overloaded. Replayed from recorded events
-every 5 minutes with the current rules; idle time is left out. Three figures (time overloaded,
-share of active time, longest overloaded stretch), one stacked bar per day (steady, stretched,
-overloaded), a legend and a table view. One blue hue by level, validated light and dark; never
-status colours, never red, no streaks or scores.
+every 5 minutes with the current rules; idle time is left out. Two figures (time overloaded,
+longest overloaded stretch and its day), one bar per day split into calm, busy and overloaded
+(scaled to the busiest day), the day's fatigue as 1 to 5 dots, a legend and a table view; 7 or 30
+days. One blue hue by level, validated light and dark; never status colours, never red, no streaks
+or scores.
 
-**Settings (window, Settings tab).** Every number above, with its source, plus warnings on/off
-overall and per agent. Stored in `~/.unswitch/settings.json` (only changed keys need to be there);
-an invalid set (overloaded not above stretched, a zero, a break or minimum outside the window) is
-refused. "Restore study defaults" resets them.
+**Settings (window).** A short page: warnings (chat, notification, a test), agents, the daily
+fatigue question and recording a day, open at login, and Advanced. Switches save at once. Advanced
+holds every number above with one line of what it does, saved together; an invalid set
+(overloaded not above busy, a zero, a break or quiet start outside the window) is refused, and
+"Restore defaults" resets them. Stored in `~/.unswitch/settings.json` (only changed keys need to
+be there).
 
 ## 4. Vocabulary
 
@@ -293,7 +305,7 @@ Known measurement limits:
   test warning). App icon, release script
   (Developer ID signing, notarization, DMG)
 - End-of-day check-in in the app (decided 2026-11-02): "How tired do you feel right now?", 1 (fresh)
-  to 5 (exhausted), at the top of the panel and the Now tab, once a day from 17:00 (a convention,
+  to 5 (exhausted), at the top of the panel and the Last hour tab, once a day from 17:00 (a convention,
   not a study figure) once the person was active, until answered or "Not now". The person can turn
   it off (Settings, or the walkthrough's last step: `fatigue_check_in` in `settings.json`). Self-report stays
   the source: Unswitch cannot infer fatigue from prompt timing, and keystroke data is ruled out

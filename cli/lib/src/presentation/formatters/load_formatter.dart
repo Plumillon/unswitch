@@ -24,7 +24,7 @@ class LoadFormatter {
       if (load.signals.contains(LoadSignal.fastSwitching) && between != null)
         '${load.switches} switches between sessions in the last $minutes min, '
             'about one every ${_minutes(between)}. Getting back into a task '
-            'takes 10 to 15 min.',
+            'often takes over 10 min.',
       if (load.signals.contains(LoadSignal.noBreak))
         'No ${rules.breakMinutes}-minute break in the last '
             '${rules.windowMinutes} min.',
@@ -34,8 +34,8 @@ class LoadFormatter {
   }
 
   String level(LoadLevel level) => switch (level) {
-    LoadLevel.steady => 'Steady',
-    LoadLevel.stretched => 'Stretched',
+    LoadLevel.steady => 'Calm',
+    LoadLevel.stretched => 'Busy',
     LoadLevel.overloaded => 'Overloaded',
   };
 

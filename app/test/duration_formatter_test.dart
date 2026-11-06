@@ -8,7 +8,7 @@ void main() {
     expect(format.duration(Duration.zero), '0 min');
     expect(format.duration(const Duration(minutes: 45)), '45 min');
     expect(format.duration(const Duration(hours: 2)), '2 h');
-    expect(format.duration(const Duration(hours: 2, minutes: 5)), '2 h 05');
+    expect(format.duration(const Duration(hours: 2, minutes: 5)), '2 h 05 min');
   });
 
   test('days and shares', () {

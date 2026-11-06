@@ -8,25 +8,15 @@ import '../formatters/menu_formatter.dart';
 /// Draws a [MenuModel] in the menu bar. Holds every native object it created:
 /// a collected [TrayIcon] removes the icon.
 class TrayView {
-  static const String _restingIcon = 'assets/tray/resting.png';
-  static const String _readyIcon = 'assets/tray/ready.png';
-  static const String _overloadedIcon = 'assets/tray/overloaded.png';
-
   final TrayIcon _trayIcon;
   final Menu _menu;
-  final Image? _resting;
-  final Image? _ready;
-  final Image? _overloaded;
+
+  /// One image per glyph, made once.
+  final Map<TrayGlyph, Image?> _icons;
   final List<MenuItem> _items = [];
   MenuModel? _shown;
 
-  TrayView._(
-    this._trayIcon,
-    this._menu,
-    this._resting,
-    this._ready,
-    this._overloaded,
-  );
+  TrayView._(this._trayIcon, this._menu, this._icons);
 
   /// Null when the system tray is not available. [onClick] runs on a left
   /// click; a right click opens the menu, after [onRightClick].
@@ -48,13 +38,10 @@ class TrayView {
         if (event is TrayIconClickedEvent) onClick();
         if (event is TrayIconRightClickedEvent) onRightClick();
       });
-    return TrayView._(
-      trayIcon,
-      menu,
-      ImageAsset.fromAsset(_restingIcon),
-      ImageAsset.fromAsset(_readyIcon),
-      ImageAsset.fromAsset(_overloadedIcon),
-    );
+    return TrayView._(trayIcon, menu, {
+      for (final glyph in TrayGlyph.values)
+        glyph: ImageAsset.fromAsset('assets/tray/${glyph.name}.png'),
+    });
   }
 
   /// [onAction] runs when a clickable line is clicked.
@@ -62,11 +49,7 @@ class TrayView {
     if (model == _shown) return;
     _shown = model;
 
-    _trayIcon.icon = switch (model.glyph) {
-      TrayGlyph.resting => _resting,
-      TrayGlyph.ready => _ready,
-      TrayGlyph.overloaded => _overloaded,
-    };
+    _trayIcon.icon = _icons[model.glyph];
     _menu.clear();
     _items.clear();
     for (final line in model.lines) {

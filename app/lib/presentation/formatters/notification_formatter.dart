@@ -1,9 +1,9 @@
 import 'package:unswitch_core/unswitch_core.dart';
 
-import 'dashboard_formatter.dart';
-import 'load_guide_formatter.dart';
+import 'level_formatter.dart';
 
-/// The words of a warning's system notification.
+/// The words of a warning's system notification: what is past its limit,
+/// then the one thing to do.
 class NotificationFormatter {
   const NotificationFormatter();
 
@@ -17,18 +17,15 @@ class NotificationFormatter {
       return 'Warnings reach you: when you are overloaded, this appears as '
           'you send a prompt, at most once an hour.';
     }
-    final reasons = load == null
-        ? const <String>[]
-        : [
-            for (final row in const DashboardFormatter().signals(load))
-              if (row.level != LoadLevel.steady) '${row.title}: ${row.value}',
-          ];
-    final action = load == null
-        ? null
-        : const LoadGuideFormatter().action(load);
-    return [
-      ...reasons,
-      action ?? 'Slower is fine: agents can wait.',
-    ].join('\n');
+    if (load == null) return 'Slower is fine: agents can wait.';
+    const format = LevelFormatter();
+    final reasons = [
+      for (final figure in format.figures(load))
+        if (figure.hint == FigureHint.high)
+          figure.label == 'pause'
+              ? 'No ${load.settings.breakMinutes}-minute break'
+              : '${figure.value} ${figure.label}',
+    ];
+    return [...reasons, format.action(load)].join('\n');
   }
 }

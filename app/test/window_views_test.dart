@@ -100,6 +100,9 @@ void main() {
           agentsNotifierProvider.overrideWith(() => agents),
           attentionNotifierProvider.overrideWith(FakeAttention.new),
           systemNotificationsProvider.overrideWithValue(notifications),
+          getDailyFatigueUseCaseProvider.overrideWithValue(
+            GetDailyFatigueUseCase(logger, FakeFatigue(), FixedTestClock()),
+          ),
           if (history != null)
             buildLoadHistoryUseCaseProvider.overrideWithValue(
               FakeHistory(history),
@@ -110,9 +113,12 @@ void main() {
     );
   }
 
-  testWidgets('history: the three figures, a legend and a table view', (
+  testWidgets('history: time overloaded, a bar per day, a table view', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(560, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final history = LoadHistoryEntity([
       DailyLoadEntity(
         day: DateTime(2026, 10, 26),
@@ -133,14 +139,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('30 min'), findsOneWidget); // overloaded
-    expect(find.text('17%'), findsOneWidget); // 30 min of 3 h
-    expect(find.text('of 3 h active'), findsOneWidget);
+    expect(find.text('overloaded this week'), findsOneWidget);
     expect(find.text('20 min'), findsOneWidget); // longest stretch
-    expect(find.text('Overloaded'), findsWidgets);
+    expect(find.text('longest overloaded stretch, Mon 26 Oct'), findsOneWidget);
+    expect(find.text('no activity'), findsOneWidget); // the 27th
+    // The legend names every level.
+    for (final level in ['Calm', 'Busy', 'Overloaded']) {
+      expect(find.text(level), findsOneWidget);
+    }
 
     await tester.tap(find.text('Show as table'));
     await tester.pumpAndSettle();
-    expect(find.text('Mon 26 Oct'), findsOneWidget);
+    expect(find.text('Longest'), findsOneWidget);
+    expect(find.text('Tue 27 Oct'), findsOneWidget);
   });
 
   testWidgets('settings: an invalid rule is refused, a valid one saved', (
@@ -151,8 +162,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(host(const SettingsView()));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-advanced')));
+    await tester.pumpAndSettle();
 
-    // Second field: overloaded from (30). Below stretched (6) is invalid.
+    // Second field: overloaded from (30). Below busy (6) is invalid.
     final overloaded = find.byKey(const ValueKey('rule-1'));
     await tester.enterText(overloaded, '5');
     await tester.tap(find.text('Save'));
@@ -166,7 +179,12 @@ void main() {
     expect(find.textContaining('Saved'), findsOneWidget);
     expect(settings.saved.overloadedSwitchesPerHour, 40);
 
-    // Cursor cannot show a chat message: it is warned by notification.
+    await tester.tap(find.byKey(const ValueKey('back-Settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-agents')));
+    await tester.pumpAndSettle();
+    // The agents page: Cursor cannot show a chat message, so it is warned by
+    // notification.
     expect(
       find.text('No message in its chat: notification only'),
       findsOneWidget,
@@ -180,6 +198,8 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(host(const SettingsView()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings-agents')));
       await tester.pumpAndSettle();
 
       expect(
@@ -250,7 +270,9 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('welcome-back')));
     await tester.pumpAndSettle();
+    // Already allowed: the step only says so, and goes on.
     expect(find.text('Allow notifications'), findsOneWidget);
+    expect(find.byKey(const ValueKey('welcome-allow')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('welcome-next')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('welcome-next')));
@@ -280,9 +302,8 @@ void main() {
     await tester.pumpWidget(host(const SettingsView()));
     await tester.pumpAndSettle();
 
+    // Saved at once, like every switch on the main page.
     await tester.tap(find.byKey(const ValueKey('fatigue-check-in')));
-    await tester.pump();
-    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(settings.saved.fatigueCheckIn, isFalse);
   });

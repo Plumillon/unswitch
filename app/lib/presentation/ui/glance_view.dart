@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,14 +7,14 @@ import '../notifiers/app_tab_notifier.dart';
 import '../notifiers/window_mode_notifier.dart';
 import '../window/app_window.dart';
 import 'check_in_card.dart';
-import 'load_card.dart';
+import 'level_view.dart';
 import 'palette.dart';
 
-/// What a click on the menu-bar glyph shows: the level at a glance, and the
-/// way to the rest. The menu stays on a right click.
+/// What a click on the menu-bar glyph shows: the level over the last hour,
+/// the one thing to do, and why. Everything else is behind ⋯.
 class GlanceView extends ConsumerStatefulWidget {
   /// The size the panel opens at, before it fits its content.
-  static const Size size = Size(400, 480);
+  static const Size size = Size(330, 520);
 
   const GlanceView({super.key});
 
@@ -20,11 +22,13 @@ class GlanceView extends ConsumerStatefulWidget {
   ConsumerState<GlanceView> createState() => _GlanceViewState();
 }
 
+enum _More { open, fatigue, settings, feedback, quit }
+
 class _GlanceViewState extends ConsumerState<GlanceView> {
   final GlobalKey _content = GlobalKey();
   double? _fitted;
 
-  /// The window takes the content's height (an opened "why" grows it).
+  /// The window takes the content's height.
   void _fit() {
     final box = _content.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
@@ -40,50 +44,83 @@ class _GlanceViewState extends ConsumerState<GlanceView> {
     const AppWindow().show();
   }
 
+  void _more(_More choice) => switch (choice) {
+    _More.open => _open(AppTab.now),
+    _More.fatigue => () {
+      ref.read(fatigueRequestNotifierProvider.notifier).request();
+      _open(AppTab.history);
+    }(),
+    _More.settings => _open(AppTab.settings),
+    _More.feedback => _open(AppTab.feedback),
+    _More.quit => exit(0),
+  };
+
   @override
   Widget build(BuildContext context) {
     final palette = UnswitchPalette.of(context);
     WidgetsBinding.instance.addPostFrameCallback((_) => _fit());
-    return SingleChildScrollView(
-      child: Column(
-        key: _content,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Room for the hidden title bar, which still drags the panel.
-          const SizedBox(height: 24),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
-            child: Column(children: [CheckInCard(), LoadCard()]),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-            child: Wrap(
-              children: [
-                for (final (label, tab) in [
-                  ('Dashboard', AppTab.now),
-                  ('History', AppTab.history),
-                  ('Settings', AppTab.settings),
-                  ('Feedback', AppTab.feedback),
-                ])
-                  TextButton(
-                    key: ValueKey('glance-${tab.name}'),
-                    onPressed: () => _open(tab),
-                    child: Text(label),
+    return ColoredBox(
+      color: palette.surface,
+      child: SingleChildScrollView(
+        child: Padding(
+          key: _content,
+          // Room at the top for the hidden title bar, which still drags.
+          padding: const EdgeInsets.fromLTRB(16, 22, 16, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 10),
+                    child: Text(
+                      'LAST HOUR',
+                      style: unswitchText(
+                        12,
+                        weight: 600,
+                        letterSpacing: 0.4,
+                        color: palette.secondaryInk,
+                      ),
+                    ),
                   ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Right-click the glyph for the menu.',
-                style: TextStyle(color: palette.mutedInk, fontSize: 11),
+                  const Spacer(),
+                  PopupMenuButton<_More>(
+                    key: const ValueKey('glance-more'),
+                    tooltip: 'More',
+                    icon: Icon(Icons.more_horiz, color: palette.secondaryInk),
+                    onSelected: _more,
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: _More.open,
+                        child: Text('Open Unswitch'),
+                      ),
+                      PopupMenuItem(
+                        value: _More.fatigue,
+                        child: Text('Record fatigue…'),
+                      ),
+                      PopupMenuDivider(),
+                      PopupMenuItem(
+                        value: _More.settings,
+                        child: Text('Settings…'),
+                      ),
+                      PopupMenuItem(
+                        value: _More.feedback,
+                        child: Text('Send feedback…'),
+                      ),
+                      PopupMenuDivider(),
+                      PopupMenuItem(
+                        value: _More.quit,
+                        child: Text('Quit Unswitch'),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ),
+              const CheckInCard(),
+              const LevelView(),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

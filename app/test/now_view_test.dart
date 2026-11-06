@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unswitch_app/presentation/notifiers/attention_notifier.dart';
 import 'package:unswitch_app/presentation/notifiers/states/attention_state.dart';
+import 'package:unswitch_app/presentation/notifiers/settings_notifier.dart';
+import 'package:unswitch_app/presentation/notifiers/states/settings_state.dart';
 import 'package:unswitch_app/presentation/notifiers/today_notifier.dart';
 import 'package:flutter/services.dart';
 import 'package:unswitch_app/presentation/notifiers/app_tab_notifier.dart';
@@ -37,9 +39,17 @@ class _Attention extends AttentionNotifier {
       switches: 24,
       switchesPerHour: 36,
       openSessions: 3,
-      longestGap: Duration(minutes: 2),
+      longestGap: Duration(minutes: 7),
+      sinceLastPrompt: Duration(minutes: 3),
     ),
   );
+}
+
+/// Settings already read, without touching the real data folder.
+class _Settings extends SettingsNotifier {
+  @override
+  SettingsState build() =>
+      const SettingsState(load: LoadSettingsEntity.studyDefaults);
 }
 
 class _Today extends TodayNotifier {
@@ -65,10 +75,8 @@ class _Today extends TodayNotifier {
 }
 
 void main() {
-  testWidgets('the menu\'s figures, with thresholds and today\'s report', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(900, 2400);
+  testWidgets('the last hour: the level, what to do, and why', (tester) async {
+    tester.view.physicalSize = const Size(560, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -76,39 +84,28 @@ void main() {
         overrides: [
           attentionNotifierProvider.overrideWith(_Attention.new),
           todayNotifierProvider.overrideWith(_Today.new),
+          settingsNotifierProvider.overrideWith(_Settings.new),
         ],
         child: const MaterialApp(home: Scaffold(body: NowView())),
       ),
     );
     await tester.pumpAndSettle();
 
-    // The headline and the legend.
-    expect(find.text('Overloaded'), findsNWidgets(2));
-    expect(find.text('36.0 an hour'), findsOneWidget);
-    // Prompts per hour: a plain figure, no scale.
-    expect(find.byKey(const ValueKey('load-prompts')), findsOneWidget);
-    expect(find.text('Prompts'), findsOneWidget);
-    expect(
-      find.text('Pick one session. The others can wait 10 minutes.'),
-      findsOneWidget,
-    );
-    // At a glance: a scale with a dot per signal, explained only on click.
-    expect(find.byKey(const ValueKey('scale-dot')), findsWidgets);
-    expect(find.textContaining('Parnin and Rugaber'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('why-fastSwitching')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Parnin and Rugaber'), findsOneWidget);
-    expect(find.text('Switches between sessions'), findsOneWidget);
+    expect(find.byKey(const ValueKey('level-overloaded')), findsOneWidget);
+    expect(find.text('Overloaded'), findsOneWidget);
+    expect(find.text('Stop for 5′, then pick one.'), findsOneWidget);
+    // Each figure: its number, and whether it is past its limit.
+    expect(find.text('36'), findsOneWidget);
+    expect(find.text('switches an hour'), findsOneWidget);
+    expect(find.text('a lot'), findsOneWidget);
+    expect(find.text('3′'), findsOneWidget);
+    expect(find.text('longest 7′'), findsOneWidget);
     // No list of waiting sessions: it would invite switching.
     expect(find.text('Ready when you are'), findsNothing);
     expect(find.textContaining('3f9a12'), findsNothing);
-    expect(find.text('3 / 5'), findsOneWidget);
-    expect(find.text('Decisions asked'), findsOneWidget);
   });
 
-  testWidgets('the glance: the level card, and links to the full window', (
-    tester,
-  ) async {
+  testWidgets('the panel: the level, and the rest behind ⋯', (tester) async {
     final calls = <String>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('unswitch/window'), (
@@ -117,11 +114,15 @@ void main() {
           if (call.method != 'fitGlance') calls.add(call.method);
           return null;
         });
-    tester.view.physicalSize = const Size(400, 900);
+    tester.view.physicalSize = const Size(330, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final container = ProviderContainer(
-      overrides: [attentionNotifierProvider.overrideWith(_Attention.new)],
+      overrides: [
+        attentionNotifierProvider.overrideWith(_Attention.new),
+        todayNotifierProvider.overrideWith(_Today.new),
+        settingsNotifierProvider.overrideWith(_Settings.new),
+      ],
     );
     addTearDown(container.dispose);
     container.read(windowModeNotifierProvider.notifier).show(WindowMode.glance);
@@ -133,14 +134,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Pick one session. The others can wait 10 minutes.'),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const ValueKey('glance-history')));
+    expect(find.text('LAST HOUR'), findsOneWidget);
+    expect(find.text('Stop for 5′, then pick one.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('glance-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings…'));
     await tester.pumpAndSettle();
     expect(container.read(windowModeNotifierProvider), WindowMode.full);
-    expect(container.read(appTabNotifierProvider), AppTab.history);
+    expect(container.read(appTabNotifierProvider), AppTab.settings);
     expect(calls, ['show']);
   });
 }

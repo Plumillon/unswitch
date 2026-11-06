@@ -26,14 +26,14 @@ class DurationFormatter {
 
   const DurationFormatter();
 
-  /// "2 h 15", "45 min", "0 min".
+  /// "2 h 15 min", "45 min", "0 min".
   String duration(Duration duration) {
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
     if (hours == 0) return '$minutes min';
     return minutes == 0
         ? '$hours h'
-        : '$hours h ${minutes.toString().padLeft(2, '0')}';
+        : '$hours h ${minutes.toString().padLeft(2, '0')} min';
   }
 
   /// "Mon 26 Oct".

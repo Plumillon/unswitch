@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:unswitch_core/unswitch_core.dart';
 
+import '../formatters/level_formatter.dart';
 import '../notifiers/agents_notifier.dart';
 import '../notifiers/settings_notifier.dart';
 import '../notifiers/states/welcome_state.dart';
 import '../notifiers/welcome_notifier.dart';
-import 'load_card.dart';
+import 'level_view.dart';
 import 'palette.dart';
+import 'settings_view.dart';
 
 /// First launch, one step at a time. Each step says one thing and has one
 /// main button; Back is always there after the first.
@@ -25,36 +27,36 @@ class WelcomeView extends ConsumerWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 20),
+          padding: const EdgeInsets.only(top: 24),
           child: _StepDots(step: step, palette: palette),
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(28, 24, 28, 12),
+            padding: const EdgeInsets.fromLTRB(36, 24, 36, 12),
             children: switch (step) {
               WelcomeStep.welcome => _welcome(palette),
               WelcomeStep.connect => _connect(ref, palette),
               WelcomeStep.notifications => _notifications(welcome, palette),
-              WelcomeStep.howToRead => [_HowToRead(palette: palette)],
+              WelcomeStep.howToRead => _howToRead(palette),
               WelcomeStep.ready => _ready(ref, welcome, palette),
             },
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 28, 20),
+          padding: const EdgeInsets.fromLTRB(28, 0, 36, 24),
           child: Row(
             children: [
               if (step == WelcomeStep.welcome)
-                TextButton(
+                _Quiet(
                   key: const ValueKey('welcome-skip'),
+                  label: 'Skip',
                   onPressed: notifier.finish,
-                  child: const Text('Skip'),
                 )
               else
-                TextButton(
+                _Quiet(
                   key: const ValueKey('welcome-back'),
+                  label: 'Back',
                   onPressed: notifier.back,
-                  child: const Text('Back'),
                 ),
               Expanded(
                 child: Wrap(
@@ -71,31 +73,56 @@ class WelcomeView extends ConsumerWidget {
     );
   }
 
-  Text _title(String text, UnswitchPalette palette) => Text(
+  Widget _title(String text, UnswitchPalette palette) => Text(
     text,
-    style: TextStyle(
+    textAlign: TextAlign.center,
+    style: unswitchText(
+      26,
+      weight: 800,
+      letterSpacing: -0.5,
       color: palette.ink,
-      fontSize: 24,
-      fontWeight: FontWeight.w600,
     ),
   );
 
-  TextStyle _secondary(UnswitchPalette palette) =>
-      TextStyle(color: palette.secondaryInk, fontSize: 13);
+  Widget _lead(String text, UnswitchPalette palette) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: unswitchText(15, height: 1.5, color: palette.secondaryInk),
+    ),
+  );
 
   List<Widget> _welcome(UnswitchPalette palette) => [
+    const Center(child: Gauge(state: LevelState.busy, width: 200)),
+    const SizedBox(height: 12),
     _title('Welcome to Unswitch', palette),
-    const SizedBox(height: 8),
-    Text(
+    _lead(
       'It tells you, calmly, when you switch between agents faster than you '
       'can settle into a task.',
-      style: _secondary(palette),
+      palette,
     ),
-    const SizedBox(height: 16),
-    Text(
-      'Your prompts never leave this Mac and are never stored. Unswitch only '
-      'notes who sent each one: you or an agent.',
-      style: _secondary(palette),
+    const SizedBox(height: 28),
+    SettingsCard(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.lock_outline, size: 18, color: palette.ink),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Your prompts never leave this Mac and are never stored. '
+                  'Unswitch only notes who sent each one: you or an agent.',
+                  style: unswitchText(14, height: 1.5, color: palette.ink),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     ),
   ];
 
@@ -107,30 +134,48 @@ class WelcomeView extends ConsumerWidget {
         if (c.nextStep != null) '${c.nextStep}.',
     };
     final setUp = ref.watch(welcomeNotifierProvider).connected;
+    final note = unswitchText(13, height: 1.5, color: palette.secondaryInk);
     return [
       _title('Connect your agents', palette),
-      const SizedBox(height: 8),
-      Text(
+      _lead(
         agents.ingestCommand == null
             ? 'This copy of Unswitch has no command-line tool to connect '
                   'with. Install the app from its disk image.'
             : 'Unswitch adds a small hook to each agent, so it knows when you '
                   'send a prompt.',
-        style: _secondary(palette),
+        palette,
       ),
-      const SizedBox(height: 16),
-      for (final c in agents.connections)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          title: Text(c.agent),
-          trailing: Text(
-            c.connected ? 'Connected' : 'Found',
-            style: _secondary(palette),
-          ),
+      const SizedBox(height: 20),
+      if (agents.connections.isNotEmpty)
+        SettingsCard(
+          children: [
+            for (final (i, c) in agents.connections.indexed)
+              Container(
+                constraints: const BoxConstraints(minHeight: 50),
+                decoration: BoxDecoration(
+                  border: i == agents.connections.length - 1
+                      ? null
+                      : Border(bottom: BorderSide(color: palette.gridline)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        c.agent,
+                        style: unswitchText(15, color: palette.ink),
+                      ),
+                    ),
+                    if (c.connected)
+                      const HintLabel(hint: FigureHint.ok, text: 'Connected')
+                    else
+                      Text('Found', style: note),
+                  ],
+                ),
+              ),
+          ],
         ),
       if (setUp) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Text(
           agents.connections.isEmpty
               ? 'No agent found on this Mac yet: Claude Code, Codex and '
@@ -138,47 +183,198 @@ class WelcomeView extends ConsumerWidget {
               : 'Connected ${connected.length} of '
                     '${agents.connections.length} configurations. Open '
                     'sessions pick this up by themselves.',
-          style: _secondary(palette),
+          style: note,
         ),
         for (final step in nextSteps)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               step,
-              style: TextStyle(
-                color: palette.ink,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+              style: unswitchText(13, weight: 600, color: palette.ink),
             ),
           ),
       ],
     ];
   }
 
-  List<Widget> _notifications(WelcomeState welcome, UnswitchPalette palette) =>
-      [
-        _title('Allow notifications', palette),
-        const SizedBox(height: 8),
-        Text(
-          'When you are overloaded, Unswitch tells you as you send your next '
-          'prompt. A notification makes sure you see it. At most once an hour.',
-          style: _secondary(palette),
+  List<Widget> _notifications(
+    WelcomeState welcome,
+    UnswitchPalette palette,
+  ) => [
+    _title('Allow notifications', palette),
+    _lead(
+      'When you are overloaded, Unswitch tells you as you send your next '
+      'prompt. A notification makes sure you see it.',
+      palette,
+    ),
+    const SizedBox(height: 20),
+    Center(
+      child: Container(
+        width: 340,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: palette.gridline),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x22111827),
+              blurRadius: 18,
+              offset: Offset(0, 6),
+            ),
+          ],
         ),
-        if (welcome.notificationsAllowed == false)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(
-              'Notifications are off: turn them on in System Settings, '
-              'Notifications, Unswitch.',
-              style: TextStyle(
-                color: palette.ink,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+        child: Semantics(
+          label: 'Example notification',
+          child: Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: palette.accent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.speed, size: 20, color: palette.onAccent),
               ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Unswitch: you are overloaded',
+                      style: unswitchText(13, weight: 700, color: palette.ink),
+                    ),
+                    Text(
+                      'Stop for 5′, then pick one.',
+                      style: unswitchText(13, color: palette.ink),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+    const SizedBox(height: 12),
+    Text(
+      'At most once an hour. Never for Calm or Busy.',
+      textAlign: TextAlign.center,
+      style: unswitchText(13, color: palette.secondaryInk),
+    ),
+    if (welcome.notificationsAllowed == false)
+      Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Text(
+          'Notifications are off: turn them on in System Settings, '
+          'Notifications, Unswitch.',
+          textAlign: TextAlign.center,
+          style: unswitchText(13, weight: 600, color: palette.ink),
+        ),
+      ),
+  ];
+
+  /// A busy hour: switching faster than a task takes to resume.
+  static const LoadEntity _example = LoadEntity(
+    settings: LoadSettingsEntity.studyDefaults,
+    level: LoadLevel.stretched,
+    signals: {LoadSignal.fastSwitching},
+    isMeaningful: true,
+    observed: Duration(minutes: 60),
+    switches: 9,
+    switchesPerHour: 9,
+    openSessions: 3,
+    longestGap: Duration(minutes: 7),
+    sinceLastPrompt: Duration(minutes: 3),
+  );
+
+  List<Widget> _howToRead(UnswitchPalette palette) {
+    Widget note(int n, String title, String text) => Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: palette.accent,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              '$n',
+              style: unswitchText(12, weight: 700, color: palette.onAccent),
             ),
           ),
-      ];
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: unswitchText(14, weight: 700, color: palette.ink),
+                ),
+                Text(
+                  text,
+                  style: unswitchText(
+                    13,
+                    height: 1.45,
+                    color: palette.secondaryInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    return [
+      Text(
+        'How to read it',
+        key: const ValueKey('welcome-how-to-read'),
+        textAlign: TextAlign.center,
+        style: unswitchText(
+          26,
+          weight: 800,
+          letterSpacing: -0.5,
+          color: palette.ink,
+        ),
+      ),
+      const SizedBox(height: 16),
+      note(1, 'Your level', 'Calm, Busy or Overloaded, over the last hour.'),
+      note(2, 'One thing to do', 'Calm needs nothing from you.'),
+      note(
+        3,
+        'Why',
+        'Each figure has a mark for its limit. Past the mark, it says '
+            '“a lot”. The pause going on now is on the tinted line.',
+      ),
+      Text(
+        'Example',
+        style: unswitchText(12, weight: 600, color: palette.secondaryInk),
+      ),
+      const SizedBox(height: 6),
+      Container(
+        padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: palette.gridline),
+        ),
+        child: const LevelView(example: _example),
+      ),
+      const SizedBox(height: 14),
+      Text(
+        'Click the gauge in the menu bar to see this at any time.',
+        textAlign: TextAlign.center,
+        style: unswitchText(14, color: palette.ink),
+      ),
+    ];
+  }
 
   List<Widget> _ready(
     WidgetRef ref,
@@ -195,45 +391,52 @@ class WelcomeView extends ConsumerWidget {
         .any((c) => c.connected);
     return [
       _title('You are set', palette),
-      const SizedBox(height: 8),
-      Text(
+      _lead(
         'Unswitch starts saying something after $minutes minutes of work.',
-        style: _secondary(palette),
+        palette,
       ),
-      const SizedBox(height: 12),
-      SwitchListTile(
-        key: const ValueKey('welcome-fatigue'),
-        contentPadding: EdgeInsets.zero,
-        title: const Text('Ask how tired I feel'),
-        subtitle: const Text('Once a day, from 17:00'),
-        value: settings.load?.fatigueCheckIn ?? true,
-        onChanged: settings.load == null
-            ? null
-            : (on) => settingsNotifier.setFatigueCheckIn(on),
-      ),
-      if (settings.launchAtLogin != null)
-        SwitchListTile(
-          key: const ValueKey('welcome-login'),
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Open at login'),
-          value: settings.launchAtLogin!,
-          onChanged: (_) => settingsNotifier.toggleLaunchAtLogin(),
-        ),
-      if (connected)
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            key: const ValueKey('welcome-test'),
-            onPressed: welcome.testSent == true
+      const SizedBox(height: 20),
+      SettingsCard(
+        children: [
+          SwitchRow(
+            key: const ValueKey('welcome-fatigue'),
+            label: 'Ask how tired I feel',
+            note: 'Once a day, from 17:00',
+            value: settings.load?.fatigueCheckIn ?? true,
+            onChanged: settings.load == null
                 ? null
-                : ref.read(welcomeNotifierProvider.notifier).sendTest,
-            child: Text(switch (welcome.testSent) {
-              null => 'Send a test warning (optional)',
-              true => 'Test ready: send a prompt in any session',
-              false => 'The test could not be prepared',
-            }),
+                : (on) => settingsNotifier.setFatigueCheckIn(on),
+            last: settings.launchAtLogin == null,
           ),
+          if (settings.launchAtLogin != null)
+            SwitchRow(
+              key: const ValueKey('welcome-login'),
+              label: 'Open at login',
+              value: settings.launchAtLogin!,
+              onChanged: (_) => settingsNotifier.toggleLaunchAtLogin(),
+              last: true,
+            ),
+        ],
+      ),
+      if (connected) ...[
+        const SizedBox(height: 12),
+        SettingsCard(
+          children: [
+            ActionRow(
+              key: const ValueKey('welcome-test'),
+              label: switch (welcome.testSent) {
+                null => 'Send a test warning (optional)',
+                true => 'Test ready: send a prompt in any session',
+                false => 'The test could not be prepared',
+              },
+              onTap: welcome.testSent == true
+                  ? () {}
+                  : ref.read(welcomeNotifierProvider.notifier).sendTest,
+              last: true,
+            ),
+          ],
         ),
+      ],
     ];
   }
 
@@ -241,11 +444,20 @@ class WelcomeView extends ConsumerWidget {
   List<Widget> _actions(WidgetRef ref, WelcomeState welcome) {
     final notifier = ref.read(welcomeNotifierProvider.notifier);
     final agents = ref.watch(agentsNotifierProvider);
-    FilledButton primary(String key, String label, VoidCallback? onPressed) =>
-        FilledButton(
-          key: ValueKey(key),
-          onPressed: onPressed,
-          child: Text(label),
+    Widget primary(String key, String label, VoidCallback? onPressed) =>
+        SizedBox(
+          height: 44,
+          child: FilledButton(
+            key: ValueKey(key),
+            onPressed: onPressed,
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text(label),
+          ),
         );
     return switch (welcome.step) {
       WelcomeStep.welcome => [
@@ -264,10 +476,10 @@ class WelcomeView extends ConsumerWidget {
       WelcomeStep.notifications =>
         welcome.notificationsAllowed == null
             ? [
-                TextButton(
+                _Quiet(
                   key: const ValueKey('welcome-not-now'),
+                  label: 'Not now',
                   onPressed: notifier.next,
-                  child: const Text('Not now'),
                 ),
                 primary(
                   'welcome-allow',
@@ -282,6 +494,30 @@ class WelcomeView extends ConsumerWidget {
       WelcomeStep.ready => [primary('welcome-done', 'Done', notifier.finish)],
     };
   }
+}
+
+/// A secondary choice: plain text, full height.
+class _Quiet extends StatelessWidget {
+  final String label;
+  final VoidCallback onPressed;
+
+  const _Quiet({super.key, required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 44,
+    child: TextButton(
+      onPressed: onPressed,
+      child: Text(
+        label,
+        style: unswitchText(
+          14,
+          weight: 600,
+          color: UnswitchPalette.of(context).secondaryInk,
+        ),
+      ),
+    ),
+  );
 }
 
 /// Where the person is in the walkthrough.
@@ -303,96 +539,11 @@ class _StepDots extends StatelessWidget {
             height: 7,
             margin: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
-              color: s == step ? palette.ink : palette.gridline,
+              color: s == step ? palette.ink : palette.baseline,
               borderRadius: BorderRadius.circular(4),
             ),
           ),
       ],
     ),
-  );
-}
-
-/// The onboarding's explanation: an example card and what to look at.
-class _HowToRead extends StatelessWidget {
-  final UnswitchPalette palette;
-
-  const _HowToRead({required this.palette});
-
-  /// A stretched hour: switching faster than a task takes to resume.
-  static const LoadEntity _example = LoadEntity(
-    settings: LoadSettingsEntity.studyDefaults,
-    level: LoadLevel.stretched,
-    signals: {LoadSignal.fastSwitching},
-    isMeaningful: true,
-    observed: Duration(minutes: 60),
-    switches: 9,
-    switchesPerHour: 9,
-    openSessions: 3,
-    longestGap: Duration(minutes: 7),
-  );
-
-  static const List<String> _notes = [
-    'Your level, what it means, and the one thing to do. Steady needs '
-        'nothing from you.',
-    'Each line is one signal. The dot is you; the marks are the '
-        'thresholds, which you can change in Settings.',
-    'Hover a level name for its meaning; click a signal for why it '
-        'matters, with its study.',
-    'Click the menu-bar glyph to see this at any time. Right-click it for '
-        'the menu.',
-  ];
-
-  @override
-  Widget build(BuildContext context) => Column(
-    key: const ValueKey('welcome-how-to-read'),
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        'How to read it',
-        style: TextStyle(
-          color: palette.ink,
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      const SizedBox(height: 10),
-      for (final (i, note) in _notes.indexed)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 20,
-                height: 20,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: palette.levels[LoadLevel.stretched],
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  '${i + 1}',
-                  style: TextStyle(
-                    color: palette.surface,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  note,
-                  style: TextStyle(color: palette.ink, fontSize: 13),
-                ),
-              ),
-            ],
-          ),
-        ),
-      const SizedBox(height: 8),
-      Text('Example', style: TextStyle(color: palette.mutedInk, fontSize: 11)),
-      const SizedBox(height: 4),
-      const LoadCard(example: _example),
-    ],
   );
 }

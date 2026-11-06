@@ -5,5 +5,8 @@ class HistoryState {
   final int days;
   final LoadHistoryEntity? history;
 
-  const HistoryState({this.days = 7, this.history});
+  /// Each day's fatigue score, for the days that have one.
+  final Map<DateTime, int> fatigue;
+
+  const HistoryState({this.days = 7, this.history, this.fatigue = const {}});
 }

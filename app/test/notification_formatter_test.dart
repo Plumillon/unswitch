@@ -13,7 +13,7 @@ void main() {
     );
   });
 
-  test('an overload names what is above steady, then gives permission', () {
+  test('an overload names what is past its limit, then what to do', () {
     const load = LoadEntity(
       settings: LoadSettingsEntity.studyDefaults,
       level: LoadLevel.overloaded,
@@ -28,8 +28,8 @@ void main() {
     expect(format.title(WarningKind.overload), 'Unswitch: you are overloaded');
     expect(
       format.body(WarningKind.overload, load),
-      'Switches between sessions: 40.0 an hour\n'
-      'Pick one session. The others can wait 10 minutes.',
+      '40 switches an hour\n'
+      'Stop for 5′, then pick one.',
     );
   });
 }

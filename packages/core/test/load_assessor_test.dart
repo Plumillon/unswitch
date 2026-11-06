@@ -45,6 +45,23 @@ void main() {
     expect(load.level, LoadLevel.steady);
   });
 
+  test('the pause going on: time since the last typed prompt', () {
+    final load = assess([
+      ...prompts(span: 60, every: 15, sessions: 1),
+      // An agent's turn after the last prompt is not the person's.
+      at(-0, EventType.agentDone, 's0'),
+    ]);
+    expect(load.sinceLastPrompt, Duration.zero);
+    expect(
+      assess([
+        at(40, EventType.humanInput, 's0'),
+        at(3, EventType.agentDone, 's0'),
+      ]).sinceLastPrompt,
+      const Duration(minutes: 40),
+    );
+    expect(assess([at(5, EventType.agentDone, 's0')]).sinceLastPrompt, isNull);
+  });
+
   test('steady: a switch every 15 minutes', () {
     final load = assess(prompts(span: 60, every: 15));
     expect(load.level, LoadLevel.steady);

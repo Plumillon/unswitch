@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../notifiers/feedback_notifier.dart';
 import 'palette.dart';
+import 'settings_view.dart';
 
 /// Feedback for the developer: the person writes, Unswitch makes a file,
 /// the person sends it however they like.
@@ -27,57 +28,60 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
     final palette = UnswitchPalette.of(context);
     final state = ref.watch(feedbackNotifierProvider);
     final notifier = ref.read(feedbackNotifierProvider.notifier);
-    final secondary = TextStyle(color: palette.secondaryInk, fontSize: 12);
+    final secondary = unswitchText(
+      14,
+      height: 1.5,
+      color: palette.secondaryInk,
+    );
     final saved = state.savedPath;
 
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(36, 24, 36, 28),
       children: [
         Text(
-          'Send feedback',
-          style: TextStyle(
-            color: palette.ink,
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-          ),
+          'Unswitch makes a file. You send it to whoever gave you the app.',
+          style: secondary,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
-          'Write what happened or what you would like, then create a report '
-          'file and send it to the developer however you like. It holds your '
-          'words, versions, connected agents and figures: never a prompt or a '
-          'message.',
+          'It holds your words, versions, connected agents and figures: '
+          'never a prompt or a message.',
           style: secondary,
         ),
         const SizedBox(height: 14),
         TextField(
           key: const ValueKey('feedback-text'),
           controller: _text,
-          minLines: 4,
-          maxLines: 10,
-          decoration: const InputDecoration(
+          minLines: 6,
+          maxLines: 12,
+          style: unswitchText(15, color: palette.ink),
+          decoration: InputDecoration(
             hintText: 'What happened? What would you like?',
-            border: OutlineInputBorder(),
+            filled: true,
+            fillColor: palette.surface,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
-        const SizedBox(height: 10),
-        SwitchListTile(
-          key: const ValueKey('feedback-noting'),
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Note how my agents report prompts'),
-          subtitle: const Text(
-            'Helps fix how prompts are counted. Times, IDs and labels only, '
-            'no message text. Use your agents a few minutes before creating '
-            'the report; turning it off deletes what was noted.',
-          ),
-          value: state.noting ?? false,
-          onChanged: state.noting == null || state.busy
-              ? null
-              : notifier.setNoting,
+        const SizedBox(height: 12),
+        SettingsCard(
+          children: [
+            SwitchRow(
+              key: const ValueKey('feedback-noting'),
+              label: 'Note how my agents report prompts',
+              note:
+                  'Times and labels only, never your prompts. Use your agents '
+                  'a few minutes first; turning it off deletes what was noted.',
+              value: state.noting ?? false,
+              onChanged: state.noting == null || state.busy
+                  ? null
+                  : notifier.setNoting,
+              last: true,
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 16),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: Alignment.centerRight,
           child: FilledButton(
             key: const ValueKey('feedback-create'),
             onPressed: state.busy
@@ -87,16 +91,15 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
           ),
         ),
         if (saved != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             'Saved on your Desktop, and shown in Finder: '
-            '${saved.split('/').last}. Send it to the developer by email, '
-            'message or AirDrop.',
+            '${saved.split('/').last}. Send it by email, message or AirDrop.',
             style: secondary,
           ),
         ],
         if (state.failed) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text('The report could not be created.', style: secondary),
         ],
       ],

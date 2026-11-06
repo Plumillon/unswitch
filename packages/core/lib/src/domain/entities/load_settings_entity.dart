@@ -5,23 +5,25 @@ class LoadSettingsEntity {
   /// Last N minutes the indicator looks at.
   final int windowMinutes;
 
-  /// Activity needed before saying anything: stress rose after 20 minutes of
-  /// frequent interruptions (Mark, Gudith, Klocke, CHI 2008).
+  /// Activity needed before saying anything: after only 20 minutes of
+  /// frequent interruptions, people reported more stress (Mark, Gudith,
+  /// Klocke, CHI 2008).
   final int minimumActiveMinutes;
 
-  /// Above this, each task gets less time than resuming one takes, 10 to 15
-  /// min (Parnin and Rugaber 2011; Iqbal and Horvitz 2007).
+  /// Above this, each task gets less time than resuming one takes: 11 to 17
+  /// min on average after an alert (Iqbal and Horvitz, CHI 2007).
   final int stretchedSwitchesPerHour;
 
   /// An interruption every 2 minutes raised stress, frustration and workload
   /// (Mark, Gudith, Klocke, CHI 2008).
   final int overloadedSwitchesPerHour;
 
-  /// A gap this long counts as a break: 5 to 10 min per hour of screen work
-  /// (UK HSE); micro-breaks reduce fatigue (Albulescu et al. 2022).
+  /// A gap this long counts as a break: HSE advises short, frequent breaks,
+  /// for example 5 to 10 min every hour; micro-breaks slightly reduce fatigue
+  /// (Albulescu et al. 2022).
   final int breakMinutes;
 
-  /// Above this, more sessions than working memory holds items, about 4
+  /// Above this, more sessions than short-term memory holds, about 4 chunks
   /// (Cowan 2001).
   final int maxOpenSessions;
 

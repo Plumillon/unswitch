@@ -29,27 +29,22 @@ class CheckInCard extends ConsumerWidget {
     }
 
     final palette = UnswitchPalette.of(context);
-    final muted = TextStyle(color: palette.mutedInk, fontSize: 11);
+    final muted = unswitchText(12, color: palette.secondaryInk);
     return Container(
       key: const ValueKey('check-in'),
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
       decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: palette.gridline),
+        color: palette.tint,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'How tired do you feel right now?',
-            style: TextStyle(
-              color: palette.ink,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+            style: unswitchText(15, weight: 700, color: palette.ink),
           ),
           const SizedBox(height: 10),
           Row(
@@ -60,12 +55,30 @@ class CheckInCard extends ConsumerWidget {
                 score++
               ) ...[
                 if (score != FatigueEntryEntity.minScore)
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                 Expanded(
-                  child: OutlinedButton(
-                    key: ValueKey('check-in-$score'),
-                    onPressed: () => checkIn.record(score),
-                    child: Text('$score'),
+                  child: SizedBox(
+                    height: 44,
+                    child: OutlinedButton(
+                      key: ValueKey('check-in-$score'),
+                      onPressed: () => checkIn.record(score),
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        foregroundColor: palette.ink,
+                        side: BorderSide(color: palette.secondaryInk),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        '$score',
+                        style: unswitchText(
+                          15,
+                          weight: 700,
+                          color: palette.ink,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -79,19 +92,18 @@ class CheckInCard extends ConsumerWidget {
               Text('exhausted', style: muted),
             ],
           ),
-          const SizedBox(height: 6),
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'Once a day. Only you see it, on this Mac.',
-                  style: muted,
-                ),
+                child: Text('Only you see it, on this Mac.', style: muted),
               ),
               TextButton(
                 key: const ValueKey('check-in-not-now'),
                 onPressed: () => checkIn.notNow(now),
-                child: const Text('Not now'),
+                child: Text(
+                  'Not now',
+                  style: unswitchText(13, weight: 600, color: palette.ink),
+                ),
               ),
             ],
           ),

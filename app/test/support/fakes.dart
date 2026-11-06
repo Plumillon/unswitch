@@ -102,3 +102,14 @@ class FixedTestClock implements Clock {
   @override
   DateTime now() => DateTime.utc(2026, 10, 27, 12);
 }
+
+/// Fatigue scores in memory: never the real data folder.
+class FakeFatigue implements FatigueRepository {
+  final List<FatigueEntryEntity> entries = [];
+
+  @override
+  Future<void> append(FatigueEntryEntity entry) async => entries.add(entry);
+
+  @override
+  Future<List<FatigueEntryEntity>> readAll() async => entries;
+}

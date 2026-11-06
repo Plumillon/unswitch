@@ -27,3 +27,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/tray/
+  # Manrope, SIL Open Font License (assets/fonts/OFL.txt), bundled: the app
+  # never goes online.
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope.ttf

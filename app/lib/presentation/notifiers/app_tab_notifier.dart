@@ -13,3 +13,17 @@ class AppTabNotifier extends Notifier<AppTab> {
 
   void show(AppTab tab) => state = tab;
 }
+
+final fatigueRequestNotifierProvider =
+    NotifierProvider<FatigueRequestNotifier, bool>(FatigueRequestNotifier.new);
+
+/// Set when "Record fatigue…" opens the window: the History tab then opens
+/// the fatigue dialog once.
+class FatigueRequestNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void request() => state = true;
+
+  void done() => state = false;
+}

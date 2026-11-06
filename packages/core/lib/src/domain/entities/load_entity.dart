@@ -27,6 +27,10 @@ class LoadEntity {
   /// a whole window has been seen.
   final Duration? longestGap;
 
+  /// Time since the person's last prompt in the window, the pause going on
+  /// now; null without a prompt in the window.
+  final Duration? sinceLastPrompt;
+
   /// Agents left out of the switch count: they cannot report `human.input`.
   final List<String> excludedAgents;
 
@@ -45,6 +49,7 @@ class LoadEntity {
     this.prompts = 0,
     this.promptsPerHour = 0,
     this.longestGap,
+    this.sinceLastPrompt,
     this.excludedAgents = const [],
   });
 

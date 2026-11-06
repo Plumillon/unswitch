@@ -1,8 +1,9 @@
 # Unswitch
 
 A calm menu-bar companion for people who run several AI agents at once: it helps you slow down,
-never the agents. A glyph tells you quietly when something is ready; its menu says what, and how
-your pace compares with what studies found. A command-line report measures your baseline.
+never the agents. A small gauge in the menu bar shows your attention load over the last hour
+(calm, busy or overloaded); click it for the one thing to do and why. A command-line report
+measures your baseline.
 
 Product rules: [.agents/PRODUCT.md](.agents/PRODUCT.md). Architecture:
 [.agents/CLEAN_ARCHITECTURE.md](.agents/CLEAN_ARCHITECTURE.md).
@@ -153,7 +154,8 @@ still hold it until they restart don't record events twice; delete both folders 
 
 The rules and their sources are in [.agents/PRODUCT.md](.agents/PRODUCT.md), section 3b.
 
-- **Live:** `unswitch load`, the menu ("Load: …") and the glyph ◈ when overloaded.
+- **Live:** `unswitch load`, and the menu-bar gauge: its needle on calm, busy or overloaded, the
+  panel under it for the figures.
 - **Chat warning:** when overloaded, as you submit a prompt, at most once an hour. To check it
   reaches your chats: `unswitch test-warning` (or "Send a test warning" in Settings): for 10 min,
   every session where you send a prompt shows one test line, as a notice the model never sees.
@@ -166,9 +168,10 @@ The rules and their sources are in [.agents/PRODUCT.md](.agents/PRODUCT.md), sec
   `unswitch connect` last chose, so update both after a change. Claude Code's
   prompt hook is waited for (5 s timeout) so it can print the warning; it takes about 25 ms on a
   30-day history. Re-run `unswitch connect` after updating so existing hooks are rewritten.
-- **Dashboard, History and Settings:** the app's window, from "Dashboard…", "History…" and
-  "Settings…" in the menu. The Now tab shows the menu's figures with their thresholds and sources,
-  and today's full report.
+- **Last hour, History and Settings:** the app's window, from the panel's ⋯ or the right-click
+  menu. Last hour is the panel, larger; History shows each day's time calm, busy and overloaded
+  with your fatigue; Settings keeps the limits under Advanced, their studies under "Why these
+  numbers".
   Settings are saved to `~/.unswitch/settings.json`; the last warning time to
   `~/.unswitch/last-warning`.
 - **Development:** `UNSWITCH_OPEN=now` (or `history`, `settings`) opens the window at launch when the
@@ -177,9 +180,11 @@ The rules and their sources are in [.agents/PRODUCT.md](.agents/PRODUCT.md), sec
 ## The menu-bar app
 
 `make app`, then open `app/build/macos/Build/Products/Release/Unswitch.app` (or copy it to
-`/Applications`). It has no window and no Dock icon: only the glyph in the menu bar, ◯ when nothing
-is ready, ◉ when an agent finished or needs a decision. Click it for the level at a glance (a
-small panel under the glyph that closes when you click elsewhere); right-click it for the menu.
+`/Applications`). It has no window and no Dock icon: only the gauge in the menu bar, its needle on the
+level (no needle while it is too early to say). Click it for the level at a glance (a small panel
+under the gauge that closes when you click elsewhere); right-click it for the menu. The glyphs are
+drawn by `swift tool/make_tray_icons.swift app/assets/tray`; the font, Manrope, is bundled under
+the SIL Open Font License (`app/assets/fonts/OFL.txt`).
 `UNSWITCH_OPEN=glance` opens the panel at launch in development. What it shows, and
 what it never shows, is in [.agents/PRODUCT.md](.agents/PRODUCT.md), sections 2 and 3.
 

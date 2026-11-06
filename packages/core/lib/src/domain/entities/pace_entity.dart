@@ -3,9 +3,9 @@ import 'metric_result_entity.dart';
 /// Reference points from published studies, used to put today's numbers in
 /// context. They are not limits: none of these studies sets a safe value.
 class PaceReference {
-  /// Programmers took 10 to 15 minutes to resume an interrupted task
-  /// (Parnin and Rugaber, Software Quality Journal, 2011). The lower bound is
-  /// used, so the comparison errs towards not flagging.
+  /// After an email or chat alert, people took 11 to 17 minutes on average to
+  /// get back to where they were (Iqbal and Horvitz, CHI 2007). 10 minutes is
+  /// below both, so the comparison errs towards not flagging.
   static const Duration resumeTime = Duration(minutes: 10);
 
   /// 3 concurrent sessions was the most common setup among 14 developers
