@@ -233,6 +233,11 @@ image signed, notarized and stapled. It needs:
 - `UNSWITCH_NOTARY_PROFILE`: a keychain profile saved once with
   `xcrun notarytool store-credentials`. Without it, nothing is notarized.
 
+The image's window (`tool/make_dmg.sh`) shows the app and an Applications shortcut on a background
+that says "Drag Unswitch into Applications" (`tool/make_dmg_background.swift`). Finder lays it out
+through AppleScript, so macOS may ask once to let the terminal control Finder. Eject any mounted
+Unswitch image before releasing: a mounted image blocks its notarization upload, silently.
+
 The bundled `unswitch` needs `com.apple.security.cs.allow-unsigned-executable-memory`
 (`tool/helper.entitlements`): under the hardened runtime without it, the `dart compile exe`
 binary is killed at launch (checked with Dart 3.13.4).
