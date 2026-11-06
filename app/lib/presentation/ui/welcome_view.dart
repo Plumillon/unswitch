@@ -126,6 +126,27 @@ class WelcomeView extends ConsumerWidget {
     ),
   ];
 
+  /// The agents Unswitch supports, in the order shown, with their names.
+  static const _agents = {
+    'claude-code': 'Claude Code',
+    'codex': 'Codex',
+    'cursor': 'Cursor',
+  };
+
+  /// Each agent once: connected, found (not connected yet), or not on this
+  /// Mac. An agent with several configurations (profiles) is one row.
+  static List<(String, String?)> agentRows(List<AgentConnectionEntity> all) => [
+    for (final agent in {..._agents.keys, ...all.map((c) => c.agent)})
+      (
+        _agents[agent] ?? agent,
+        !all.any((c) => c.agent == agent)
+            ? null
+            : all.where((c) => c.agent == agent).every((c) => c.connected)
+            ? 'Connected'
+            : 'Found',
+      ),
+  ];
+
   List<Widget> _connect(WidgetRef ref, UnswitchPalette palette) {
     final agents = ref.watch(agentsNotifierProvider);
     final connected = agents.connections.where((c) => c.connected).toList();
@@ -135,6 +156,7 @@ class WelcomeView extends ConsumerWidget {
     };
     final setUp = ref.watch(welcomeNotifierProvider).connected;
     final note = unswitchText(13, height: 1.5, color: palette.secondaryInk);
+    final rows = agentRows(agents.connections);
     return [
       _title('Connect your agents', palette),
       _lead(
@@ -146,43 +168,45 @@ class WelcomeView extends ConsumerWidget {
         palette,
       ),
       const SizedBox(height: 20),
-      if (agents.connections.isNotEmpty)
-        SettingsCard(
-          children: [
-            for (final (i, c) in agents.connections.indexed)
-              Container(
-                constraints: const BoxConstraints(minHeight: 50),
-                decoration: BoxDecoration(
-                  border: i == agents.connections.length - 1
-                      ? null
-                      : Border(bottom: BorderSide(color: palette.gridline)),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        c.agent,
-                        style: unswitchText(15, color: palette.ink),
+      SettingsCard(
+        children: [
+          for (final (i, (name, status)) in rows.indexed)
+            Container(
+              constraints: const BoxConstraints(minHeight: 52),
+              decoration: BoxDecoration(
+                border: i == rows.length - 1
+                    ? null
+                    : Border(bottom: BorderSide(color: palette.gridline)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      name,
+                      style: unswitchText(
+                        15,
+                        color: status == null
+                            ? palette.secondaryInk
+                            : palette.ink,
                       ),
                     ),
-                    if (c.connected)
-                      const HintLabel(hint: FigureHint.ok, text: 'Connected')
-                    else
-                      Text('Found', style: note),
-                  ],
-                ),
+                  ),
+                  if (status == 'Connected')
+                    const HintLabel(hint: FigureHint.ok, text: 'Connected')
+                  else
+                    Text(status ?? 'Not on this Mac', style: note),
+                ],
               ),
-          ],
-        ),
+            ),
+        ],
+      ),
       if (setUp) ...[
         const SizedBox(height: 12),
         Text(
           agents.connections.isEmpty
-              ? 'No agent found on this Mac yet: Claude Code, Codex and '
-                    'Cursor are supported. Connect later in Settings.'
-              : 'Connected ${connected.length} of '
-                    '${agents.connections.length} configurations. Open '
-                    'sessions pick this up by themselves.',
+              ? 'No agent found on this Mac yet. Connect later in Settings.'
+              : 'Sessions already open pick this up by themselves. Add an '
+                    'agent later in Settings.',
           style: note,
         ),
         for (final step in nextSteps)
@@ -291,24 +315,22 @@ class WelcomeView extends ConsumerWidget {
   );
 
   List<Widget> _howToRead(UnswitchPalette palette) {
+    Widget badge(int n) => Container(
+      width: 22,
+      height: 22,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: palette.accent, shape: BoxShape.circle),
+      child: Text(
+        '$n',
+        style: unswitchText(12, weight: 700, color: palette.onAccent),
+      ),
+    );
     Widget note(int n, String title, String text) => Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 22,
-            height: 22,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: palette.accent,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              '$n',
-              style: unswitchText(12, weight: 700, color: palette.onAccent),
-            ),
-          ),
+          badge(n),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -332,6 +354,73 @@ class WelcomeView extends ConsumerWidget {
         ],
       ),
     );
+    final example = const LevelFormatter().format(_example)!;
+    final switches = example.figures.first;
+    final mini = Container(
+      width: 220,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: palette.gridline),
+      ),
+      child: Column(
+        children: [
+          Gauge(state: example.state, width: 130),
+          Text(
+            example.word,
+            style: unswitchText(
+              26,
+              weight: 800,
+              letterSpacing: -0.6,
+              color: palette.ink,
+            ),
+          ),
+          Text(
+            example.action,
+            style: unswitchText(12, weight: 600, color: palette.ink),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.only(top: 8),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: palette.gridline)),
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 24,
+                  child: Text(
+                    switches.value,
+                    style: unswitchText(18, weight: 800, color: palette.ink),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'switches',
+                        style: unswitchText(
+                          11,
+                          weight: 600,
+                          color: palette.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      MeterBar(meter: switches.meter, hint: switches.hint),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                HintLabel(hint: switches.hint, text: switches.hintText),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
     return [
       Text(
         'How to read it',
@@ -344,34 +433,73 @@ class WelcomeView extends ConsumerWidget {
           color: palette.ink,
         ),
       ),
-      const SizedBox(height: 16),
-      note(1, 'Your level', 'Calm, Busy or Overloaded, over the last hour.'),
-      note(2, 'One thing to do', 'Calm needs nothing from you.'),
-      note(
-        3,
-        'Why',
-        'Each figure has a mark for its limit. Past the mark, it says '
-            '“a lot”. The pause going on now is on the tinted line.',
+      const SizedBox(height: 22),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // The example, numbered where each note points.
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Padding(padding: const EdgeInsets.only(left: 11), child: mini),
+              Positioned(left: 0, top: 40, child: badge(1)),
+              Positioned(left: 0, top: 128, child: badge(2)),
+              Positioned(left: 0, top: 168, child: badge(3)),
+            ],
+          ),
+          const SizedBox(width: 24),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Column(
+                children: [
+                  note(
+                    1,
+                    'Your level',
+                    'Calm, Busy or Overloaded, over the last hour.',
+                  ),
+                  note(2, 'One thing to do', 'Calm needs nothing from you.'),
+                  note(
+                    3,
+                    'Why',
+                    'Each figure has a mark for its limit. Past the mark, it '
+                        'says “a lot”.',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
-      Text(
-        'Example',
-        style: unswitchText(12, weight: 600, color: palette.secondaryInk),
-      ),
-      const SizedBox(height: 6),
-      Container(
-        padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: palette.gridline),
+      const SizedBox(height: 28),
+      Text.rich(
+        TextSpan(
+          style: unswitchText(14, color: palette.ink),
+          children: [
+            const TextSpan(text: 'Click '),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Container(
+                width: 34,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: palette.segment,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Image.asset(
+                  'assets/tray/busy.png',
+                  width: 18,
+                  height: 18,
+                  color: palette.ink,
+                  semanticLabel: 'the gauge',
+                ),
+              ),
+            ),
+            const TextSpan(text: ' in the menu bar to see it any time.'),
+          ],
         ),
-        child: const LevelView(example: _example),
-      ),
-      const SizedBox(height: 14),
-      Text(
-        'Click the gauge in the menu bar to see this at any time.',
         textAlign: TextAlign.center,
-        style: unswitchText(14, color: palette.ink),
       ),
     ];
   }
@@ -422,17 +550,46 @@ class WelcomeView extends ConsumerWidget {
         const SizedBox(height: 12),
         SettingsCard(
           children: [
-            ActionRow(
-              key: const ValueKey('welcome-test'),
-              label: switch (welcome.testSent) {
-                null => 'Send a test warning (optional)',
-                true => 'Test ready: send a prompt in any session',
-                false => 'The test could not be prepared',
-              },
-              onTap: welcome.testSent == true
-                  ? () {}
-                  : ref.read(welcomeNotifierProvider.notifier).sendTest,
-              last: true,
+            Container(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Try a warning',
+                          style: unswitchText(15, color: palette.ink),
+                        ),
+                        Text(
+                          switch (welcome.testSent) {
+                            null =>
+                              'Your next prompt, in any session, gets one',
+                            true => 'Ready: send a prompt in any session',
+                            false => 'The test could not be prepared',
+                          },
+                          style: unswitchText(13, color: palette.secondaryInk),
+                        ),
+                      ],
+                    ),
+                  ),
+                  OutlinedButton(
+                    key: const ValueKey('welcome-test'),
+                    onPressed: welcome.testSent == true
+                        ? null
+                        : ref.read(welcomeNotifierProvider.notifier).sendTest,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: const Text('Send a test'),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -467,11 +624,13 @@ class WelcomeView extends ConsumerWidget {
         welcome.connected || agents.ingestCommand == null
             ? [primary('welcome-next', 'Continue', notifier.next)]
             : [
-                primary(
-                  'welcome-connect',
-                  'Connect',
-                  agents.busy ? null : notifier.connect,
-                ),
+                primary('welcome-connect', switch (agentRows(agents.connections)
+                    .where((r) => r.$2 != null)
+                    .length) {
+                  0 => 'Connect',
+                  1 => 'Connect 1 agent',
+                  final n => 'Connect $n agents',
+                }, agents.busy ? null : notifier.connect),
               ],
       WelcomeStep.notifications =>
         welcome.notificationsAllowed == null

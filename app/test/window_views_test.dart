@@ -253,8 +253,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('welcome-connect')));
     await tester.pumpAndSettle();
     expect(agents.connectAllCalls, 1);
+    // One row per agent, whatever its number of profiles.
+    expect(find.text('Claude Code'), findsOneWidget);
+    expect(find.text('Not on this Mac'), findsNWidgets(2)); // Codex, Cursor
     expect(
-      find.textContaining('Connected 1 of 2 configurations'),
+      find.textContaining('Sessions already open pick this up'),
       findsOneWidget,
     );
 
@@ -266,7 +269,6 @@ void main() {
     expect(notifications.asked, 1);
     // Allowed: straight on to how to read it.
     expect(find.text('How to read it'), findsOneWidget);
-    expect(find.text('Example'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('welcome-back')));
     await tester.pumpAndSettle();
@@ -282,7 +284,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('welcome-test')));
     await tester.pumpAndSettle();
     expect(await warnings.readTest(), isNotNull);
-    expect(find.textContaining('Test ready'), findsOneWidget);
+    expect(find.textContaining('Ready: send a prompt'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('welcome-fatigue')));
     await tester.pumpAndSettle();
