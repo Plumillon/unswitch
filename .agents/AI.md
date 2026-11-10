@@ -11,6 +11,7 @@ this file only adds how to work on it.
 | **[README.md](../README.md)** | What the repo holds, how to build, test and install `unswitch`, the plugin and marketplace, the data folder |
 | **[CLEAN_ARCHITECTURE.md](./CLEAN_ARCHITECTURE.md)** | How to build: packages, layers, dependency rule, the adapter rule, repository/mapper/use case patterns, composition root, review checklist |
 | **[PRODUCT.md](./PRODUCT.md)** | What to build and why: the wellbeing orientation, vocabulary, canonical events, capabilities and data quality, metric definitions, pace references and their studies, privacy rules, scope |
+| **[STATUS.md](./STATUS.md)** | Releases, open threads, and design decisions whose reasons are not in the code |
 | [README.md](./README.md) (this folder) | Map of the `.agents/` documents |
 | Product spec | (private link removed) (evidence, positioning, validation plan) |
 | Claude Code hooks | https://code.claude.com/docs/en/hooks (payloads the Claude Code adapter reads) |
