@@ -1,18 +1,64 @@
-# Unswitch
+<p align="center">
+  <img src="app/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png" width="128" alt="Unswitch icon: a gauge">
+</p>
 
-A calm menu-bar companion for people who run several AI agents at once: it helps you slow down,
-never the agents. A small gauge in the menu bar shows your attention load over the last hour
-(calm, busy or overloaded); click it for the one thing to do and why. A command-line report
-measures your baseline.
+<h1 align="center">Unswitch</h1>
 
-Works with Claude Code, the Codex CLI and Cursor, on macOS 14 or later.
+<p align="center">
+  A calm menu-bar companion for people who run several AI coding agents at once.<br>
+  It helps you slow down, never the agents.
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-lightgrey" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/built%20for-Claude%20Code-d97757" alt="Built for Claude Code">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/panel.png" width="340" alt="The panel under the menu-bar gauge: Busy, finish one thing first, with switches, pause and sessions">
+</p>
+
+Running many agents in parallel makes **you** the bottleneck: you switch from session to session
+faster than you can settle into any of them. Unswitch watches that pace, not your work, and tells
+you calmly when it is too much.
+
+- **A gauge in the menu bar.** Its needle shows your attention load over the last hour: calm, busy
+  or overloaded. It never shows a number and never blinks.
+- **One thing to do.** Click it: the level, one plain action ("Finish one thing first."), and the
+  three figures behind it: switches an hour, the pause going on now, sessions open. Each figure
+  has its limit marked, and says when it is past it.
+- **A warning only when it matters.** When you are overloaded, a short note in your agent's chat as
+  you send your next prompt, and a Mac notification. At most once an hour.
+- **A look back.** Each day's time calm, busy and overloaded, beside how tired you felt.
+- **Numbers from studies, not guesses.** Every default comes from published research, checked
+  against its source, and you can change every one.
+
+| Last hour | History | Settings |
+|---|---|---|
+| <img src="docs/screenshots/last-hour.png" alt="The Last hour window" width="260"> | <img src="docs/screenshots/history.png" alt="History: each day split into calm, busy and overloaded, with fatigue" width="260"> | <img src="docs/screenshots/settings.png" alt="Settings: warnings, agents, fatigue, general" width="260"> |
 
 ## Install
 
 Download the latest `Unswitch-<version>.dmg` from
 [Releases](https://github.com/Plumillon/unswitch/releases), open it and drag Unswitch into
-Applications. The app is signed and notarized by Apple. On first launch it connects the agents it
-finds and asks to send notifications.
+Applications. The app is signed and notarized by Apple. On first launch a short walkthrough
+connects your agents and asks to send notifications.
+
+<p align="center">
+  <img src="docs/screenshots/welcome.png" width="420" alt="The first-launch walkthrough">
+</p>
+
+## Agent support
+
+| Agent | Status |
+|---|---|
+| **Claude Code** | Built for it, and used daily by its maintainer |
+| Codex CLI | An adapter is included, but it is **untested** in real use |
+| Cursor | An adapter is included, but it is **untested** in real use |
+
+If you use Codex or Cursor, your reports are very welcome: open an issue, and attach the file from
+**Send feedback** in the app (it holds no prompt).
 
 ## Privacy
 
@@ -24,14 +70,25 @@ finds and asks to send notifications.
 
 The rules behind these promises are in [.agents/PRODUCT.md](.agents/PRODUCT.md), section 6.
 
+## Built with AI
+
+Unswitch was built with AI: its code, design and documentation were written with
+[Claude Code](https://code.claude.com/docs), Anthropic's coding agent, directed and
+tested by its maintainer. The studies behind its numbers were checked by reading their sources.
+
 ## License
 
 Unswitch is free software under the [GNU General Public License v3.0](LICENSE): you can use,
 study, share and change it; copies you distribute must stay under the same license. The bundled
 Manrope font is under the SIL Open Font License (`app/assets/fonts/OFL.txt`).
 
-Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Product rules:
-[.agents/PRODUCT.md](.agents/PRODUCT.md). Architecture:
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+# Development
+
+Product rules: [.agents/PRODUCT.md](.agents/PRODUCT.md). Architecture:
 [.agents/CLEAN_ARCHITECTURE.md](.agents/CLEAN_ARCHITECTURE.md).
 
 ## What is in the repo
@@ -51,8 +108,8 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Product rules
 
 - macOS 14 or later to run the app (the bundled `unswitch` needs it); building needs a current Xcode
 - Flutter 3.47 or later (ships Dart 3.13), Xcode for the app
-- At least one supported agent: Claude Code, the Codex CLI (a version with hooks: the Homebrew
-  0.46.0 has none) or Cursor
+- Claude Code. The Codex CLI (a version with hooks: the Homebrew 0.46.0 has none) and Cursor
+  have adapters, untested in real use
 
 ## Build, test, install
 

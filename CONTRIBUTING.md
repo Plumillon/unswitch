@@ -11,9 +11,10 @@ honest. Read these first:
 ## Rules that matter most
 
 - **No network calls**, ever, and never store or send prompt text, transcripts, file paths or code.
-- **Every agent, every time.** A feature that touches agents is built for Claude Code, Codex and
-  Cursor, from their official docs, with sources. What an agent cannot do is declared as a missing
-  capability, never skipped silently.
+- **Built for Claude Code, open to others.** Unswitch is built and used with Claude Code. The Codex
+  and Cursor adapters are written from their official docs but untested in real use: changes that
+  touch agents keep them working, and reports from their users are the most useful help. What an
+  agent cannot do is declared as a missing capability, never skipped silently.
 - **Only adapters know about agents.** `packages/core` names no agent (`make check-core`).
 - **No invented facts.** A number shown to people comes with a study that supports it, worded as
   the study says.

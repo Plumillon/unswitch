@@ -54,8 +54,7 @@ Built with `make release`: Developer ID Application, team `RYR3XNBJ3U`, notary k
 
 ## Design decisions (2026-11-05 to 2026-11-06)
 
-The design canvas, every round included (private, maintainer only):
-(private link removed)
+The design went through six rounds on a private canvas before the choice below.
 
 - **Why a redesign:** testers found the first UI complicated and noisy. Rule for every screen:
   easy to understand, few words, custom settings out of the way (Advanced).

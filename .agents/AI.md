@@ -13,7 +13,6 @@ this file only adds how to work on it.
 | **[PRODUCT.md](./PRODUCT.md)** | What to build and why: the wellbeing orientation, vocabulary, canonical events, capabilities and data quality, metric definitions, pace references and their studies, privacy rules, scope |
 | **[STATUS.md](./STATUS.md)** | Releases, open threads, and design decisions whose reasons are not in the code |
 | [README.md](./README.md) (this folder) | Map of the `.agents/` documents |
-| Product spec (private, maintainer only) | (private link removed) (evidence, positioning, validation plan); everything the code must follow is in PRODUCT.md |
 | Claude Code hooks | https://code.claude.com/docs/en/hooks (payloads the Claude Code adapter reads) |
 | Codex hooks | https://learn.chatgpt.com/docs/hooks (payloads, `hooks.json`, trust in `/hooks`) |
 | Cursor hooks | https://cursor.com/docs/hooks (payloads, `hooks.json`, hot reload) |

@@ -3,9 +3,7 @@
 Canonical description of **what Unswitch does and why**. Every change must comply with it.
 When code and this document disagree, raise it; don't silently pick one.
 
-> The full product spec, with its evidence and sources, is private to the maintainer
-> ((private link removed)). This document holds the rules the code must
-> follow. Source of truth for each rule: the files referenced in its section.
+> This document holds the rules the code must follow. Source of truth for each rule: the files referenced in its section.
 
 ## 1. What Unswitch is
 
