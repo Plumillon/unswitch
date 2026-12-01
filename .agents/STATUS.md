@@ -49,7 +49,10 @@ Built with `make release`: Developer ID Application, team `RYR3XNBJ3U`, notary k
   repository (personal insights from the user's own history, actions such as Focus modes, and
   thresholds tuned from Unswitch's own opt-in study of developers running agents). Not decided:
   prices, the study's design. Never sell or monetise user data.
-- **Before the repository goes public:** history scanned for secrets (none: the only hit is a
+- **Public since 2026-12-01** at https://github.com/Plumillon/unswitch, with release v0.1.6 and
+  private vulnerability reporting on. The repository was recreated before going public, so its
+  history holds no private link; a local backup of the old history exists on the maintainer's Mac.
+- **Before the repository went public:** history scanned for secrets (none: the only hit is a
   fake key in a test fixture), personal wording removed, private links marked private.
 
 ## Design decisions (2026-11-05 to 2026-11-06)
