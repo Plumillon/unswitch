@@ -3,8 +3,8 @@
 Canonical description of **what Unswitch does and why**. Every change must comply with it.
 When code and this document disagree, raise it; don't silently pick one.
 
-> The full product spec, with its evidence and sources, is
-> (private link removed). This document holds the rules the code must
+> The full product spec, with its evidence and sources, is private to the maintainer
+> ((private link removed)). This document holds the rules the code must
 > follow. Source of truth for each rule: the files referenced in its section.
 
 ## 1. What Unswitch is
@@ -95,7 +95,7 @@ agent sessions or decisions per hour. Source: `LoadAssessor`, `LoadSettingsEntit
   Hagger et al. 2016, Vohs et al. 2021), response latency, self-reported fatigue.
 - A "break" is a gap without a typed prompt: reading an agent's output that long counts.
 
-**Reading the level (redesigned 2026-11-06, design round 6 "E1a").** Friends found the first
+**Reading the level (redesigned 2026-11-06, design round 6 "E1a").** Testers found the first
 screens noisy. Now one view, in the panel under the glyph and larger in the window's Last hour
 tab (`LevelView`, `LevelFormatter`):
 - a gauge in three zones, calm to overloaded, its needle on the level; no needle and every zone

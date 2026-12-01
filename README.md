@@ -5,7 +5,33 @@ never the agents. A small gauge in the menu bar shows your attention load over t
 (calm, busy or overloaded); click it for the one thing to do and why. A command-line report
 measures your baseline.
 
-Product rules: [.agents/PRODUCT.md](.agents/PRODUCT.md). Architecture:
+Works with Claude Code, the Codex CLI and Cursor, on macOS 14 or later.
+
+## Install
+
+Download the latest `Unswitch-<version>.dmg` from
+[Releases](https://github.com/Plumillon/unswitch/releases), open it and drag Unswitch into
+Applications. The app is signed and notarized by Apple. On first launch it connects the agents it
+finds and asks to send notifications.
+
+## Privacy
+
+- Unswitch makes no network calls. Everything stays in `~/.unswitch/` on your Mac.
+- It never stores or sends your prompts. It reads who sent each message (you or an agent) and when,
+  nothing else; project folders are hashed before being stored.
+- It changes nothing in your agents except adding its hooks to their configuration, and keeps a
+  backup of each file before its first change.
+
+The rules behind these promises are in [.agents/PRODUCT.md](.agents/PRODUCT.md), section 6.
+
+## License
+
+Unswitch is free software under the [GNU General Public License v3.0](LICENSE): you can use,
+study, share and change it; copies you distribute must stay under the same license. The bundled
+Manrope font is under the SIL Open Font License (`app/assets/fonts/OFL.txt`).
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Product rules:
+[.agents/PRODUCT.md](.agents/PRODUCT.md). Architecture:
 [.agents/CLEAN_ARCHITECTURE.md](.agents/CLEAN_ARCHITECTURE.md).
 
 ## What is in the repo

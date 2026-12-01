@@ -370,7 +370,7 @@ agent list from `registeredAdapters`.
 - **Hand-written, no container.** `unswitch ingest` runs on every hook and must start in a few
   milliseconds; it builds only the objects that command needs.
 
-### App: `app/lib/core/di/`, Riverpod (same setup as Stricks)
+### App: `app/lib/core/di/`, Riverpod
 
 Riverpod is the container: providers play the role `get_it` registrations play elsewhere, and
 classes never know they are provided. One file per kind, in dependency order:

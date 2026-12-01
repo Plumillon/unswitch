@@ -1,0 +1,16 @@
+name: Idea
+description: Something Unswitch could do
+labels: [idea]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need, and why?
+      description: The situation you are in, more than the solution
+    validations:
+      required: true
+  - type: textarea
+    id: agents
+    attributes:
+      label: Which agents does it concern?
+      description: Claude Code, Codex, Cursor, or all of them

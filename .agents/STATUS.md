@@ -7,7 +7,7 @@ Updated 2026-11-10. Keep it true: update it when a thread closes or a decision i
 
 | Version | Date | What |
 |---|---|---|
-| 0.1.2 | 2026-11-05 | First build sent to friends to try |
+| 0.1.2 | 2026-11-05 | First build sent to testers |
 | 0.1.3 | 2026-11-05 | Shorter diagnose reports |
 | 0.1.4 | 2026-11-06 | New UI (design E1a); fatigue question can be turned off; walkthrough in steps |
 | 0.1.5 | 2026-11-06 | Walkthrough closer to the design; window fits its content; panel reopens at its height |
@@ -37,11 +37,27 @@ Built with `make release`: Developer ID Application, team `RYR3XNBJ3U`, notary k
 - **Releasing:** a mounted Unswitch disk image blocks the notarization upload without any error.
   Eject it first.
 
+## Open source and money (decided 2026-12-01)
+
+- **License: GPL-3.0.** Chosen over MIT (a closed copy could compete) and source-available
+  licenses (not open source). Copies must stay open; paid parts can live in a separate private
+  repository. All dependencies are MIT, BSD or Apache-2.0 (checked 2026-12-01); Manrope is OFL.
+- **Why open:** the code is easy to copy (an AI could rebuild it fast); trust in the privacy
+  promise, kept agents up to date and audience are what a copy cannot take. Open code makes the
+  "no network" promise checkable.
+- **Money, in order:** GitHub Sponsors from the start; later an open-core paid part in a private
+  repository (personal insights from the user's own history, actions such as Focus modes, and
+  thresholds tuned from Unswitch's own opt-in study of developers running agents). Not decided:
+  prices, the study's design. Never sell or monetise user data.
+- **Before the repository goes public:** history scanned for secrets (none: the only hit is a
+  fake key in a test fixture), personal wording removed, private links marked private.
+
 ## Design decisions (2026-11-05 to 2026-11-06)
 
-The design canvas, every round included: (private link removed)
+The design canvas, every round included (private, maintainer only):
+(private link removed)
 
-- **Why a redesign:** friends found the first UI complicated and noisy. Rule for every screen:
+- **Why a redesign:** testers found the first UI complicated and noisy. Rule for every screen:
   easy to understand, few words, custom settings out of the way (Advanced).
 - **Directions:** "One word" rejected; "Gauge" kept over "Weather"; round 4's E1 (a meter per
   figure, with a hint saying if it is too much) liked; round 5's **E1a** chosen: the gauge on
