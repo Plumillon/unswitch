@@ -79,6 +79,8 @@ Dependency direction: `presentation → domain ← data`, and `adapter → core`
   fields change between versions, so check them before touching an adapter.
 - **Comments**: only for genuinely non-obvious code.
 - **Display strings** are built in the CLI presentation layer, never in core.
+- **No claude.ai links** in files or commit messages (decided 2026-12-01, before going public):
+  no session, artifact or conversation links.
 
 ## Keeping the docs true
 
