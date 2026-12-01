@@ -45,10 +45,15 @@ Built with `make release`: Developer ID Application, team `RYR3XNBJ3U`, notary k
 - **Why open:** the code is easy to copy (an AI could rebuild it fast); trust in the privacy
   promise, kept agents up to date and audience are what a copy cannot take. Open code makes the
   "no network" promise checkable.
-- **Money, in order:** GitHub Sponsors from the start; later an open-core paid part in a private
+- **Money, in order:** GitHub Sponsors from the start (profile submitted 2026-12-01, pending GitHub's
+  review; `.github/FUNDING.yml` added); later an open-core paid part in a private
   repository (personal insights from the user's own history, actions such as Focus modes, and
   thresholds tuned from Unswitch's own opt-in study of developers running agents). Not decided:
   prices, the study's design. Never sell or monetise user data.
+- **Homebrew:** own tap `Plumillon/homebrew-tap` (the official catalogue needs 75 stars, 30 forks,
+  30 watchers). Update its cask after each release (README, Distribution).
+- **Mac App Store: not pursued.** Its sandbox rules (guidelines 2.4.5(i), 2.5.2) conflict with
+  writing agents' hooks and reading transcripts.
 - **Public since 2026-12-01** at https://github.com/Plumillon/unswitch, with release v0.1.6 and
   private vulnerability reporting on. The repository was recreated before going public, so its
   history holds no private link; a local backup of the old history exists on the maintainer's Mac.

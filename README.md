@@ -93,7 +93,8 @@ Unswitch is free software under the [GNU General Public License v3.0](LICENSE): 
 study, share and change it; copies you distribute must stay under the same license. The bundled
 Manrope font is under the SIL Open Font License (`app/assets/fonts/OFL.txt`).
 
-Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). If Unswitch helps you, you can
+support its development through [GitHub Sponsors](https://github.com/sponsors/Plumillon).
 
 ---
 
