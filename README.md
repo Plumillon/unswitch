@@ -40,7 +40,18 @@ you calmly when it is too much.
 
 ## Install
 
-Download the latest `Unswitch-<version>.dmg` from
+With [Homebrew](https://brew.sh):
+
+```bash
+brew tap plumillon/tap
+brew trust plumillon/tap   # Homebrew 7 asks to trust a tap before using it
+brew install --cask unswitch
+```
+
+This also puts the `unswitch` command on your PATH. Before uninstalling, run `unswitch disconnect`
+to remove its hooks from your agents.
+
+Or download the latest `Unswitch-<version>.dmg` from
 [Releases](https://github.com/Plumillon/unswitch/releases), open it and drag Unswitch into
 Applications. The app is signed and notarized by Apple. On first launch a short walkthrough
 connects your agents and asks to send notifications.
@@ -315,6 +326,11 @@ image signed, notarized and stapled. It needs:
   `-` for an ad hoc image that only opens on the Mac that built it;
 - `UNSWITCH_NOTARY_PROFILE`: a keychain profile saved once with
   `xcrun notarytool store-credentials`. Without it, nothing is notarized.
+
+After a release, update the Homebrew cask in
+[Plumillon/homebrew-tap](https://github.com/Plumillon/homebrew-tap) (`Casks/unswitch.rb`): its
+`version` and the disk image's `sha256` (`shasum -a 256 build/release/Unswitch-<version>.dmg`), then
+check it with `brew audit --cask --online plumillon/tap/unswitch`.
 
 The image's window (`tool/make_dmg.sh`) shows the app and an Applications shortcut on a background
 that says "Drag Unswitch into Applications" (`tool/make_dmg_background.swift`). Finder lays it out
